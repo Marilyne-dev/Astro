@@ -1,0 +1,228 @@
+export type ZodiacSignName =
+  | 'Bélier'
+  | 'Taureau'
+  | 'Gémeaux'
+  | 'Cancer'
+  | 'Lion'
+  | 'Vierge'
+  | 'Balance'
+  | 'Scorpion'
+  | 'Sagittaire'
+  | 'Capricorne'
+  | 'Verseau'
+  | 'Poissons';
+
+export type AstroElement = 'Feu' | 'Terre' | 'Air' | 'Eau';
+
+export interface ZodiacSignDetail {
+  name: ZodiacSignName;
+  symbol: string;
+  element: AstroElement;
+  dateRange: string;
+  rulingPlanet: string;
+  summary: string;
+  strengths: string[];
+  challenges: string[];
+  personalizedAdvice: string;
+  naturalMatches: ZodiacSignName[];
+}
+
+export interface PrivacySettings {
+  profilePublic: boolean;
+  showBirthDate: boolean;
+  showZodiac: boolean;
+  showCity: boolean;
+  showTestResults: boolean;
+  allowMessagesFrom: 'friends_only' | 'everyone';
+}
+
+export interface TraitScores {
+  creativity: number;
+  logic: number;
+  empathy: number;
+  leadership: number;
+  pragmatism: number;
+  organization: number;
+  spontaneity: number;
+}
+
+export interface CareerMatch {
+  domain: string;
+  roles: string;
+  score: number;
+  rationale: string;
+}
+
+export interface PersonalityResult {
+  id: string;
+  createdAt: string;
+  traits: TraitScores;
+  dominantArchetype: string;
+  archetypeSummary: string;
+  careerMatches: CareerMatch[];
+  strengths: string[];
+  growthAreas: string[];
+  suggestedHobbies: string[];
+}
+
+export interface QuoteReflectionResult {
+  id: string;
+  createdAt: string;
+  selectedQuoteIds: string[];
+  valueArchetype: string;
+  summary: string;
+  dimensions: {
+    idealism: number;
+    pragmatism: number;
+    humanism: number;
+    introspection: number;
+  };
+}
+
+export interface AcademicResult {
+  id: string;
+  createdAt: string;
+  grades: Record<string, string>;
+  aptitudes: string[];
+  orientations: {
+    career: string;
+    field: string;
+    relevance: number;
+    explanation: string;
+  }[];
+}
+
+export interface CognitiveResult {
+  id: string;
+  createdAt: string;
+  logicScore: number;
+  verbalScore: number;
+  spatialScore: number;
+  overallScore: number;
+  elapsedSeconds: number;
+  profileLabel: string;
+  summary: string;
+}
+
+export interface AstroCompatibilityCheck {
+  id: string;
+  createdAt: string;
+  partnerName: string;
+  partnerBirthDate: string;
+  partnerSign: ZodiacSignName;
+  romanticScore: number;
+  friendshipScore: number;
+  dynamicTitle: string;
+  explanation: string;
+  synergies: string[];
+  watchouts: string[];
+}
+
+export interface UserNotification {
+  id: string;
+  title: string;
+  body: string;
+  targetPage: AppRoute;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  firstName: string;
+  birthDate: string; // YYYY-MM-DD
+  age: number;
+  zodiacSign: ZodiacSignName;
+  city: string;
+  bio: string;
+  relationshipGoal: 'friendship' | 'romance' | 'both';
+  interests: string[];
+  xp: number;
+  unlockedBadgeCodes: string[];
+  joinedCommunityIds: string[];
+  blockedUserIds: string[];
+  privacy: PrivacySettings;
+  createdAt: string;
+}
+
+export interface Community {
+  id: string;
+  slug: string;
+  name: string;
+  category: 'astrology' | 'interest' | 'career';
+  zodiacFilter?: ZodiacSignName;
+  relatedTrait?: keyof TraitScores;
+  description: string;
+  memberCount: number;
+  coverImage: string;
+}
+
+export interface CommunityPost {
+  id: string;
+  communityId: string;
+  authorId: string;
+  authorName: string;
+  authorSign: ZodiacSignName;
+  content: string;
+  topicTag: string;
+  imageUrl?: string;
+  likesCount: number;
+  likedByMe?: boolean;
+  isReported?: boolean;
+  createdAt: string;
+}
+
+export interface CommunityMemberProfile {
+  id: string;
+  firstName: string;
+  age: number;
+  birthDate: string;
+  zodiacSign: ZodiacSignName;
+  city: string;
+  bio: string;
+  relationshipGoal: 'friendship' | 'romance' | 'both';
+  interests: string[];
+  traits: TraitScores;
+  valueArchetype: string;
+  allowMessagesFrom: 'friends_only' | 'everyone';
+}
+
+export interface Friendship {
+  id: string;
+  memberId: string;
+  intent: 'friendship' | 'romance';
+  status: 'pending_sent' | 'pending_received' | 'accepted';
+  updatedAt: string;
+}
+
+export interface PrivateMessage {
+  id: string;
+  memberId: string;
+  sender: 'me' | 'them';
+  content: string;
+  createdAt: string;
+}
+
+export interface ContactSubmission {
+  id: string;
+  fullName: string;
+  email: string;
+  subject: string;
+  message: string;
+  createdAt: string;
+}
+
+export type AppRoute =
+  | 'accueil'
+  | 'auth'
+  | 'dashboard'
+  | 'questionnaire'
+  | 'citations'
+  | 'astrologie'
+  | 'scolaire'
+  | 'cognitif'
+  | 'communautes'
+  | 'rencontres'
+  | 'profil'
+  | 'supabase-sql';

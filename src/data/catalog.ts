@@ -1,0 +1,1017 @@
+import {
+  Community,
+  CommunityMemberProfile,
+  CommunityPost,
+  TraitScores,
+  ZodiacSignDetail,
+  ZodiacSignName,
+} from '../types';
+
+export const IMAGES = {
+  hero: '/src/assets/images/hero_inner_harmony_1793619070819.jpg',
+  compass: '/src/assets/images/illustration_personality_compass_1793619071305.jpg',
+  astro: '/src/assets/images/illustration_astro_constellations_1793619072266.jpg',
+  community: '/src/assets/images/illustration_community_circle_1793619074740.jpg',
+  crossroads: '/src/assets/images/multimedia_test_scene_1793619076884.jpg',
+  literaryAtelier: '/src/assets/images/literary_botanical_atelier_1793622366313.jpg',
+  academicStudio: '/src/assets/images/academic_science_studio_1793622367487.jpg',
+  elementsFresco: '/src/assets/images/zodiac_elements_fresco_1793622369967.jpg',
+  courtyardFriends: '/src/assets/images/sunlit_courtyard_friends_1793622371346.jpg',
+  prismArt: '/src/assets/images/geometric_prism_art_1793622371673.jpg',
+  harmonyDuo: '/src/assets/images/harmony_duo_illustration_1793622371802.jpg',
+  bgFresco: '/src/assets/images/bg_celestial_botanical_fresco_1793623884439.jpg',
+  bgMobileTapestry: '/src/assets/images/bg_mobile_illustrated_tapestry_1793623885784.jpg',
+};
+
+export const ZODIAC_DETAILS: Record<ZodiacSignName, ZodiacSignDetail> = {
+  Bélier: {
+    name: 'Bélier',
+    symbol: '♈',
+    element: 'Feu',
+    dateRange: '21 mars – 19 avril',
+    rulingPlanet: 'Mars',
+    summary:
+      'Énergie pionnière, directe et courageuse. Vous aimez initier des projets, relever des défis inédits et avancer avec franchise.',
+    strengths: ['Audace décisionnelle', 'Franchise loyale', 'Capacité à mobiliser rapidement'],
+    challenges: ['Impatience face aux routines lentes', 'Tendance à agir avant de consulter'],
+    personalizedAdvice:
+      'En tant que Bélier, canalisez votre élan initial en étapes partagées : votre enthousiasme fédère durablement lorsque vous laissez aux autres le temps de vous emboîter le pas.',
+    naturalMatches: ['Lion', 'Sagittaire', 'Gémeaux', 'Verseau'],
+  },
+  Taureau: {
+    name: 'Taureau',
+    symbol: '♉',
+    element: 'Terre',
+    dateRange: '20 avril – 20 mai',
+    rulingPlanet: 'Vénus',
+    summary:
+      'Force tranquille, sensibilité esthétique et constance remarquable. Vous bâtissez des relations et des projets durables ancrés dans le concret.',
+    strengths: ['Fiabilité à toute épreuve', 'Sens aigu du beau et du confort', 'Persévérance méthodique'],
+    challenges: ['Résistance aux changements brusques', 'Attachement parfois excessif aux habitudes'],
+    personalizedAdvice:
+      'En tant que Taureau, votre stabilité rassure profondément votre entourage. Autorisez-vous chaque mois une micro-exploration hors de votre zone habituelle.',
+    naturalMatches: ['Vierge', 'Capricorne', 'Cancer', 'Poissons'],
+  },
+  Gémeaux: {
+    name: 'Gémeaux',
+    symbol: '♊',
+    element: 'Air',
+    dateRange: '21 mai – 20 juin',
+    rulingPlanet: 'Mercure',
+    summary:
+      'Curiosité vive, agilité intellectuelle et talent naturel pour tisser des ponts entre des univers et des personnes très différents.',
+    strengths: ['Éloquence et écoute active', 'Adaptabilité rapide', 'Esprit de synthèse créatif'],
+    challenges: ['Dispersion entre trop de projets simultanés', 'Besoin constant de stimulation mentale'],
+    personalizedAdvice:
+      'En tant que Gémeaux, votre polyvalence est rare : choisissez deux fils conducteurs prioritaires pour transformer vos intuitions brillantes en réalisations abouties.',
+    naturalMatches: ['Balance', 'Verseau', 'Bélier', 'Lion'],
+  },
+  Cancer: {
+    name: 'Cancer',
+    symbol: '♋',
+    element: 'Eau',
+    dateRange: '21 juin – 22 juillet',
+    rulingPlanet: 'Lune',
+    summary:
+      'Intuition fine, mémoire affective profonde et sens protecteur. Vous percevez immédiatement les nuances émotionnelles d’un groupe.',
+    strengths: ['Empathie authentique', 'Imagination fertile', 'Fidélité relationnelle'],
+    challenges: ['Hypersensibilité aux critiques implicites', 'Repli protecteur en cas de tension'],
+    personalizedAdvice:
+      'En tant que Cancer, exprimer clairement vos besoins émotionnels évite les malentendus silencieux et renforce la confiance autour de vous.',
+    naturalMatches: ['Scorpion', 'Poissons', 'Taureau', 'Vierge'],
+  },
+  Lion: {
+    name: 'Lion',
+    symbol: '♌',
+    element: 'Feu',
+    dateRange: '23 juillet – 22 août',
+    rulingPlanet: 'Soleil',
+    summary:
+      'Chaleur humaine, générosité expressive et sens naturel de la mise en valeur collective. Vous inspirez confiance et ambition.',
+    strengths: ['Charisme fédérateur', 'Générosité sincère', 'Vision ambitieuse et loyale'],
+    challenges: ['Besoin élevé de reconnaissance', 'Difficulté à déléguer le premier rôle'],
+    personalizedAdvice:
+      'En tant que Lion, utilisez votre charisme pour mettre en lumière les talents discrets autour de vous, sans monopoliser toute l’attention.',
+    naturalMatches: ['Bélier', 'Sagittaire', 'Gémeaux', 'Balance'],
+  },
+  Vierge: {
+    name: 'Vierge',
+    symbol: '♍',
+    element: 'Terre',
+    dateRange: '23 août – 22 septembre',
+    rulingPlanet: 'Mercure',
+    summary:
+      'Esprit d’analyse affûté, rigueur bienveillante et désir sincère d’améliorer le quotidien par des solutions précises et utiles.',
+    strengths: ['Sens de l’organisation', 'Discernement analytique', 'Dévouement discret et concret'],
+    challenges: ['Auto-critique exigeante', 'Perfectionnisme ralentissant le passage à l’action'],
+    personalizedAdvice:
+      'En tant que Vierge, célébrez le progrès accompli à 85 % autant que la perfection finale : votre exigence gagnera en sérénité.',
+    naturalMatches: ['Taureau', 'Capricorne', 'Cancer', 'Scorpion'],
+  },
+  Balance: {
+    name: 'Balance',
+    symbol: '♎',
+    element: 'Air',
+    dateRange: '23 septembre – 22 octobre',
+    rulingPlanet: 'Vénus',
+    summary:
+      'Quête d’harmonie, diplomatie subtile et sens inné de la justice relationnelle. Vous excellez dans la médiation et l’esthétique.',
+    strengths: ['Diplomatie nuancée', 'Sens de l’équité', 'Raffinement relationnel et artistique'],
+    challenges: ['Hésitation prolongée devant les choix tranchés', 'Évitement du conflit nécessaire'],
+    personalizedAdvice:
+      'En tant que Balance, rappelez-vous qu’affirmer une préférence nette ne brise pas l’harmonie : cela rend vos relations plus vraies.',
+    naturalMatches: ['Gémeaux', 'Verseau', 'Lion', 'Sagittaire'],
+  },
+  Scorpion: {
+    name: 'Scorpion',
+    symbol: '♏',
+    element: 'Eau',
+    dateRange: '23 octobre – 21 novembre',
+    rulingPlanet: 'Pluton',
+    summary:
+      'Intensité lucide, profondeur psychologique et capacité rare de régénération. Vous allez droit à l’essentiel sans faux-semblants.',
+    strengths: ['Lucidité stratégique', 'Loyauté absolue', 'Résilience dans les périodes complexes'],
+    challenges: ['Méfiance initiale marquée', 'Tout-ou-rien émotionnel'],
+    personalizedAdvice:
+      'En tant que Scorpion, accorder votre confiance par étapes progressives vous permet d’allier profondeur relationnelle et apaisement intérieur.',
+    naturalMatches: ['Cancer', 'Poissons', 'Vierge', 'Capricorne'],
+  },
+  Sagittaire: {
+    name: 'Sagittaire',
+    symbol: '♐',
+    element: 'Feu',
+    dateRange: '22 novembre – 21 décembre',
+    rulingPlanet: 'Jupiter',
+    summary:
+      'Esprit d’exploration, optimisme philosophique et soif d’horizons larges. Vous reliez volontiers culture, sens et aventure.',
+    strengths: ['Optimisme communicatif', 'Ouverture culturelle', 'Vision globale inspirante'],
+    challenges: ['Franchise parfois abrupte', 'Impatience envers les détails administratifs'],
+    personalizedAdvice:
+      'En tant que Sagittaire, ancrez vos grandes visions dans un rituel hebdomadaire concret : vos rêves prendront racine beaucoup plus vite.',
+    naturalMatches: ['Bélier', 'Lion', 'Balance', 'Verseau'],
+  },
+  Capricorne: {
+    name: 'Capricorne',
+    symbol: '♑',
+    element: 'Terre',
+    dateRange: '22 décembre – 19 janvier',
+    rulingPlanet: 'Saturne',
+    summary:
+      'Architecture intérieure solide, sens des responsabilités et vision long terme. Vous avancez avec intégrité vers des sommets durables.',
+    strengths: ['Maîtrise et sang-froid', 'Structuration long terme', 'Intégrité professionnelle'],
+    challenges: ['Pudeur émotionnelle prononcée', 'Tendance au surmenage solitaire'],
+    personalizedAdvice:
+      'En tant que Capricorne, partager vos doutes avec un cercle choisi n’affaiblit jamais votre solidité : cela humanise votre leadership.',
+    naturalMatches: ['Taureau', 'Vierge', 'Scorpion', 'Poissons'],
+  },
+  Verseau: {
+    name: 'Verseau',
+    symbol: '♒',
+    element: 'Air',
+    dateRange: '20 janvier – 18 février',
+    rulingPlanet: 'Uranus',
+    summary:
+      'Indépendance d’esprit, inventivité sociale et regard tourné vers demain. Vous repensez les modèles établis avec originalité.',
+    strengths: ['Pensée novatrice', 'Esprit collectif et humaniste', 'Indépendance intellectuelle'],
+    challenges: ['Détachement émotionnel apparent', 'Allergie aux cadres trop rigides'],
+    personalizedAdvice:
+      'En tant que Verseau, reliez vos idées d’avant-garde aux émotions concrètes de vos interlocuteurs pour décupler leur impact.',
+    naturalMatches: ['Gémeaux', 'Balance', 'Bélier', 'Sagittaire'],
+  },
+  Poissons: {
+    name: 'Poissons',
+    symbol: '♓',
+    element: 'Eau',
+    dateRange: '19 février – 20 mars',
+    rulingPlanet: 'Neptune',
+    summary:
+      'Sensibilité poétique, écoute compassionnelle et inspiration intuitive. Vous captez l’atmosphère invisible des lieux et des êtres.',
+    strengths: ['Créativité inspirée', 'Compassion profonde', 'Souplesse d’adaptation'],
+    challenges: ['Perméabilité au stress ambiant', 'Flou dans la pose des limites personnelles'],
+    personalizedAdvice:
+      'En tant que Poissons, protégez des plages de calme quotidien pour recharger votre sensibilité et structurer vos élans créatifs.',
+    naturalMatches: ['Cancer', 'Scorpion', 'Taureau', 'Capricorne'],
+  },
+};
+
+export interface AdaptiveQuestion {
+  id: string;
+  category: string;
+  format: 'single' | 'multiple' | 'scale' | 'scenario' | 'multimedia_visual' | 'multimedia_audio';
+  prompt: string;
+  helperText?: string;
+  imageUrl?: string;
+  audioAtmosphere?: 'ocean_harbor' | 'forest_piano';
+  condition?: {
+    dependsOnQuestionId: string;
+    expectedValues: string[];
+  };
+  options?: {
+    value: string;
+    label: string;
+    weights: Partial<TraitScores>;
+  }[];
+  scaleWeights?: Partial<TraitScores>;
+}
+
+export const PERSONALITY_QUESTIONS: AdaptiveQuestion[] = [
+  {
+    id: 'q1_loisirs',
+    category: 'Loisirs & Goûts Culturels',
+    format: 'multiple',
+    imageUrl: IMAGES.prismArt,
+    prompt: 'Parmi ces univers culturels et loisirs, lesquels nourrissent le plus votre énergie au quotidien ?',
+    helperText: 'Sélectionnez une ou plusieurs réponses (votre choix orientera certaines questions suivantes).',
+    options: [
+      {
+        value: 'art_ecriture',
+        label: 'Arts visuels, écriture créative, photographie ou musique',
+        weights: { creativity: 22, spontaneity: 10, empathy: 6 },
+      },
+      {
+        value: 'sciences_tech',
+        label: 'Sciences, énigmes logiques, architecture ou technologies',
+        weights: { logic: 22, organization: 10, pragmatism: 10 },
+      },
+      {
+        value: 'humain_psycho',
+        label: 'Psychologie, débats philosophiques, écoute et entraide',
+        weights: { empathy: 22, creativity: 8, leadership: 6 },
+      },
+      {
+        value: 'projets_terrain',
+        label: 'Entrepreneuriat, sport collectif, organisation d’initiatives',
+        weights: { leadership: 20, pragmatism: 14, spontaneity: 8 },
+      },
+    ],
+  },
+  // Parcours adaptatif Branche A : Art & Écriture
+  {
+    id: 'q2_adapt_art',
+    category: 'Approfondissement · Expression Créative',
+    format: 'single',
+    imageUrl: IMAGES.literaryAtelier,
+    prompt: 'Vous avez mentionné un attrait fort pour l’art ou l’écriture : comment naissent vos meilleures idées ?',
+    helperText: 'Question adaptative activée par vos goûts artistiques.',
+    condition: {
+      dependsOnQuestionId: 'q1_loisirs',
+      expectedValues: ['art_ecriture'],
+    },
+    options: [
+      {
+        value: 'intuition_libre',
+        label: 'Par flash intuitif, en improvisant sans plan préétabli',
+        weights: { creativity: 18, spontaneity: 18 },
+      },
+      {
+        value: 'carnet_structure',
+        label: 'En tenant un carnet structuré d’observations et de croquis',
+        weights: { creativity: 14, organization: 16, logic: 6 },
+      },
+      {
+        value: 'emotion_partagee',
+        label: 'En cherchant à transmettre une émotion vécue à autrui',
+        weights: { empathy: 18, creativity: 14 },
+      },
+    ],
+  },
+  // Parcours adaptatif Branche B : Sciences & Tech
+  {
+    id: 'q2_adapt_science',
+    category: 'Approfondissement · Résolution & Systèmes',
+    format: 'single',
+    imageUrl: IMAGES.academicStudio,
+    prompt: 'Face à un problème complexe inédit, quelle approche analytique privilégiez-vous spontanément ?',
+    helperText: 'Question adaptative activée par votre intérêt scientifique et logique.',
+    condition: {
+      dependsOnQuestionId: 'q1_loisirs',
+      expectedValues: ['sciences_tech'],
+    },
+    options: [
+      {
+        value: 'modelisation',
+        label: 'Décomposer le problème en hypothèses vérifiables étape par étape',
+        weights: { logic: 20, organization: 14 },
+      },
+      {
+        value: 'prototype_rapide',
+        label: 'Tester immédiatement un prototype concret pour observer le résultat réel',
+        weights: { pragmatism: 20, spontaneity: 10, logic: 10 },
+      },
+    ],
+  },
+  {
+    id: 'q3_multimedia_visuel',
+    category: 'Immersion Multimédia · Réaction Visuelle',
+    format: 'multimedia_visual',
+    imageUrl: IMAGES.crossroads,
+    prompt: 'Observez cette croisée des chemins au crépuscule. Où vos pas vous portent-ils instinctivement ce soir ?',
+    helperText: 'Répondez selon votre premier ressenti visuel et émotionnel.',
+    options: [
+      {
+        value: 'port_anime',
+        label: 'Vers le village côtier illuminé : retrouver la chaleur des échanges, les récits et l’énergie collective',
+        weights: { empathy: 15, spontaneity: 15, leadership: 12 },
+      },
+      {
+        value: 'cabane_etoiles',
+        label: 'Vers le refuge étoilé en altitude : contempler le ciel, réfléchir au calme et clarifier ma vision',
+        weights: { creativity: 16, logic: 14, organization: 8 },
+      },
+      {
+        value: 'bivouac_carrefour',
+        label: 'J’installe ma lanterne au carrefour pour cartographier les deux sentiers et guider les prochains voyageurs',
+        weights: { leadership: 16, pragmatism: 16, empathy: 10 },
+      },
+    ],
+  },
+  {
+    id: 'q4_multimedia_audio',
+    category: 'Immersion Multimédia · Résonance Sonore',
+    format: 'multimedia_audio',
+    audioAtmosphere: 'forest_piano',
+    prompt: 'Écoutez les deux ambiances harmoniques ci-dessous. Laquelle apaise et stimule le mieux votre concentration ?',
+    helperText: 'Cliquez sur un extrait sonore synthétisé pour l’écouter, puis choisissez votre préférence.',
+    options: [
+      {
+        value: 'accord_ample',
+        label: 'Harmonie contemplative lente (nappe chaude et résonance profonde)',
+        weights: { creativity: 15, empathy: 15 },
+      },
+      {
+        value: 'pulsation_claire',
+        label: 'Arpège cristallin régulier (cadence claire, précise et structurante)',
+        weights: { logic: 15, organization: 16, pragmatism: 10 },
+      },
+    ],
+  },
+  {
+    id: 'q5_echelle_organisation',
+    category: 'Habitudes Quotidiennes & Finances',
+    format: 'scale',
+    prompt: '« J’aime planifier mes semaines, mon budget et mes priorités avec des objectifs mesurables à l’avance. »',
+    helperText: '1 = Pas du tout moi · 5 = Totalement moi',
+    scaleWeights: { organization: 24, pragmatism: 16, logic: 10, spontaneity: -8 },
+  },
+  {
+    id: 'q6_echelle_empathie',
+    category: 'Amitié, Famille & Écoute',
+    format: 'scale',
+    prompt: '« Dans un groupe d’amis ou en famille, je ressens immédiatement quand quelqu’un cache une inquiétude. »',
+    helperText: '1 = Pas du tout moi · 5 = Totalement moi',
+    scaleWeights: { empathy: 26, creativity: 8 },
+  },
+  {
+    id: 'q7_scenario_conflit',
+    category: 'Mise en Situation · Gestion du Stress & Conflit',
+    format: 'scenario',
+    imageUrl: IMAGES.courtyardFriends,
+    prompt:
+      'Scénario : À 48h du lancement d’un projet collectif important, deux membres clés de votre équipe s’opposent vivement sur la direction à suivre. Quelle est votre réaction ?',
+    options: [
+      {
+        value: 'mediation_ecoute',
+        label: 'Je réunis chacun séparément avec calme pour reformuler leurs besoins et restaurer la confiance.',
+        weights: { empathy: 22, leadership: 12 },
+      },
+      {
+        value: 'arbitrage_donnees',
+        label: 'Je pose les faits objectifs sur table et tranche vers l’option la plus réaliste dans le délai imparti.',
+        weights: { logic: 18, pragmatism: 20, leadership: 16 },
+      },
+      {
+        value: 'troisieme_voie',
+        label: 'J’invente une troisième piste hybride qui fusionne l’audace créative des deux propositions.',
+        weights: { creativity: 22, spontaneity: 14, leadership: 10 },
+      },
+    ],
+  },
+  {
+    id: 'q8_ambitions_valeurs',
+    category: 'Ambitions, Environnement & Rêves',
+    format: 'single',
+    imageUrl: IMAGES.elementsFresco,
+    prompt: 'À horizon cinq ans, quelle réussite vous procurerait le plus grand sentiment d’accomplissement ?',
+    options: [
+      {
+        value: 'oeuvre_originale',
+        label: 'Avoir donné vie à une œuvre, une marque ou un concept original qui porte ma signature',
+        weights: { creativity: 20, spontaneity: 14 },
+      },
+      {
+        value: 'impact_humain',
+        label: 'Accompagner concrètement le bien-être, l’éducation ou la transition écologique d’une communauté',
+        weights: { empathy: 20, leadership: 12 },
+      },
+      {
+        value: 'excellence_experte',
+        label: 'Être reconnu pour ma maîtrise technique et diriger une organisation solide et pérenne',
+        weights: { logic: 16, organization: 20, pragmatism: 18, leadership: 16 },
+      },
+    ],
+  },
+];
+
+export interface LiteraryQuote {
+  id: string;
+  text: string;
+  author: string;
+  work: string;
+  dimension: 'idealism' | 'pragmatism' | 'humanism' | 'introspection';
+  tag: string;
+}
+
+export const PHILOSOPHICAL_QUOTES: LiteraryQuote[] = [
+  {
+    id: 'q_saint_exupery',
+    text: '« Fais de ta vie un rêve, et d’un rêve, une réalité. »',
+    author: 'Antoine de Saint-Exupéry',
+    work: 'Cahiers de jeunesse',
+    dimension: 'idealism',
+    tag: 'Vision & Rêve',
+  },
+  {
+    id: 'q_seneque',
+    text: '« Il n’est pas de vent favorable pour celui qui ne sait où il va. »',
+    author: 'Sénèque',
+    work: 'Lettres à Lucilius',
+    dimension: 'pragmatism',
+    tag: 'Cap & Action',
+  },
+  {
+    id: 'q_camus',
+    text: '« La vraie générosité envers l’avenir consiste à tout donner au présent. »',
+    author: 'Albert Camus',
+    work: 'L’Homme révolté',
+    dimension: 'humanism',
+    tag: 'Engagement Humain',
+  },
+  {
+    id: 'q_jung',
+    text: '« Qui regarde à l’extérieur rêve ; qui regarde à l’intérieur s’éveille. »',
+    author: 'Carl Gustav Jung',
+    work: 'Correspondance',
+    dimension: 'introspection',
+    tag: 'Connaissance de Soi',
+  },
+  {
+    id: 'q_hugo',
+    text: '« Il y a un spectacle plus grand que la mer, c’est le ciel ; il y a un spectacle plus grand que le ciel, c’est l’intérieur de l’âme. »',
+    author: 'Victor Hugo',
+    work: 'Les Misérables',
+    dimension: 'idealism',
+    tag: 'Profondeur Poétique',
+  },
+  {
+    id: 'q_montaigne',
+    text: '« Mon métier et mon art, c’est vivre avec justesse et mesure parmi les miens. »',
+    author: 'Michel de Montaigne',
+    work: 'Les Essais',
+    dimension: 'humanism',
+    tag: 'Sagesse Relationnelle',
+  },
+];
+
+export const GRADE_BRACKETS = [
+  'Non suivi',
+  'Entre 8 et 10',
+  'Entre 10 et 12',
+  'Entre 12 et 15',
+  'Entre 15 et 18',
+  'Plus de 18',
+] as const;
+
+export const ACADEMIC_SUBJECTS = [
+  { key: 'mathematiques', label: 'Mathématiques & Logique' },
+  { key: 'francais', label: 'Français & Littérature' },
+  { key: 'svt', label: 'Sciences de la Vie et de la Terre (SVT)' },
+  { key: 'physique_chimie', label: 'Physique-Chimie & Sciences de l’Ingénieur' },
+  { key: 'histoire_philo', label: 'Histoire-Géographie & Philosophie' },
+  { key: 'arts_design', label: 'Arts Plastiques, Musique & Design' },
+  { key: 'langues', label: 'Langues Vivantes & Communication' },
+];
+
+export interface CognitiveQuestion {
+  id: string;
+  domain: 'logic' | 'verbal' | 'spatial';
+  domainLabel: string;
+  prompt: string;
+  visualPattern?: string[];
+  options: { id: string; text: string }[];
+  correctOptionId: string;
+  explanation: string;
+}
+
+export const COGNITIVE_QUESTIONS: CognitiveQuestion[] = [
+  {
+    id: 'cog_1',
+    domain: 'logic',
+    domainLabel: 'Raisonnement Logique',
+    prompt: 'Quelle valeur complète logiquement la suite : 3  ·  7  ·  15  ·  31  ·  ?',
+    options: [
+      { id: 'a', text: '47' },
+      { id: 'b', text: '63' },
+      { id: 'c', text: '59' },
+      { id: 'd', text: '64' },
+    ],
+    correctOptionId: 'b',
+    explanation: 'Chaque terme est multiplié par 2 puis augmenté de 1 : (31 × 2) + 1 = 63.',
+  },
+  {
+    id: 'cog_2',
+    domain: 'logic',
+    domainLabel: 'Déduction Syllogistique',
+    prompt:
+      'Tous les membres du cercle Orion aiment l’astronomie. Certains musiciens sont membres du cercle Orion. Peut-on affirmer avec certitude que certains musiciens aiment l’astronomie ?',
+    options: [
+      { id: 'a', text: 'Oui, avec certitude' },
+      { id: 'b', text: 'Non, impossible à déduire' },
+      { id: 'c', text: 'Seulement si tous les musiciens sont astronomes' },
+    ],
+    correctOptionId: 'a',
+    explanation: 'Les musiciens appartenant au cercle Orion héritent nécessairement de la propriété du cercle.',
+  },
+  {
+    id: 'cog_3',
+    domain: 'verbal',
+    domainLabel: 'Analogie Verbale & Nuance',
+    prompt: '« Boussole » est à « Orientation » ce que « Écoute » est à :',
+    options: [
+      { id: 'a', text: 'Bruit' },
+      { id: 'b', text: 'Compréhension' },
+      { id: 'c', text: 'Discours' },
+      { id: 'd', text: 'Silence' },
+    ],
+    correctOptionId: 'b',
+    explanation: 'La boussole est l’instrument qui permet l’orientation ; l’écoute est l’instrument qui permet la compréhension.',
+  },
+  {
+    id: 'cog_4',
+    domain: 'verbal',
+    domainLabel: 'Précision Lexicale',
+    prompt: 'Quel adjectif qualifie une personne qui agit avec un sens pratique concret et réaliste ?',
+    options: [
+      { id: 'a', text: 'Chimérique' },
+      { id: 'b', text: 'Équanime' },
+      { id: 'c', text: 'Pragmatique' },
+      { id: 'd', text: 'Véhémente' },
+    ],
+    correctOptionId: 'c',
+    explanation: 'Pragmatique désigne ce qui privilégie l’action concrète et l’adaptation au réel.',
+  },
+  {
+    id: 'cog_5',
+    domain: 'spatial',
+    domainLabel: 'Rotation Visuo-Spatiale',
+    prompt: 'Observez la séquence géométrique : [ ▲ Haut ] → [ ▶ Droite ] → [ ▼ Bas ] → ? Quelle orientation vient ensuite ?',
+    visualPattern: ['▲', '▶', '▼', '?'],
+    options: [
+      { id: 'a', text: '◀ Gauche (rotation horaire de 90°)' },
+      { id: 'b', text: '▲ Haut (symétrie verticale)' },
+      { id: 'c', text: '▶ Droite (répétition)' },
+    ],
+    correctOptionId: 'a',
+    explanation: 'La figure pivote de 90° dans le sens des aiguilles d’une montre à chaque étape.',
+  },
+  {
+    id: 'cog_6',
+    domain: 'spatial',
+    domainLabel: 'Projection dans l’Espace',
+    prompt:
+      'Un cube en bois est peint en bleu sur toutes ses faces extérieures, puis découpé en 27 petits cubes identiques (grille 3×3×3). Combien de petits cubes n’ont AUCUNE face bleue ?',
+    options: [
+      { id: 'a', text: '0 cube' },
+      { id: 'b', text: '1 seul cube (celui au centre exact)' },
+      { id: 'c', text: '3 cubes' },
+      { id: 'd', text: '6 cubes' },
+    ],
+    correctOptionId: 'b',
+    explanation: 'Seul le cube central intérieur (1×1×1) ne touche aucune des 6 faces extérieures.',
+  },
+];
+
+export interface BadgeCatalogItem {
+  code: string;
+  title: string;
+  description: string;
+  xpReward: number;
+}
+
+export const BADGE_CATALOG: BadgeCatalogItem[] = [
+  {
+    code: 'profil_initie',
+    title: 'Éveil Astral',
+    description: 'Compte créé avec calcul de votre thème natal et ouverture de votre espace personnel.',
+    xpReward: 50,
+  },
+  {
+    code: 'expert_en_soi',
+    title: 'Expert en Soi',
+    description: 'Questionnaire psychométrique adaptatif complété avec analyse des traits et carrières.',
+    xpReward: 120,
+  },
+  {
+    code: 'philosophe_citations',
+    title: 'Âme Littéraire',
+    description: 'Exploration de vos valeurs profondes à travers le choix de citations philosophiques.',
+    xpReward: 70,
+  },
+  {
+    code: 'boussole_academique',
+    title: 'Boussole Académique',
+    description: 'Diagnostic d’aptitudes scolaires et pistes d’orientation professionnelle complété.',
+    xpReward: 90,
+  },
+  {
+    code: 'esprit_vif',
+    title: 'Esprit Vif',
+    description: 'Mini-test cognitif ludique (logique, verbal, visuo-spatial) terminé.',
+    xpReward: 90,
+  },
+  {
+    code: 'connecteur_astral',
+    title: 'Connecteur Astral',
+    description: 'Adhésion active à une communauté et publication d’un premier partage bienveillant.',
+    xpReward: 100,
+  },
+];
+
+export interface PersonalizedResource {
+  id: string;
+  title: string;
+  type: 'Article' | 'Podcast' | 'Livre' | 'Atelier Pratique';
+  targetTrait: keyof TraitScores;
+  duration: string;
+  summary: string;
+}
+
+export const PERSONALIZED_RESOURCES: PersonalizedResource[] = [
+  {
+    id: 'res_crea_1',
+    title: 'Cultiver ses rituels créatifs sans attendre l’inspiration',
+    type: 'Article',
+    targetTrait: 'creativity',
+    duration: 'Lecture 6 min',
+    summary: 'Comment structurer un carnet d’idées quotidien pour transformer vos intuitions en projets concrets.',
+  },
+  {
+    id: 'res_crea_2',
+    title: 'Les Voix de l’Atelier — Épisode 14 : L’audace artistique',
+    type: 'Podcast',
+    targetTrait: 'creativity',
+    duration: 'Écoute 28 min',
+    summary: 'Rencontres avec des auteurs, illustrateurs et designers qui ont apprivoisé le doute créatif.',
+  },
+  {
+    id: 'res_emp_1',
+    title: 'Écoute profonde et justesse émotionnelle sans s’épuiser',
+    type: 'Livre',
+    targetTrait: 'empathy',
+    duration: 'Synthèse 8 min',
+    summary: 'Les clés psychologiques pour préserver son énergie tout en cultivant des liens authentiques.',
+  },
+  {
+    id: 'res_log_1',
+    title: 'Penser en systèmes : clarifier les décisions complexes',
+    type: 'Article',
+    targetTrait: 'logic',
+    duration: 'Lecture 7 min',
+    summary: 'Modèles mentaux issus des sciences cognitives pour arbitrer sereinement sous incertitude.',
+  },
+  {
+    id: 'res_lead_1',
+    title: 'Le leadership calme : fédérer sans imposer',
+    type: 'Podcast',
+    targetTrait: 'leadership',
+    duration: 'Écoute 22 min',
+    summary: 'Pourquoi l’exemplarité et la clarté de vision surpassent l’autorité verticale.',
+  },
+  {
+    id: 'res_org_1',
+    title: 'Architecture d’une semaine sereine et productive',
+    type: 'Atelier Pratique',
+    targetTrait: 'organization',
+    duration: 'Guide 10 min',
+    summary: 'Concevoir un rythme hebdomadaire qui protège vos heures de haute concentration.',
+  },
+  {
+    id: 'res_prag_1',
+    title: 'Du rêve au prototype en 14 jours',
+    type: 'Atelier Pratique',
+    targetTrait: 'pragmatism',
+    duration: 'Guide 9 min',
+    summary: 'Méthode pragmatique pour tester une piste de reconversion ou un projet personnel à petite échelle.',
+  },
+];
+
+export const INITIAL_COMMUNITIES: Community[] = [
+  {
+    id: 'comm-gemeaux',
+    slug: 'communaute-gemeaux',
+    name: 'Communauté des Gémeaux',
+    category: 'astrology',
+    zodiacFilter: 'Gémeaux',
+    description: 'Le salon des esprits vifs, curieux et amoureux des conversations à mille facettes.',
+    memberCount: 342,
+    coverImage: IMAGES.elementsFresco,
+  },
+  {
+    id: 'comm-lion',
+    slug: 'communaute-lion',
+    name: 'Communauté des Lions',
+    category: 'astrology',
+    zodiacFilter: 'Lion',
+    description: 'Partage d’inspirations solaires, projets ambitieux et bienveillance chaleureuse.',
+    memberCount: 289,
+    coverImage: IMAGES.courtyardFriends,
+  },
+  {
+    id: 'comm-balance',
+    slug: 'communaute-balance',
+    name: 'Communauté des Balances',
+    category: 'astrology',
+    zodiacFilter: 'Balance',
+    description: 'Esthétique, équilibre relationnel, art de vivre et dialogues nuancés.',
+    memberCount: 315,
+    coverImage: IMAGES.harmonyDuo,
+  },
+  {
+    id: 'comm-scorpion',
+    slug: 'communaute-scorpion',
+    name: 'Communauté des Scorpions',
+    category: 'astrology',
+    zodiacFilter: 'Scorpion',
+    description: 'Introspection authentique, psychologie des profondeurs et transformations de vie.',
+    memberCount: 274,
+    coverImage: IMAGES.astro,
+  },
+  {
+    id: 'comm-poissons',
+    slug: 'communaute-poissons',
+    name: 'Communauté des Poissons',
+    category: 'astrology',
+    zodiacFilter: 'Poissons',
+    description: 'Intuition, poésie, arts sensibles et écoute empathique entre âmes rêveuses.',
+    memberCount: 256,
+    coverImage: IMAGES.prismArt,
+  },
+  {
+    id: 'comm-ecrivains',
+    slug: 'ecrivains-en-herbe',
+    name: 'Écrivains en Herbe & Créatifs',
+    category: 'interest',
+    relatedTrait: 'creativity',
+    description: 'Pour celles et ceux dont le profil révèle une forte sensibilité littéraire, visuelle ou musicale.',
+    memberCount: 468,
+    coverImage: IMAGES.literaryAtelier,
+  },
+  {
+    id: 'comm-innovateurs',
+    slug: 'esprits-innovateurs',
+    name: 'Esprits Innovateurs & Sciences',
+    category: 'career',
+    relatedTrait: 'logic',
+    description: 'Échanges autour des sciences, de l’architecture de projets et des métiers d’avenir.',
+    memberCount: 391,
+    coverImage: IMAGES.academicStudio,
+  },
+  {
+    id: 'comm-ecoute-humaine',
+    slug: 'cercle-ecoute-empathie',
+    name: 'Cercle Écoute & Relations Humaines',
+    category: 'interest',
+    relatedTrait: 'empathy',
+    description: 'Développement personnel, psychologie positive, accompagnement et entraide bienveillante.',
+    memberCount: 512,
+    coverImage: IMAGES.courtyardFriends,
+  },
+];
+
+export const INITIAL_POSTS: CommunityPost[] = [
+  {
+    id: 'post-1',
+    communityId: 'comm-gemeaux',
+    authorId: 'member-claire',
+    authorName: 'Claire Moreau',
+    authorSign: 'Gémeaux',
+    topicTag: 'Vie quotidienne',
+    content:
+      'Bonjour à tous ! En tant que Gémeaux ascendant Vierge, j’avais toujours trois carnets commencés en même temps. Depuis le test de personnalité ici, j’ai mis en place un rituel de 20 minutes chaque matin dédié à un seul projet d’écriture : résultat, j’ai terminé ma première nouvelle hier soir !',
+    imageUrl: IMAGES.literaryAtelier,
+    likesCount: 18,
+    createdAt: 'Il y a 2 heures',
+  },
+  {
+    id: 'post-2',
+    communityId: 'comm-ecrivains',
+    authorId: 'member-thomas',
+    authorName: 'Thomas Delacroix',
+    authorSign: 'Balance',
+    topicTag: 'Atelier Écriture',
+    content:
+      'Quelle citation littéraire vous accompagne dans les périodes de transition ? De mon côté, celle de Camus sur la générosité envers le présent m’a beaucoup éclairé lors de ma reconversion vers l’édition.',
+    imageUrl: IMAGES.prismArt,
+    likesCount: 24,
+    createdAt: 'Il y a 5 heures',
+  },
+  {
+    id: 'post-3',
+    communityId: 'comm-ecoute-humaine',
+    authorId: 'member-ines',
+    authorName: 'Inès Benali',
+    authorSign: 'Poissons',
+    topicTag: 'Entraide & Écoute',
+    content:
+      'Ravie de rejoindre ce cercle ! Mon diagnostic met en avant 89 % d’empathie et une forte affinité avec les métiers du conseil humain. Au plaisir d’échanger avec celles et ceux qui travaillent dans l’accompagnement ou la médiation.',
+    imageUrl: IMAGES.courtyardFriends,
+    likesCount: 31,
+    createdAt: 'Hier à 19:15',
+  },
+  {
+    id: 'post-4',
+    communityId: 'comm-innovateurs',
+    authorId: 'member-lucas',
+    authorName: 'Lucas Garnier',
+    authorSign: 'Verseau',
+    topicTag: 'Orientation & Tech',
+    content:
+      'Le croisement entre mes notes scientifiques passées et le questionnaire psychométrique m’a suggéré l’architecture durable et le design de systèmes écologiques (87 % de compatibilité). Qui ici évolue dans la transition environnementale ?',
+    imageUrl: IMAGES.academicStudio,
+    likesCount: 15,
+    createdAt: 'Hier à 14:40',
+  },
+];
+
+export const SEED_MEMBERS: CommunityMemberProfile[] = [
+  {
+    id: 'member-claire',
+    firstName: 'Claire',
+    age: 28,
+    birthDate: '1998-06-04',
+    zodiacSign: 'Gémeaux',
+    city: 'Lyon',
+    bio: 'Passionnée de littérature contemporaine, de photographie argentique et de longues balades urbaines. J’aime les discussions sincères autour d’un thé.',
+    relationshipGoal: 'both',
+    interests: ['Écriture', 'Photographie', 'Psychologie', 'Voyages en train'],
+    traits: {
+      creativity: 86,
+      logic: 72,
+      empathy: 84,
+      leadership: 65,
+      pragmatism: 68,
+      organization: 70,
+      spontaneity: 82,
+    },
+    valueArchetype: 'Rêveur Visionnaire',
+    allowMessagesFrom: 'everyone',
+  },
+  {
+    id: 'member-thomas',
+    firstName: 'Thomas',
+    age: 31,
+    birthDate: '1995-10-08',
+    zodiacSign: 'Balance',
+    city: 'Bordeaux',
+    bio: 'Éditeur indépendant et amateur de jazz acoustique. Je cherche autant des amitiés intellectuelles durables qu’une belle complicité amoureuse.',
+    relationshipGoal: 'romance',
+    interests: ['Édition', 'Musique Jazz', 'Architecture', 'Philosophie'],
+    traits: {
+      creativity: 82,
+      logic: 76,
+      empathy: 88,
+      leadership: 70,
+      pragmatism: 74,
+      organization: 78,
+      spontaneity: 69,
+    },
+    valueArchetype: 'Penseur Humaniste',
+    allowMessagesFrom: 'friends_only',
+  },
+  {
+    id: 'member-ines',
+    firstName: 'Inès',
+    age: 26,
+    birthDate: '2000-03-03',
+    zodiacSign: 'Poissons',
+    city: 'Nantes',
+    bio: 'Psychologue du travail en début de parcours, amoureuse des ateliers d’aquarelle et des jardins botaniques.',
+    relationshipGoal: 'friendship',
+    interests: ['Aquarelle', 'Botanique', 'Écoute active', 'Podcasts culturels'],
+    traits: {
+      creativity: 89,
+      logic: 68,
+      empathy: 92,
+      leadership: 62,
+      pragmatism: 66,
+      organization: 74,
+      spontaneity: 77,
+    },
+    valueArchetype: 'Penseur Humaniste',
+    allowMessagesFrom: 'everyone',
+  },
+  {
+    id: 'member-lucas',
+    firstName: 'Lucas',
+    age: 29,
+    birthDate: '1997-02-02',
+    zodiacSign: 'Verseau',
+    city: 'Paris',
+    bio: 'Ingénieur en éco-conception, curieux d’astronomie et de jeux de logique. Toujours partant pour refaire le monde autour d’une exposition scientifique.',
+    relationshipGoal: 'both',
+    interests: ['Astronomie', 'Écologie', 'Énigmes logiques', 'Randonnée'],
+    traits: {
+      creativity: 79,
+      logic: 91,
+      empathy: 75,
+      leadership: 78,
+      pragmatism: 84,
+      organization: 82,
+      spontaneity: 72,
+    },
+    valueArchetype: 'Pragmatique Éclairé',
+    allowMessagesFrom: 'everyone',
+  },
+  {
+    id: 'member-salome',
+    firstName: 'Salomé',
+    age: 30,
+    birthDate: '1996-08-11',
+    zodiacSign: 'Lion',
+    city: 'Toulouse',
+    bio: 'Architecte d’intérieur et passionnée de théâtre d’improvisation. J’adore réunir des personnalités complémentaires autour de projets créatifs.',
+    relationshipGoal: 'both',
+    interests: ['Design', 'Théâtre', 'Gastronomie', 'Entrepreneuriat'],
+    traits: {
+      creativity: 85,
+      logic: 73,
+      empathy: 80,
+      leadership: 90,
+      pragmatism: 79,
+      organization: 76,
+      spontaneity: 86,
+    },
+    valueArchetype: 'Bâtisseur Créatif',
+    allowMessagesFrom: 'friends_only',
+  },
+  {
+    id: 'member-antoine',
+    firstName: 'Antoine',
+    age: 33,
+    birthDate: '1993-05-06',
+    zodiacSign: 'Taureau',
+    city: 'Annecy',
+    bio: 'Artisan ébéniste et lecteur assidu d’histoire des sciences. J’apprécie le calme des montagnes, la sincérité et les liens construits avec patience.',
+    relationshipGoal: 'romance',
+    interests: ['Artisanat', 'Montagne', 'Histoire', 'Cuisine de saison'],
+    traits: {
+      creativity: 77,
+      logic: 80,
+      empathy: 83,
+      leadership: 71,
+      pragmatism: 90,
+      organization: 88,
+      spontaneity: 58,
+    },
+    valueArchetype: 'Pragmatique Éclairé',
+    allowMessagesFrom: 'everyone',
+  },
+];
+
+export const LANDING_TESTIMONIALS = [
+  {
+    id: 'testi-1',
+    name: 'Éléonore Marchand',
+    sign: 'Vierge' as ZodiacSignName,
+    role: 'Architecte paysagiste · 29 ans',
+    location: 'Lyon · Signe Vierge',
+    image: IMAGES.academicStudio,
+    imageAlt: 'Atelier de conception paysagère et scientifique lumineux',
+    surfaceClass: 'border-emerald-200/90 bg-gradient-to-b from-emerald-50/80 via-white to-teal-50/40',
+    quote:
+      'Avant d’utiliser Mon Profil Intérieur, j’hésitais entre poursuivre en bureau d’études pur ou créer mon atelier de conseil écologique. Le croisement entre mes notes scientifiques passées et mon score de 84 % en créativité m’a aidée à lancer mon activité hybride en 4 mois, tout en rencontrant deux associées dans la communauté Esprits Innovateurs.',
+  },
+  {
+    id: 'testi-2',
+    name: 'Mehdi Benkacem',
+    sign: 'Gémeaux' as ZodiacSignName,
+    role: 'Médiateur culturel · 32 ans',
+    location: 'Bordeaux · Signe Gémeaux',
+    image: IMAGES.literaryAtelier,
+    imageAlt: 'Bureau littéraire fleuri avec aquarelles botaniques et carnets',
+    surfaceClass: 'border-amber-200/90 bg-gradient-to-b from-amber-50/80 via-white to-orange-50/40',
+    quote:
+      'Contrairement aux tests figés, les questions s’adaptent vraiment à nos réponses et l’analyse des citations littéraires tombe d’une justesse rare. J’ai rejoint la Communauté des Gémeaux dès mon inscription et noué trois amitiés solides dans ma ville sans aucune pression superficielle.',
+  },
+  {
+    id: 'testi-3',
+    name: 'Chloé & Julien Vasseur',
+    sign: 'Balance' as ZodiacSignName,
+    role: 'Rencontrés via Compatibilité Amoureuse · 88 % d’harmonie',
+    location: 'Nantes · Balance & Lion',
+    image: IMAGES.harmonyDuo,
+    imageAlt: 'Illustration artistique en gouache de deux profils harmonieux entourés de constellations',
+    surfaceClass: 'border-rose-200/90 bg-gradient-to-b from-rose-50/80 via-white to-indigo-50/40',
+    quote:
+      'La fiche de compatibilité ne se contente pas d’un chiffre : elle expliquait comment le besoin d’harmonie de la Balance et l’élan solaire du Lion se complètent au quotidien. Dix mois plus tard, cette lecture fine de nos valeurs communes reste notre meilleur point d’ancrage.',
+  },
+];

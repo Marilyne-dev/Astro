@@ -1,0 +1,455 @@
+import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowLeft, Calendar, Sparkles } from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import { IMAGES, ZODIAC_DETAILS } from '../data/catalog';
+import { calculateAge, getZodiacSign } from '../utils/engines';
+import { AnimatedBackdrop } from '../components/AnimatedBackdrop';
+import {
+  ConstellationArcIllustration,
+  SmartImage,
+  ZodiacElementCrest,
+} from '../components/VisualAssets';
+import {
+  EDITORIAL_EASE,
+  fadeUpItemVariants,
+  scaleInVariants,
+  staggerContainerVariants,
+} from '../components/MotionPrimitives';
+
+export const AuthPage: React.FC = () => {
+  const { navigate, signIn, signUp, signInWithSocialProvider, loginDemo } = useApp();
+  const [mode, setMode] = useState<'signup' | 'signin'>('signup');
+
+  const [firstName, setFirstName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [birthDate, setBirthDate] = useState('1996-05-28');
+  const [city, setCity] = useState('');
+  const [relationshipGoal, setRelationshipGoal] = useState<'friendship' | 'romance' | 'both'>('both');
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const previewSign = birthDate ? getZodiacSign(birthDate) : null;
+  const previewAge = birthDate ? calculateAge(birthDate) : null;
+  const signInfo = previewSign ? ZODIAC_DETAILS[previewSign] : null;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+    setLoading(true);
+    try {
+      if (mode === 'signup') {
+        const res = await signUp({
+          firstName,
+          email,
+          password,
+          birthDate,
+          city,
+          relationshipGoal,
+        });
+        if (res.ok && res.message) setNotice(res.message);
+        if (!res.ok && res.error) setError(res.error);
+      } else {
+        const res = await signIn(email, password);
+        if (!res.ok && res.error) setError(res.error);
+      }
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Une erreur est survenue pendant la connexion.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSocial = async (provider: 'google' | 'facebook') => {
+    setError('');
+    setNotice('');
+    setLoading(true);
+    try {
+      const res = await signInWithSocialProvider(provider);
+      if (!res.ok && res.message) setError(res.message);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'La connexion avec ce fournisseur a échoué.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="relative min-h-screen overflow-x-hidden text-slate-900">
+      {/* Moving Illustrated Background */}
+      <AnimatedBackdrop variant="auth" />
+
+      <div className="relative z-10 mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+        <motion.button
+          type="button"
+          whileHover={{ x: -3 }}
+          transition={{ duration: 0.16, ease: EDITORIAL_EASE }}
+          onClick={() => navigate('accueil')}
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-amber-200 bg-white/95 px-3 py-2 text-sm font-semibold text-slate-800 shadow-xs hover:text-indigo-950 transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4 text-rose-700" aria-hidden="true" />
+          <span>Retour à l’accueil</span>
+        </motion.button>
+
+        <motion.div
+          variants={scaleInVariants}
+          initial="hidden"
+          animate="visible"
+          className="mt-5 sm:mt-8 grid grid-cols-1 overflow-hidden rounded-2xl border border-amber-300/90 bg-white/95 shadow-sm lg:grid-cols-12"
+        >
+          {/* Left Form Column */}
+          <motion.div
+            variants={staggerContainerVariants}
+            initial="hidden"
+            animate="visible"
+            className="p-5 sm:p-10 lg:col-span-7"
+          >
+            <motion.div
+              variants={fadeUpItemVariants}
+              className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center"
+            >
+              <h1 className="font-editorial text-2xl font-semibold text-slate-900 sm:text-3xl">
+                {mode === 'signup' ? 'Créer mon compte' : 'Bon retour parmi nous'}
+              </h1>
+
+              {/* Interactive Segmented Mode Control with Layout Pill */}
+              <div className="flex w-full sm:w-auto items-center gap-1 rounded-xl border border-amber-300/80 bg-amber-50/90 p-1">
+                {(['signup', 'signin'] as const).map((tab) => {
+                  const active = mode === tab;
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => {
+                        setMode(tab);
+                        setError('');
+                        setNotice('');
+                      }}
+                      className={`relative flex-1 sm:flex-initial min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                        active ? 'text-indigo-950' : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="auth-mode-pill"
+                          transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
+                          className="absolute inset-0 rounded-lg bg-white shadow-xs"
+                        />
+                      )}
+                      <span className="relative z-10">
+                        {tab === 'signup' ? 'Inscription' : 'Connexion'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+
+            <motion.p variants={fadeUpItemVariants} className="mt-2.5 text-sm text-slate-700">
+              {mode === 'signup'
+                ? 'Renseignez votre date de naissance complète : votre signe astrologique et votre communauté dédiée sont configurés automatiquement.'
+                : 'Connectez-vous avec vos identifiants Supabase Auth ou explorez directement un profil complet.'}
+            </motion.p>
+
+            {/* Social Auth Buttons */}
+            <motion.div variants={fadeUpItemVariants} className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <motion.button
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.985 }}
+                transition={{ duration: 0.15, ease: EDITORIAL_EASE }}
+                onClick={() => handleSocial('google')}
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50/70 px-4 py-2.5 text-xs font-semibold text-amber-950 hover:bg-amber-100/70 transition-colors whitespace-nowrap"
+              >
+                <span>Continuer avec Google</span>
+              </motion.button>
+              <motion.button
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.985 }}
+                transition={{ duration: 0.15, ease: EDITORIAL_EASE }}
+                onClick={() => handleSocial('facebook')}
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-indigo-300 bg-gradient-to-r from-indigo-50 to-sky-50/70 px-4 py-2.5 text-xs font-semibold text-indigo-950 hover:bg-indigo-100/70 transition-colors whitespace-nowrap"
+              >
+                <span>Continuer avec Facebook</span>
+              </motion.button>
+            </motion.div>
+
+            <motion.div variants={fadeUpItemVariants} className="my-5 flex items-center gap-3 text-xs text-slate-500">
+              <div className="h-px flex-1 bg-amber-200" />
+              <span>ou par e-mail</span>
+              <div className="h-px flex-1 bg-amber-200" />
+            </motion.div>
+
+            <motion.form variants={fadeUpItemVariants} onSubmit={handleSubmit} noValidate className="space-y-4">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {mode === 'signup' && (
+                  <motion.div
+                    key="signup-top-fields"
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+                    className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+                  >
+                    <div>
+                      <label
+                        htmlFor="auth-firstname"
+                        className="block text-xs font-semibold text-rose-900"
+                      >
+                        Prénom *
+                      </label>
+                      <input
+                        id="auth-firstname"
+                        type="text"
+                        required
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        placeholder="Ex. Camille"
+                        className="field-rose mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-rose-900/45"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="auth-city"
+                        className="block text-xs font-semibold text-emerald-900"
+                      >
+                        Ville (optionnel)
+                      </label>
+                      <input
+                        id="auth-city"
+                        type="text"
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        placeholder="Ex. Lyon, Paris, Nantes"
+                        className="field-emerald mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-emerald-900/45"
+                      />
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <div>
+                <label htmlFor="auth-email" className="block text-xs font-semibold text-sky-900">
+                  Adresse e-mail *
+                </label>
+                <input
+                  id="auth-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="camille@exemple.fr"
+                  className="field-sky mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-sky-900/45"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="auth-password"
+                  className="block text-xs font-semibold text-indigo-900"
+                >
+                  Mot de passe *
+                </label>
+                <input
+                  id="auth-password"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Minimum 6 caractères"
+                  className="field-indigo mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-indigo-900/45"
+                />
+              </div>
+
+              <AnimatePresence mode="popLayout" initial={false}>
+                {mode === 'signup' && (
+                  <motion.div
+                    key="signup-astro-fields"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+                    className="space-y-4"
+                  >
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="auth-birthdate"
+                          className="block text-xs font-semibold text-amber-950"
+                        >
+                          Date de naissance complète *
+                        </label>
+                        <div className="relative mt-1.5">
+                          <input
+                            id="auth-birthdate"
+                            type="date"
+                            required
+                            value={birthDate}
+                            onChange={(e) => setBirthDate(e.target.value)}
+                            className="field-amber w-full px-3.5 py-2.5 text-base sm:text-sm tabular-nums"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="auth-goal"
+                          className="block text-xs font-semibold text-rose-900"
+                        >
+                          Intention relationnelle
+                        </label>
+                        <select
+                          id="auth-goal"
+                          value={relationshipGoal}
+                          onChange={(e) =>
+                            setRelationshipGoal(e.target.value as 'friendship' | 'romance' | 'both')
+                          }
+                          className="field-rose mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm font-medium"
+                        >
+                          <option value="both">Amitiés &amp; affinités amoureuses</option>
+                          <option value="friendship">Amitiés &amp; communautés uniquement</option>
+                          <option value="romance">Compatibilité amoureuse prioritaire</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Live Astrological Detection Preview with ZodiacElementCrest */}
+                    {signInfo && (
+                      <motion.div
+                        key={signInfo.name}
+                        initial={{ opacity: 0.6, scale: 0.985 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
+                        className="flex items-center gap-3.5 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-50 via-rose-50/80 to-indigo-50/80 p-3.5 sm:p-4"
+                      >
+                        <ZodiacElementCrest element={signInfo.element} className="h-12 w-12 shrink-0" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-950">
+                              <Sparkles className="h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+                              <span>
+                                Signe natal : {signInfo.name} {signInfo.symbol} · {signInfo.element} ·{' '}
+                                <span className="tabular-nums">{previewAge} ans</span>
+                              </span>
+                            </span>
+                            <Calendar className="hidden sm:block h-4 w-4 text-indigo-700 shrink-0" aria-hidden="true" />
+                          </div>
+                          <p className="mt-1 text-xs leading-relaxed text-slate-700">
+                            Invitation automatique à la{' '}
+                            <strong>Communauté des {signInfo.name}</strong> dès validation.
+                          </p>
+                        </div>
+                      </motion.div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <AnimatePresence>
+                {notice && (
+                  <motion.p
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    role="status"
+                    className="text-xs font-medium text-emerald-800"
+                  >
+                    {notice}
+                  </motion.p>
+                )}
+                {error && (
+                  <motion.p
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    role="alert"
+                    className="text-xs font-medium text-red-700"
+                  >
+                    {error}
+                  </motion.p>
+                )}
+              </AnimatePresence>
+
+              <div className="pt-2 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+                <motion.button
+                  type="submit"
+                  disabled={loading}
+                  whileHover={{ y: -2, scale: 1.01 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.15, ease: EDITORIAL_EASE }}
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-gradient-to-r from-indigo-900 via-indigo-800 to-rose-800 px-4 sm:px-6 py-3 text-sm font-semibold text-white hover:opacity-95 transition-opacity whitespace-nowrap shrink-0"
+                >
+                  {mode === 'signup' ? (
+                    <>
+                      <span className="hidden min-[410px]:inline">
+                        Créer mon profil &amp; découvrir mon signe
+                      </span>
+                      <span className="min-[410px]:hidden">Créer mon profil astral</span>
+                    </>
+                  ) : (
+                    'Se connecter'
+                  )}
+                </motion.button>
+                <motion.button
+                  type="button"
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.15, ease: EDITORIAL_EASE }}
+                  onClick={loginDemo}
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-xs font-semibold text-amber-950 hover:bg-amber-100 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <span className="hidden min-[410px]:inline">
+                    Accès rapide Démo (Camille · Gémeaux)
+                  </span>
+                  <span className="min-[410px]:hidden">Accès Démo (Camille)</span>
+                </motion.button>
+              </div>
+            </motion.form>
+          </motion.div>
+
+          {/* Right Editorial Illustration Column */}
+          <div className="flex flex-col justify-between border-t border-amber-200/80 bg-gradient-to-b from-indigo-950 via-slate-900 to-rose-950 p-6 sm:p-8 text-stone-100 lg:col-span-5 lg:border-t-0 lg:border-l">
+            <div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="group overflow-hidden rounded-xl border border-amber-300/35">
+                  <SmartImage
+                    src={IMAGES.elementsFresco}
+                    alt="Fresque gouache et feuille d'or des quatre éléments"
+                    fallbackLabel="Fresque des Éléments"
+                    className="h-36 sm:h-44 w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                </div>
+                <div className="group overflow-hidden rounded-xl border border-rose-300/35">
+                  <SmartImage
+                    src={IMAGES.harmonyDuo}
+                    alt="Illustration gouache de deux profils en harmonie"
+                    fallbackLabel="Harmonie & Affinités"
+                    className="h-36 sm:h-44 w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                </div>
+              </div>
+              <h2 className="mt-6 font-editorial text-xl sm:text-2xl font-medium text-white">
+                Vos données vous appartiennent intégralement.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-slate-200">
+                Vous choisissez à tout moment ce qui est visible sur votre profil public (signe
+                astrologique, ville, résultats de tests) et qui peut vous adresser un message privé.
+              </p>
+            </div>
+
+            <div className="mt-6 sm:mt-8 border-t border-white/15 pt-5 sm:pt-6">
+              <ConstellationArcIllustration className="h-16 sm:h-20 w-full" />
+              <p className="mt-2 text-xs text-amber-200/90">
+                Authentification native Supabase · Trigger PostgreSQL automatique · Protection RLS
+              </p>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  );
+};

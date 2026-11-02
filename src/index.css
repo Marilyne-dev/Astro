@@ -1,0 +1,203 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color: #0f172a;
+    background-color: #fffdf9;
+    overflow-x: hidden;
+    max-width: 100vw;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Chromatic Form Field System — Touch-friendly >= 44px height & 16px mobile text (no iOS zoom) */
+.field-rose {
+  min-height: 44px;
+  border-radius: 0.75rem;
+  border: 1.5px solid #fda4af;
+  background: linear-gradient(135deg, rgba(255, 241, 242, 0.92), rgba(255, 255, 255, 0.96));
+  color: #0f172a;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.field-rose:focus {
+  outline: none;
+  border-color: #e11d48;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.18);
+}
+
+.field-amber {
+  min-height: 44px;
+  border-radius: 0.75rem;
+  border: 1.5px solid #fcd34d;
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.85), rgba(255, 255, 255, 0.96));
+  color: #0f172a;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.field-amber:focus {
+  outline: none;
+  border-color: #d97706;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
+}
+
+.field-indigo {
+  min-height: 44px;
+  border-radius: 0.75rem;
+  border: 1.5px solid #a5b4fc;
+  background: linear-gradient(135deg, rgba(238, 242, 255, 0.92), rgba(255, 255, 255, 0.96));
+  color: #0f172a;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.field-indigo:focus {
+  outline: none;
+  border-color: #4338ca;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.18);
+}
+
+.field-emerald {
+  min-height: 44px;
+  border-radius: 0.75rem;
+  border: 1.5px solid #6ee7b7;
+  background: linear-gradient(135deg, rgba(209, 250, 229, 0.82), rgba(255, 255, 255, 0.96));
+  color: #0f172a;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.field-emerald:focus {
+  outline: none;
+  border-color: #059669;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
+}
+
+.field-sky {
+  min-height: 44px;
+  border-radius: 0.75rem;
+  border: 1.5px solid #7dd3fc;
+  background: linear-gradient(135deg, rgba(224, 242, 254, 0.88), rgba(255, 255, 255, 0.96));
+  color: #0f172a;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.field-sky:focus {
+  outline: none;
+  border-color: #0284c7;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+}
+
+.pb-safe {
+  padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+}
+
+/* Pure GPU-composited (@keyframes transform only) background illustration motion */
+@keyframes bgPanDesktop {
+  0%, 100% { transform: scale(1.08) translate3d(-28px, -16px, 0); }
+  50% { transform: scale(1.16) translate3d(28px, 16px, 0); }
+}
+
+@keyframes bgPanMobile {
+  0%, 100% { transform: scale(1.09) translate3d(-16px, -26px, 0); }
+  50% { transform: scale(1.18) translate3d(16px, 26px, 0); }
+}
+
+@keyframes wheelSpinFloat {
+  0% { transform: translate3d(0, -10px, 0) rotate(0deg); }
+  50% { transform: translate3d(0, 12px, 0) rotate(180deg); }
+  100% { transform: translate3d(0, -10px, 0) rotate(360deg); }
+}
+
+@keyframes botanicalSway {
+  0%, 100% { transform: translate3d(-10px, 12px, 0) rotate(-7deg); }
+  50% { transform: translate3d(12px, -14px, 0) rotate(8deg); }
+}
+
+@keyframes prismDrift {
+  0%, 100% { transform: translate3d(-18px, -14px, 0) rotate(-8deg); }
+  50% { transform: translate3d(20px, 16px, 0) rotate(8deg); }
+}
+
+@keyframes constellationDrift {
+  0%, 100% { transform: translate3d(20px, -12px, 0) scale(1); }
+  50% { transform: translate3d(-20px, 14px, 0) scale(1.06); }
+}
+
+@keyframes washFloatA {
+  0%, 100% { transform: translate3d(-28px, -18px, 0) scale(1); }
+  50% { transform: translate3d(34px, 26px, 0) scale(1.14); }
+}
+
+@keyframes washFloatB {
+  0%, 100% { transform: translate3d(30px, 22px, 0) scale(1.08); }
+  50% { transform: translate3d(-32px, -22px, 0) scale(0.94); }
+}
+
+.anim-bg-desktop {
+  animation: bgPanDesktop 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anim-bg-mobile {
+  animation: bgPanMobile 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anim-wheel-spin {
+  animation: wheelSpinFloat 28s linear infinite;
+  will-change: transform;
+}
+
+.anim-botanical-sway {
+  animation: botanicalSway 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anim-prism-drift {
+  animation: prismDrift 8.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anim-constellation-drift {
+  animation: constellationDrift 8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anim-wash-a {
+  animation: washFloatA 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anim-wash-b {
+  animation: washFloatB 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
