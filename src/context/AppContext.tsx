@@ -1061,11 +1061,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const latestTraits =
     state.personalityHistory.length > 0 ? state.personalityHistory[0].traits : DEFAULT_TRAITS;
 
-  // Comptes réels connectés : vrais profils Supabase. Sinon (démo/invité) :
-  // membres de démonstration, comme avant.
-  const visibleMembers = (remoteMembers ?? SEED_MEMBERS).filter(
-    (m) => !state.user?.blockedUserIds.includes(m.id)
-  );
+  // Comptes réels connectés : vrais profils Supabase, complétés par les
+  // membres de démonstration (la communauté de départ reste toujours
+  // visible, sinon un compte réel seul n'aurait personne à qui écrire).
+  // Sinon (démo/invité) : membres de démonstration, comme avant.
+  const visibleMembers = (
+    remoteMembers
+      ? [
+          ...remoteMembers,
+          ...SEED_MEMBERS.filter((s) => !remoteMembers.some((r) => r.id === s.id)),
+        ]
+      : SEED_MEMBERS
+  ).filter((m) => !state.user?.blockedUserIds.includes(m.id));
 
   return (
     <AppContext.Provider
