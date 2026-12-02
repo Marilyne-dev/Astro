@@ -70,7 +70,7 @@ export const LandingPage: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden text-slate-900">
+    <div className="relative min-h-screen overflow-x-hidden text-slate-50">
       {/* Moving Illustrated & Gouache Fresco Background (Desktop 16:9 + Mobile 9:16 + Floating SVGs) */}
       <AnimatedBackdrop variant="landing" />
 
@@ -79,43 +79,43 @@ export const LandingPage: React.FC = () => {
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
-        className="sticky top-0 z-30 border-b border-amber-200/85 bg-[#FFFDF9]/96"
+        className="sticky top-0 z-30 border-b border-amber-200/85 bg-[#070D24]/95"
       >
         <div className="mx-auto flex h-[54px] sm:h-auto max-w-7xl items-center justify-between gap-2 px-3.5 sm:gap-8 sm:px-6 sm:py-4">
           {/* Zone 1: Single wordmark */}
           <a
             href="#accueil"
-            className="font-editorial text-[15px] font-bold tracking-tight text-indigo-950 whitespace-nowrap shrink-0 sm:text-lg"
+            className="font-editorial text-[15px] font-bold tracking-tight bg-gradient-to-r from-amber-100 via-amber-300 to-amber-100 bg-clip-text text-transparent whitespace-nowrap shrink-0 sm:text-lg"
           >
-            Mon Profil Intérieur
+            ASTROLIA
           </a>
 
           {/* Zone 2: Concise single-line navigation links */}
           <nav
             aria-label="Navigation principale"
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-700"
+            className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-200"
           >
             <a
               href="#accueil"
-              className="hover:text-rose-700 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-rose-300 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               Accueil
             </a>
             <a
               href="#decouverte"
-              className="hover:text-indigo-800 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-indigo-300 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               Fonctionnalités
             </a>
             <a
               href="#temoignages"
-              className="hover:text-emerald-800 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-emerald-300 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               Témoignages
             </a>
             <a
               href="#contactez-nous"
-              className="hover:text-amber-800 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-amber-300 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               Contactez-nous
             </a>
@@ -158,26 +158,26 @@ export const LandingPage: React.FC = () => {
             <div className="mb-6 flex items-center gap-2 overflow-x-auto pb-1 md:hidden">
               <a
                 href="#decouverte"
-                className="inline-flex min-h-[40px] items-center rounded-lg border border-amber-300/80 bg-white/90 px-3 py-1.5 text-xs font-semibold text-indigo-950 whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[40px] items-center rounded-lg border border-amber-300/80 bg-[#0B1330]/95 px-3 py-1.5 text-xs font-semibold text-indigo-100 whitespace-nowrap shrink-0"
               >
                 Fonctionnalités
               </a>
               <a
                 href="#temoignages"
-                className="inline-flex min-h-[40px] items-center rounded-lg border border-rose-300/80 bg-white/90 px-3 py-1.5 text-xs font-semibold text-rose-950 whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[40px] items-center rounded-lg border border-rose-300/80 bg-[#0B1330]/95 px-3 py-1.5 text-xs font-semibold text-rose-100 whitespace-nowrap shrink-0"
               >
                 Témoignages
               </a>
               <a
                 href="#contactez-nous"
-                className="inline-flex min-h-[40px] items-center rounded-lg border border-emerald-300/80 bg-white/90 px-3 py-1.5 text-xs font-semibold text-emerald-950 whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[40px] items-center rounded-lg border border-emerald-300/80 bg-[#0B1330]/95 px-3 py-1.5 text-xs font-semibold text-emerald-100 whitespace-nowrap shrink-0"
               >
                 Contact
               </a>
               <button
                 type="button"
                 onClick={() => navigate('supabase-sql')}
-                className="inline-flex min-h-[40px] items-center rounded-lg border border-indigo-300/80 bg-white/90 px-3 py-1.5 text-xs font-semibold text-indigo-950 whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[40px] items-center rounded-lg border border-indigo-300/80 bg-[#0B1330]/95 px-3 py-1.5 text-xs font-semibold text-indigo-100 whitespace-nowrap shrink-0"
               >
                 SQL Supabase
               </button>
@@ -193,22 +193,22 @@ export const LandingPage: React.FC = () => {
                 <div>
                   <motion.p
                     variants={fadeUpItemVariants}
-                    className="text-xs font-semibold tracking-wide text-rose-800"
+                    className="text-xs font-semibold tracking-wide text-rose-300"
                   >
                     Psychométrie · Astrologie · Orientation · Communautés d’affinités
                   </motion.p>
                   <motion.h1
                     variants={fadeUpItemVariants}
-                    className="mt-3 sm:mt-4 font-editorial text-3xl font-semibold leading-[1.14] tracking-tight text-slate-900 min-[400px]:text-4xl sm:text-5xl lg:text-[3.35rem]"
+                    className="mt-3 sm:mt-4 font-editorial text-3xl font-semibold leading-[1.14] tracking-tight text-slate-50 min-[400px]:text-4xl sm:text-5xl lg:text-[3.35rem]"
                     style={{ textWrap: 'balance' }}
                   >
                     Comprenez toutes vos couleurs intérieures, rejoignez ceux qui vous ressemblent.
                   </motion.h1>
                   <motion.p
                     variants={fadeUpItemVariants}
-                    className="mt-4 sm:mt-6 max-w-xl text-sm sm:text-base lg:text-lg leading-relaxed text-slate-700"
+                    className="mt-4 sm:mt-6 max-w-xl text-sm sm:text-base lg:text-lg leading-relaxed text-slate-200"
                   >
-                    Mon Profil Intérieur &amp; Communautés réunit des questionnaires adaptatifs
+                    ASTROLIA réunit des questionnaires adaptatifs
                     illustrés, l’analyse de vos citations littéraires, vos aptitudes académiques et
                     votre thème natal pour éclairer votre parcours et tisser des liens sincères.
                   </motion.p>
@@ -235,7 +235,7 @@ export const LandingPage: React.FC = () => {
                       whileTap={{ scale: 0.98 }}
                       transition={{ duration: 0.16, ease: EDITORIAL_EASE }}
                       onClick={loginDemo}
-                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-amber-300 bg-white/95 px-5 py-3 text-sm font-semibold text-slate-900 hover:bg-amber-50 transition-colors whitespace-nowrap shrink-0"
+                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-amber-300 bg-[#0B1330]/95 px-5 py-3 text-sm font-semibold text-slate-50 hover:bg-amber-400/10 transition-colors whitespace-nowrap shrink-0"
                     >
                       <span>Explorer un profil démo</span>
                     </motion.button>
@@ -245,14 +245,14 @@ export const LandingPage: React.FC = () => {
                 {/* Illustrated Trust & Elements Row */}
                 <motion.div
                   variants={fadeUpItemVariants}
-                  className="mt-8 sm:mt-10 flex items-center gap-4 sm:gap-5 rounded-2xl border border-amber-200/90 bg-white/90 p-4 sm:p-5 backdrop-blur-xs"
+                  className="mt-8 sm:mt-10 flex items-center gap-4 sm:gap-5 rounded-2xl border border-amber-200/90 bg-[#0B1330]/95 p-4 sm:p-5 backdrop-blur-xs"
                 >
                   <CelestialCompassIllustration className="h-14 w-14 sm:h-16 sm:w-16 shrink-0" />
                   <div>
-                    <p className="text-xs font-semibold text-indigo-950">
+                    <p className="text-xs font-semibold text-indigo-100">
                       Illustrations animées &amp; Psychométrie multidimensionnelle
                     </p>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    <p className="mt-1 text-xs leading-relaxed text-slate-300">
                       Inspiré des modèles reconnus (Big Five, typologies cognitives) et protégé par
                       l’authentification native et les règles RLS Supabase.
                     </p>
@@ -267,7 +267,7 @@ export const LandingPage: React.FC = () => {
                 animate="visible"
                 className="flex flex-col gap-3.5 sm:gap-4 lg:col-span-6"
               >
-                <div className="group relative min-h-[240px] sm:min-h-[280px] flex-1 overflow-hidden rounded-2xl border border-amber-200 bg-amber-100 shadow-xs">
+                <div className="group relative min-h-[240px] sm:min-h-[280px] flex-1 overflow-hidden rounded-2xl border border-amber-200 bg-amber-400/15 shadow-xs">
                   <motion.div
                     animate={
                       prefersReduced
@@ -372,32 +372,32 @@ export const LandingPage: React.FC = () => {
                   desc: 'Traits de personnalité mesurés en pourcentage précis',
                   element: 'Feu' as const,
                   cardClass:
-                    'border-orange-200 bg-gradient-to-br from-amber-50/95 via-white/95 to-orange-50/90',
-                  statClass: 'text-orange-950',
+                    'border-orange-200 bg-gradient-to-br from-amber-400/10 via-white/95 to-orange-400/10',
+                  statClass: 'text-orange-100',
                 },
                 {
                   stat: '12 cercles',
                   desc: 'Communautés astrologiques rejointes dès votre naissance saisie',
                   element: 'Air' as const,
                   cardClass:
-                    'border-indigo-200 bg-gradient-to-br from-indigo-50/95 via-white/95 to-rose-50/85',
-                  statClass: 'text-indigo-950',
+                    'border-indigo-200 bg-gradient-to-br from-indigo-400/10 via-white/95 to-rose-400/10',
+                  statClass: 'text-indigo-100',
                 },
                 {
                   stat: '5 ateliers',
                   desc: 'Personnalité, citations, astrologie, notes scolaires et quiz cognitif',
                   element: 'Terre' as const,
                   cardClass:
-                    'border-emerald-200 bg-gradient-to-br from-emerald-50/95 via-white/95 to-teal-50/90',
-                  statClass: 'text-emerald-950',
+                    'border-emerald-200 bg-gradient-to-br from-emerald-400/10 via-white/95 to-teal-400/10',
+                  statClass: 'text-emerald-100',
                 },
                 {
                   stat: '100 % RLS',
                   desc: 'Confidentialité granulaire et messagerie texte sécurisée sur Supabase',
                   element: 'Eau' as const,
                   cardClass:
-                    'border-sky-200 bg-gradient-to-br from-sky-50/95 via-white/95 to-cyan-50/90',
-                  statClass: 'text-sky-950',
+                    'border-sky-200 bg-gradient-to-br from-sky-400/10 via-white/95 to-cyan-50/90',
+                  statClass: 'text-sky-100',
                 },
               ].map((kpi) => (
                 <motion.div
@@ -411,7 +411,7 @@ export const LandingPage: React.FC = () => {
                     <p className={`font-mono text-xl sm:text-2xl font-bold tabular-nums ${kpi.statClass}`}>
                       {kpi.stat}
                     </p>
-                    <p className="mt-0.5 text-xs leading-snug text-slate-700">{kpi.desc}</p>
+                    <p className="mt-0.5 text-xs leading-snug text-slate-200">{kpi.desc}</p>
                   </div>
                 </motion.div>
               ))}
@@ -422,16 +422,16 @@ export const LandingPage: React.FC = () => {
         {/* 2. SECTION FONCTIONNALITÉS — Translucent Canvas over Moving Fresco + Bento */}
         <section
           id="decouverte"
-          className="relative overflow-hidden border-t border-amber-200/80 bg-white/82 py-16 sm:py-20 backdrop-blur-xs"
+          className="relative overflow-hidden border-t border-amber-200/80 bg-[#0B1330]/95 py-16 sm:py-20 backdrop-blur-xs"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <RevealOnScroll className="flex flex-col justify-between gap-4 sm:gap-6 md:flex-row md:items-end">
               <div className="max-w-2xl">
-                <p className="text-xs font-semibold text-indigo-800">
+                <p className="text-xs font-semibold text-indigo-300">
                   01. Fonctionnalités &amp; Ateliers Illustrés
                 </p>
                 <h2
-                  className="mt-2 font-editorial text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-slate-900"
+                  className="mt-2 font-editorial text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-slate-50"
                   style={{ textWrap: 'balance' }}
                 >
                   Chaque facette de votre personnalité mise en lumière et en couleurs.
@@ -451,7 +451,7 @@ export const LandingPage: React.FC = () => {
               <motion.article
                 variants={fadeUpItemVariants}
                 whileHover={{ y: -5, transition: { duration: 0.2, ease: EDITORIAL_EASE } }}
-                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/92 via-white to-rose-50/85 lg:col-span-7"
+                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-400/10 via-white to-rose-400/10 lg:col-span-7"
               >
                 <div className="grid h-52 sm:h-64 grid-cols-12 overflow-hidden border-b border-amber-200/80">
                   <div className="col-span-7 h-full overflow-hidden">
@@ -472,13 +472,13 @@ export const LandingPage: React.FC = () => {
                   </div>
                 </div>
                 <div className="p-5 sm:p-8">
-                  <p className="text-xs font-medium text-rose-800">
+                  <p className="text-xs font-medium text-rose-300">
                     Questionnaires adaptatifs · Citations · Orientation scolaire · Quiz cognitif
                   </p>
-                  <h3 className="mt-2 font-editorial text-xl sm:text-2xl font-semibold text-slate-900">
+                  <h3 className="mt-2 font-editorial text-xl sm:text-2xl font-semibold text-slate-50">
                     01. Diagnostic intérieur multidimensionnel &amp; multimédia
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-700">
+                  <p className="mt-3 text-sm leading-relaxed text-slate-200">
                     Répondez à des parcours intelligents mêlant échelles psychométriques, mises en
                     situation illustrées, paysages au crépuscule et ambiances sonores. Croisez vos
                     traits avec vos citations favorites et vos notes scolaires pour révéler vos
@@ -500,7 +500,7 @@ export const LandingPage: React.FC = () => {
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => navigate('scolaire')}
-                      className="inline-flex min-h-[44px] items-center rounded-lg border border-amber-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-amber-50 transition-colors whitespace-nowrap shrink-0"
+                      className="inline-flex min-h-[44px] items-center rounded-lg border border-amber-300 bg-[#0B1330]/95 px-4 py-2 text-xs font-semibold text-slate-100 hover:bg-amber-400/10 transition-colors whitespace-nowrap shrink-0"
                     >
                       Orientation scolaire
                     </motion.button>
@@ -509,7 +509,7 @@ export const LandingPage: React.FC = () => {
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => navigate('cognitif')}
-                      className="inline-flex min-h-[44px] items-center rounded-lg border border-rose-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-rose-50 transition-colors whitespace-nowrap shrink-0"
+                      className="inline-flex min-h-[44px] items-center rounded-lg border border-rose-200 bg-[#0B1330]/95 px-4 py-2 text-xs font-semibold text-slate-100 hover:bg-rose-400/10 transition-colors whitespace-nowrap shrink-0"
                     >
                       Mini-test cognitif
                     </motion.button>
@@ -521,7 +521,7 @@ export const LandingPage: React.FC = () => {
               <motion.article
                 variants={fadeUpItemVariants}
                 whileHover={{ y: -5, transition: { duration: 0.2, ease: EDITORIAL_EASE } }}
-                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50/92 via-white to-sky-50/85 lg:col-span-5"
+                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-400/10 via-white to-sky-400/10 lg:col-span-5"
               >
                 <div className="h-52 sm:h-64 w-full overflow-hidden border-b border-indigo-200/80">
                   <SmartImage
@@ -532,13 +532,13 @@ export const LandingPage: React.FC = () => {
                   />
                 </div>
                 <div className="p-5 sm:p-8">
-                  <p className="text-xs font-medium text-indigo-800">
+                  <p className="text-xs font-medium text-indigo-300">
                     Fresque des 4 Éléments · Synergies amoureuses &amp; amicales
                   </p>
-                  <h3 className="mt-2 font-editorial text-xl sm:text-2xl font-semibold text-slate-900">
+                  <h3 className="mt-2 font-editorial text-xl sm:text-2xl font-semibold text-slate-50">
                     02. Astrologie personnalisée &amp; duos
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-700">
+                  <p className="mt-3 text-sm leading-relaxed text-slate-200">
                     Votre date de naissance révèle automatiquement votre signe, son élément (Feu,
                     Terre, Air, Eau), ses forces et vos conseils dédiés. Comparez deux dates de
                     naissance pour explorer la dynamique amoureuse ou amicale.
@@ -559,7 +559,7 @@ export const LandingPage: React.FC = () => {
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => navigate('citations')}
-                      className="inline-flex min-h-[44px] items-center rounded-lg border border-indigo-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-indigo-50 transition-colors whitespace-nowrap shrink-0"
+                      className="inline-flex min-h-[44px] items-center rounded-lg border border-indigo-200 bg-[#0B1330]/95 px-4 py-2 text-xs font-semibold text-slate-100 hover:bg-indigo-400/10 transition-colors whitespace-nowrap shrink-0"
                     >
                       Citations &amp; valeurs
                     </motion.button>
@@ -571,17 +571,17 @@ export const LandingPage: React.FC = () => {
               <motion.article
                 variants={fadeUpItemVariants}
                 whileHover={{ y: -4, transition: { duration: 0.2, ease: EDITORIAL_EASE } }}
-                className="group grid grid-cols-1 overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50/92 via-white to-amber-50/85 lg:col-span-12 lg:grid-cols-12"
+                className="group grid grid-cols-1 overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-400/10 via-white to-amber-400/10 lg:col-span-12 lg:grid-cols-12"
               >
                 <div className="p-5 sm:p-8 lg:col-span-7 lg:p-10 flex flex-col justify-between">
                   <div>
-                    <p className="text-xs font-semibold text-emerald-800">
+                    <p className="text-xs font-semibold text-emerald-300">
                       Cercles par signe · Groupes d’intérêts · Rencontres amicales &amp; amoureuses
                     </p>
-                    <h3 className="mt-2 font-editorial text-xl sm:text-2xl lg:text-3xl font-semibold text-slate-900">
+                    <h3 className="mt-2 font-editorial text-xl sm:text-2xl lg:text-3xl font-semibold text-slate-50">
                       03. Communautés vivantes &amp; mises en relation par affinités réelles
                     </h3>
-                    <p className="mt-3 sm:mt-4 text-sm sm:text-base leading-relaxed text-slate-700">
+                    <p className="mt-3 sm:mt-4 text-sm sm:text-base leading-relaxed text-slate-200">
                       Rejoignez le mur illustré de votre signe astrologique ou les communautés
                       thématiques recommandées par votre profil (écriture, sciences, écoute
                       humaine). Découvrez des membres compatibles en amitié ou en amour avec
@@ -605,9 +605,9 @@ export const LandingPage: React.FC = () => {
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => navigate('rencontres')}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-emerald-300 bg-white px-5 py-2.5 text-xs font-semibold text-slate-900 hover:bg-emerald-50 transition-colors whitespace-nowrap shrink-0"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-emerald-300 bg-[#0B1330]/95 px-5 py-2.5 text-xs font-semibold text-slate-50 hover:bg-emerald-400/10 transition-colors whitespace-nowrap shrink-0"
                     >
-                      <HeartHandshake className="h-4 w-4 text-rose-600" aria-hidden="true" />
+                      <HeartHandshake className="h-4 w-4 text-rose-300" aria-hidden="true" />
                       <span>Voir les profils compatibles</span>
                     </motion.button>
                     <BotanicalMindIllustration className="ml-auto hidden h-16 w-16 sm:block" />
@@ -639,28 +639,28 @@ export const LandingPage: React.FC = () => {
                   subtitle: 'Littérature & aquarelles',
                   image: IMAGES.literaryAtelier,
                   route: 'citations' as const,
-                  tone: 'border-amber-200 bg-amber-50/85',
+                  tone: 'border-amber-200 bg-amber-400/10',
                 },
                 {
                   title: 'Boussole Scolaire',
                   subtitle: 'Matières & vocations',
                   image: IMAGES.academicStudio,
                   route: 'scolaire' as const,
-                  tone: 'border-teal-200 bg-teal-50/85',
+                  tone: 'border-teal-200 bg-teal-400/10',
                 },
                 {
                   title: 'Voyage Visuel & Sonore',
                   subtitle: 'Scénarios immersifs',
                   image: IMAGES.crossroads,
                   route: 'questionnaire' as const,
-                  tone: 'border-indigo-200 bg-indigo-50/85',
+                  tone: 'border-indigo-200 bg-indigo-400/10',
                 },
                 {
                   title: 'Harmonie des Signes',
                   subtitle: 'Amour & complicité',
                   image: IMAGES.harmonyDuo,
                   route: 'astrologie' as const,
-                  tone: 'border-rose-200 bg-rose-50/85',
+                  tone: 'border-rose-200 bg-rose-400/10',
                 },
               ].map((card) => (
                 <motion.button
@@ -680,8 +680,8 @@ export const LandingPage: React.FC = () => {
                     />
                   </div>
                   <div className="p-4">
-                    <p className="text-xs text-slate-600">{card.subtitle}</p>
-                    <p className="mt-0.5 font-editorial text-base font-semibold text-slate-900">
+                    <p className="text-xs text-slate-300">{card.subtitle}</p>
+                    <p className="mt-0.5 font-editorial text-base font-semibold text-slate-50">
                       {card.title} →
                     </p>
                   </div>
@@ -694,7 +694,7 @@ export const LandingPage: React.FC = () => {
         {/* 3. SECTION TÉMOIGNAGES — Animated Illustrated Panorama Behind Testimonial Cards */}
         <section
           id="temoignages"
-          className="relative overflow-hidden border-t border-rose-200/80 bg-gradient-to-b from-rose-50/75 via-amber-50/60 to-indigo-50/70 py-16 sm:py-20"
+          className="relative overflow-hidden border-t border-rose-200/80 bg-gradient-to-b from-rose-400/10 via-amber-400/10 to-indigo-400/10 py-16 sm:py-20"
         >
           {/* Moving Panoramic Elements Fresco Strip in Section Background */}
           <div
@@ -712,11 +712,11 @@ export const LandingPage: React.FC = () => {
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
             <RevealOnScroll className="flex flex-col justify-between gap-4 sm:gap-6 md:flex-row md:items-end">
               <div className="max-w-2xl">
-                <p className="text-xs font-semibold text-rose-800">
+                <p className="text-xs font-semibold text-rose-300">
                   02. Témoignages &amp; Parcours Vécus
                 </p>
                 <h2
-                  className="mt-2 font-editorial text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-slate-900"
+                  className="mt-2 font-editorial text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-slate-50"
                   style={{ textWrap: 'balance' }}
                 >
                   Ce que nos membres ont découvert sur eux-mêmes et partagé ensemble.
@@ -747,17 +747,17 @@ export const LandingPage: React.FC = () => {
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     </div>
-                    <p className="p-5 sm:p-7 pb-4 text-sm leading-relaxed text-slate-800">
+                    <p className="p-5 sm:p-7 pb-4 text-sm leading-relaxed text-slate-100">
                       « {item.quote} »
                     </p>
                   </div>
                   <footer className="mx-5 sm:mx-7 mb-5 sm:mb-7 flex items-center gap-3.5 border-t border-slate-200/70 pt-4">
                     <MemberAvatar name={item.name} sign={item.sign} size="sm" />
                     <div>
-                      <p className="font-editorial text-base font-semibold text-slate-900">
+                      <p className="font-editorial text-base font-semibold text-slate-50">
                         {item.name}
                       </p>
-                      <p className="mt-0.5 text-xs text-slate-600">
+                      <p className="mt-0.5 text-xs text-slate-300">
                         {item.role} · {item.location}
                       </p>
                     </div>
@@ -771,22 +771,22 @@ export const LandingPage: React.FC = () => {
         {/* 4. SECTION CONTACTEZ-NOUS — Illustrated Atelier + Multi-Color Form Fields */}
         <section
           id="contactez-nous"
-          className="relative border-t border-amber-200/80 bg-white/88 py-16 sm:py-20"
+          className="relative border-t border-amber-200/80 bg-[#0B1330]/95 py-16 sm:py-20"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="grid grid-cols-1 gap-8 sm:gap-12 lg:grid-cols-12">
               <RevealOnScroll className="lg:col-span-5">
-                <p className="text-xs font-semibold text-emerald-800">03. Contactez-nous</p>
+                <p className="text-xs font-semibold text-emerald-300">03. Contactez-nous</p>
                 <h2
-                  className="mt-2 font-editorial text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-slate-900"
+                  className="mt-2 font-editorial text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-slate-50"
                   style={{ textWrap: 'balance' }}
                 >
                   Une question sur nos tests psychométriques, la modération ou vos données ?
                 </h2>
-                <p className="mt-4 text-sm leading-relaxed text-slate-700">
+                <p className="mt-4 text-sm leading-relaxed text-slate-200">
                   Notre équipe éditoriale et nos modérateurs communautaires vous répondent sous 24
                   heures ouvrées. Vos messages sont enregistrés de manière sécurisée dans la table
-                  Supabase <code className="font-mono text-xs text-indigo-900">contact_messages</code>.
+                  Supabase <code className="font-mono text-xs text-indigo-200">contact_messages</code>.
                 </p>
 
                 <div className="mt-6 overflow-hidden rounded-2xl border border-amber-200">
@@ -797,21 +797,21 @@ export const LandingPage: React.FC = () => {
                   />
                 </div>
 
-                <div className="mt-6 space-y-3.5 border-t border-stone-200 pt-5 text-sm text-slate-700">
+                <div className="mt-6 space-y-3.5 border-t border-stone-200 pt-5 text-sm text-slate-200">
                   <div className="flex items-center gap-3">
-                    <Mail className="h-4 w-4 text-rose-700 shrink-0" aria-hidden="true" />
+                    <Mail className="h-4 w-4 text-rose-300 shrink-0" aria-hidden="true" />
                     <span className="break-all">bonjour@mon-profil-interieur.fr</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <MapPin className="h-4 w-4 text-emerald-700 shrink-0" aria-hidden="true" />
+                    <MapPin className="h-4 w-4 text-emerald-300 shrink-0" aria-hidden="true" />
                     <span>Atelier Éditorial · 14 rue des Célestins, 69002 Lyon</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <BookOpen className="h-4 w-4 text-indigo-800 shrink-0" aria-hidden="true" />
+                    <BookOpen className="h-4 w-4 text-indigo-300 shrink-0" aria-hidden="true" />
                     <button
                       type="button"
                       onClick={() => navigate('supabase-sql')}
-                      className="text-left font-medium text-indigo-900 underline underline-offset-4 hover:text-rose-700"
+                      className="text-left font-medium text-indigo-200 underline underline-offset-4 hover:text-rose-300"
                     >
                       Consulter le schéma SQL &amp; les policies RLS Supabase
                     </button>
@@ -823,13 +823,13 @@ export const LandingPage: React.FC = () => {
                 <form
                   onSubmit={handleContactSubmit}
                   noValidate
-                  className="rounded-2xl border border-amber-300/90 bg-gradient-to-br from-amber-50/90 via-white to-rose-50/80 p-5 sm:p-8 shadow-xs"
+                  className="rounded-2xl border border-amber-300/90 bg-gradient-to-br from-amber-400/10 via-white to-rose-400/10 p-5 sm:p-8 shadow-xs"
                 >
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
                       <label
                         htmlFor="contact-name"
-                        className="block text-xs font-semibold text-rose-900"
+                        className="block text-xs font-semibold text-rose-200"
                       >
                         Nom complet
                       </label>
@@ -840,13 +840,13 @@ export const LandingPage: React.FC = () => {
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Ex. Claire Moreau"
-                        className="field-rose mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-rose-900/45"
+                        className="field-rose mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-rose-200/45"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="contact-email"
-                        className="block text-xs font-semibold text-sky-900"
+                        className="block text-xs font-semibold text-sky-200"
                       >
                         Adresse e-mail
                       </label>
@@ -857,7 +857,7 @@ export const LandingPage: React.FC = () => {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="claire@exemple.fr"
-                        className="field-sky mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-sky-900/45"
+                        className="field-sky mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-sky-200/45"
                       />
                     </div>
                   </div>
@@ -865,7 +865,7 @@ export const LandingPage: React.FC = () => {
                   <div className="mt-5">
                     <label
                       htmlFor="contact-subject"
-                      className="block text-xs font-semibold text-emerald-900"
+                      className="block text-xs font-semibold text-emerald-200"
                     >
                       Sujet de votre demande
                     </label>
@@ -893,7 +893,7 @@ export const LandingPage: React.FC = () => {
                   <div className="mt-5">
                     <label
                       htmlFor="contact-message"
-                      className="block text-xs font-semibold text-amber-950"
+                      className="block text-xs font-semibold text-amber-100"
                     >
                       Votre message
                     </label>
@@ -904,7 +904,7 @@ export const LandingPage: React.FC = () => {
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="Décrivez votre question ou votre retour d’expérience..."
-                      className="field-amber mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-amber-950/45"
+                      className="field-amber mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-amber-100/45"
                     />
                   </div>
 
@@ -927,9 +927,9 @@ export const LandingPage: React.FC = () => {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0 }}
                         role="status"
-                        className="mt-4 flex items-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-950"
+                        className="mt-4 flex items-center gap-2 rounded-lg border border-emerald-300 bg-emerald-400/10 px-4 py-3 text-xs font-medium text-emerald-100"
                       >
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
                         <span>
                           Merci ! Votre message a bien été transmis à notre équipe. Nous vous
                           répondrons très rapidement.
@@ -956,32 +956,32 @@ export const LandingPage: React.FC = () => {
       </main>
 
       {/* Editorial Footer */}
-      <footer className="relative z-10 border-t border-amber-200/80 bg-gradient-to-r from-amber-50/90 via-[#FFFDF9]/95 to-indigo-50/85 py-10 sm:py-12 backdrop-blur-xs">
+      <footer className="relative z-10 border-t border-amber-200/80 bg-gradient-to-r from-amber-400/10 via-[#FFFDF9]/95 to-indigo-400/10 py-10 sm:py-12 backdrop-blur-xs">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 sm:flex-row sm:items-center">
           <div>
-            <p className="font-editorial text-base font-bold text-indigo-950">
-              Mon Profil Intérieur &amp; Communautés
+            <p className="font-editorial text-base font-bold text-indigo-100">
+              ASTROLIA
             </p>
-            <p className="mt-1 text-xs text-slate-600">
+            <p className="mt-1 text-xs text-slate-300">
               Découverte de soi illustrée, astrologie personnalisée et échanges textuels bienveillants.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-4 sm:gap-5 text-xs font-medium text-slate-700">
-            <a href="#accueil" className="hover:text-rose-700">Accueil</a>
-            <a href="#decouverte" className="hover:text-indigo-800">Fonctionnalités</a>
-            <a href="#temoignages" className="hover:text-emerald-800">Témoignages</a>
-            <a href="#contactez-nous" className="hover:text-amber-800">Contactez-nous</a>
+          <div className="flex flex-wrap items-center gap-4 sm:gap-5 text-xs font-medium text-slate-200">
+            <a href="#accueil" className="hover:text-rose-300">Accueil</a>
+            <a href="#decouverte" className="hover:text-indigo-300">Fonctionnalités</a>
+            <a href="#temoignages" className="hover:text-emerald-300">Témoignages</a>
+            <a href="#contactez-nous" className="hover:text-amber-300">Contactez-nous</a>
             <button
               type="button"
               onClick={() => navigate('auth')}
-              className="hover:text-indigo-800"
+              className="hover:text-indigo-300"
             >
               Connexion &amp; Inscription
             </button>
             <button
               type="button"
               onClick={() => navigate('supabase-sql')}
-              className="font-semibold text-indigo-900 hover:underline"
+              className="font-semibold text-indigo-200 hover:underline"
             >
               Schéma SQL &amp; RLS Supabase
             </button>

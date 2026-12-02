@@ -78,7 +78,7 @@ export const AuthPage: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden text-slate-900">
+    <div className="relative min-h-screen overflow-x-hidden text-slate-50">
       {/* Moving Illustrated Background */}
       <AnimatedBackdrop variant="auth" />
 
@@ -88,9 +88,9 @@ export const AuthPage: React.FC = () => {
           whileHover={{ x: -3 }}
           transition={{ duration: 0.16, ease: EDITORIAL_EASE }}
           onClick={() => navigate('accueil')}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-amber-200 bg-white/95 px-3 py-2 text-sm font-semibold text-slate-800 shadow-xs hover:text-indigo-950 transition-colors"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-amber-200 bg-[#0B1330]/95 px-3 py-2 text-sm font-semibold text-slate-100 shadow-xs hover:text-indigo-100 transition-colors"
         >
-          <ArrowLeft className="h-4 w-4 text-rose-700" aria-hidden="true" />
+          <ArrowLeft className="h-4 w-4 text-rose-300" aria-hidden="true" />
           <span>Retour à l’accueil</span>
         </motion.button>
 
@@ -98,7 +98,7 @@ export const AuthPage: React.FC = () => {
           variants={scaleInVariants}
           initial="hidden"
           animate="visible"
-          className="mt-5 sm:mt-8 grid grid-cols-1 overflow-hidden rounded-2xl border border-amber-300/90 bg-white/95 shadow-sm lg:grid-cols-12"
+          className="mt-5 sm:mt-8 grid grid-cols-1 overflow-hidden rounded-2xl border border-amber-300/90 bg-[#0B1330]/95 shadow-sm lg:grid-cols-12"
         >
           {/* Left Form Column */}
           <motion.div
@@ -111,12 +111,12 @@ export const AuthPage: React.FC = () => {
               variants={fadeUpItemVariants}
               className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center"
             >
-              <h1 className="font-editorial text-2xl font-semibold text-slate-900 sm:text-3xl">
+              <h1 className="font-editorial text-2xl font-semibold text-slate-50 sm:text-3xl">
                 {mode === 'signup' ? 'Créer mon compte' : 'Bon retour parmi nous'}
               </h1>
 
               {/* Interactive Segmented Mode Control with Layout Pill */}
-              <div className="flex w-full sm:w-auto items-center gap-1 rounded-xl border border-amber-300/80 bg-amber-50/90 p-1">
+              <div className="flex w-full sm:w-auto items-center gap-1 rounded-xl border border-amber-300/80 bg-amber-400/10 p-1">
                 {(['signup', 'signin'] as const).map((tab) => {
                   const active = mode === tab;
                   return (
@@ -129,14 +129,14 @@ export const AuthPage: React.FC = () => {
                         setNotice('');
                       }}
                       className={`relative flex-1 sm:flex-initial min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                        active ? 'text-indigo-950' : 'text-slate-600 hover:text-slate-900'
+                        active ? 'text-amber-950' : 'text-slate-300 hover:text-slate-50'
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="auth-mode-pill"
                           transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
-                          className="absolute inset-0 rounded-lg bg-white shadow-xs"
+                          className="absolute inset-0 rounded-lg bg-gradient-to-r from-amber-200 via-amber-300 to-amber-200 shadow-[0_2px_12px_rgba(245,200,107,0.35)]"
                         />
                       )}
                       <span className="relative z-10">
@@ -148,7 +148,7 @@ export const AuthPage: React.FC = () => {
               </div>
             </motion.div>
 
-            <motion.p variants={fadeUpItemVariants} className="mt-2.5 text-sm text-slate-700">
+            <motion.p variants={fadeUpItemVariants} className="mt-2.5 text-sm text-slate-200">
               {mode === 'signup'
                 ? 'Renseignez votre date de naissance complète : votre signe astrologique et votre communauté dédiée sont configurés automatiquement.'
                 : 'Connectez-vous avec vos identifiants Supabase Auth ou explorez directement un profil complet.'}
@@ -162,7 +162,7 @@ export const AuthPage: React.FC = () => {
                 whileTap={{ scale: 0.985 }}
                 transition={{ duration: 0.15, ease: EDITORIAL_EASE }}
                 onClick={() => handleSocial('google')}
-                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50/70 px-4 py-2.5 text-xs font-semibold text-amber-950 hover:bg-amber-100/70 transition-colors whitespace-nowrap"
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-400/10 to-orange-400/10 px-4 py-2.5 text-xs font-semibold text-amber-100 hover:bg-amber-400/15 transition-colors whitespace-nowrap"
               >
                 <span>Continuer avec Google</span>
               </motion.button>
@@ -172,16 +172,16 @@ export const AuthPage: React.FC = () => {
                 whileTap={{ scale: 0.985 }}
                 transition={{ duration: 0.15, ease: EDITORIAL_EASE }}
                 onClick={() => handleSocial('facebook')}
-                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-indigo-300 bg-gradient-to-r from-indigo-50 to-sky-50/70 px-4 py-2.5 text-xs font-semibold text-indigo-950 hover:bg-indigo-100/70 transition-colors whitespace-nowrap"
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-indigo-300 bg-gradient-to-r from-indigo-400/10 to-sky-400/10 px-4 py-2.5 text-xs font-semibold text-indigo-100 hover:bg-indigo-400/15 transition-colors whitespace-nowrap"
               >
                 <span>Continuer avec Facebook</span>
               </motion.button>
             </motion.div>
 
-            <motion.div variants={fadeUpItemVariants} className="my-5 flex items-center gap-3 text-xs text-slate-500">
-              <div className="h-px flex-1 bg-amber-200" />
+            <motion.div variants={fadeUpItemVariants} className="my-5 flex items-center gap-3 text-xs text-slate-400">
+              <div className="h-px flex-1 bg-amber-400/20" />
               <span>ou par e-mail</span>
-              <div className="h-px flex-1 bg-amber-200" />
+              <div className="h-px flex-1 bg-amber-400/20" />
             </motion.div>
 
             <motion.form variants={fadeUpItemVariants} onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -198,7 +198,7 @@ export const AuthPage: React.FC = () => {
                     <div>
                       <label
                         htmlFor="auth-firstname"
-                        className="block text-xs font-semibold text-rose-900"
+                        className="block text-xs font-semibold text-rose-200"
                       >
                         Prénom *
                       </label>
@@ -209,13 +209,13 @@ export const AuthPage: React.FC = () => {
                         value={firstName}
                         onChange={(e) => setFirstName(e.target.value)}
                         placeholder="Ex. Camille"
-                        className="field-rose mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-rose-900/45"
+                        className="field-rose mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-rose-200/45"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="auth-city"
-                        className="block text-xs font-semibold text-emerald-900"
+                        className="block text-xs font-semibold text-emerald-200"
                       >
                         Ville (optionnel)
                       </label>
@@ -225,7 +225,7 @@ export const AuthPage: React.FC = () => {
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
                         placeholder="Ex. Lyon, Paris, Nantes"
-                        className="field-emerald mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-emerald-900/45"
+                        className="field-emerald mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-emerald-200/45"
                       />
                     </div>
                   </motion.div>
@@ -233,7 +233,7 @@ export const AuthPage: React.FC = () => {
               </AnimatePresence>
 
               <div>
-                <label htmlFor="auth-email" className="block text-xs font-semibold text-sky-900">
+                <label htmlFor="auth-email" className="block text-xs font-semibold text-sky-200">
                   Adresse e-mail *
                 </label>
                 <input
@@ -243,14 +243,14 @@ export const AuthPage: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="camille@exemple.fr"
-                  className="field-sky mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-sky-900/45"
+                  className="field-sky mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-sky-200/45"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="auth-password"
-                  className="block text-xs font-semibold text-indigo-900"
+                  className="block text-xs font-semibold text-indigo-200"
                 >
                   Mot de passe *
                 </label>
@@ -261,7 +261,7 @@ export const AuthPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 6 caractères"
-                  className="field-indigo mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-indigo-900/45"
+                  className="field-indigo mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-indigo-200/45"
                 />
               </div>
 
@@ -279,7 +279,7 @@ export const AuthPage: React.FC = () => {
                       <div>
                         <label
                           htmlFor="auth-birthdate"
-                          className="block text-xs font-semibold text-amber-950"
+                          className="block text-xs font-semibold text-amber-100"
                         >
                           Date de naissance complète *
                         </label>
@@ -298,7 +298,7 @@ export const AuthPage: React.FC = () => {
                       <div>
                         <label
                           htmlFor="auth-goal"
-                          className="block text-xs font-semibold text-rose-900"
+                          className="block text-xs font-semibold text-rose-200"
                         >
                           Intention relationnelle
                         </label>
@@ -324,21 +324,21 @@ export const AuthPage: React.FC = () => {
                         initial={{ opacity: 0.6, scale: 0.985 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
-                        className="flex items-center gap-3.5 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-50 via-rose-50/80 to-indigo-50/80 p-3.5 sm:p-4"
+                        className="flex items-center gap-3.5 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-400/10 via-rose-400/10 to-indigo-400/10 p-3.5 sm:p-4"
                       >
                         <ZodiacElementCrest element={signInfo.element} className="h-12 w-12 shrink-0" />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-950">
-                              <Sparkles className="h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-100">
+                              <Sparkles className="h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
                               <span>
                                 Signe natal : {signInfo.name} {signInfo.symbol} · {signInfo.element} ·{' '}
                                 <span className="tabular-nums">{previewAge} ans</span>
                               </span>
                             </span>
-                            <Calendar className="hidden sm:block h-4 w-4 text-indigo-700 shrink-0" aria-hidden="true" />
+                            <Calendar className="hidden sm:block h-4 w-4 text-indigo-300 shrink-0" aria-hidden="true" />
                           </div>
-                          <p className="mt-1 text-xs leading-relaxed text-slate-700">
+                          <p className="mt-1 text-xs leading-relaxed text-slate-200">
                             Invitation automatique à la{' '}
                             <strong>Communauté des {signInfo.name}</strong> dès validation.
                           </p>
@@ -356,7 +356,7 @@ export const AuthPage: React.FC = () => {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
                     role="status"
-                    className="text-xs font-medium text-emerald-800"
+                    className="text-xs font-medium text-emerald-300"
                   >
                     {notice}
                   </motion.p>
@@ -400,7 +400,7 @@ export const AuthPage: React.FC = () => {
                   whileTap={{ scale: 0.98 }}
                   transition={{ duration: 0.15, ease: EDITORIAL_EASE }}
                   onClick={loginDemo}
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-xs font-semibold text-amber-950 hover:bg-amber-100 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-amber-300 bg-amber-400/10 px-4 py-3 text-xs font-semibold text-amber-100 hover:bg-amber-400/15 transition-colors whitespace-nowrap shrink-0"
                 >
                   <span className="hidden min-[410px]:inline">
                     Accès rapide Démo (Camille · Gémeaux)

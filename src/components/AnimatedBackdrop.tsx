@@ -1,239 +1,162 @@
-import React from 'react';
-import { IMAGES } from '../data/catalog';
+import React, { useMemo } from 'react';
 
 interface AnimatedBackdropProps {
   variant?: 'landing' | 'workspace' | 'auth';
 }
 
+interface StarSpec {
+  left: string;
+  top: string;
+  size: number;
+  color: string;
+  duration: string;
+  delay: string;
+}
+
+/** Générateur pseudo-aléatoire déterministe (rendu stable, pas de scintillement au re-render). */
+function seededRandom(seed: number) {
+  let value = seed;
+  return () => {
+    value = (value * 16807) % 2147483647;
+    return (value - 1) / 2147483646;
+  };
+}
+
+const STAR_TINTS = ['#FFFFFF', '#FFFFFF', '#FDE9B8', '#C7D2FE', '#F9D976'];
+
 /**
- * Off-main-thread GPU-composited animated illustrated & image background.
- * Uses panoramic gouache celestial-botanical fresco on desktop/tablet and vertical
- * wildflower/prism tapestry on mobile portrait viewports, layered with continuously
- * moving multicolor SVG illustrations (rotating celestial wheel, swaying botanical
- * wildflower branch, drifting rainbow prism, crescent moon medallion, and constellation arc).
+ * ASTROLIA — fond « nuit étoilée » animé, 100 % GPU (transform/opacity).
+ * Ciel bleu nuit profond, champ d'étoiles scintillantes, nébuleuses indigo/or,
+ * lune dorée flottante avec halo, roue du zodiaque dorée en rotation lente,
+ * arc de constellation et étoile filante périodique.
  */
 export const AnimatedBackdrop: React.FC<AnimatedBackdropProps> = ({
   variant = 'workspace',
 }) => {
-  const imgOpacity =
-    variant === 'landing'
-      ? 'opacity-[0.46]'
-      : variant === 'auth'
-      ? 'opacity-[0.52]'
-      : 'opacity-[0.40]';
+  const starOpacity =
+    variant === 'landing' ? 'opacity-100' : variant === 'auth' ? 'opacity-90' : 'opacity-75';
+
+  const stars = useMemo<StarSpec[]>(() => {
+    const rand = seededRandom(20261202);
+    return Array.from({ length: 130 }, () => ({
+      left: `${(rand() * 100).toFixed(2)}%`,
+      top: `${(rand() * 100).toFixed(2)}%`,
+      size: 1 + rand() * 1.9,
+      color: STAR_TINTS[Math.floor(rand() * STAR_TINTS.length)],
+      duration: `${(2.2 + rand() * 3.6).toFixed(2)}s`,
+      delay: `${(-rand() * 6).toFixed(2)}s`,
+    }));
+  }, []);
 
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
     >
-      {/* Base Warm Chromatic Wash */}
-      <div className="absolute inset-0 bg-gradient-to-br from-amber-50/90 via-[#FFFDF9] to-rose-50/85" />
+      {/* Ciel bleu nuit profond */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#030612] via-[#070D24] to-[#0A1230]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_45%_at_50%_-5%,rgba(245,200,107,0.13),transparent_70%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_50%_at_85%_110%,rgba(67,56,202,0.22),transparent_70%)]" />
 
-      {/* Desktop & Tablet Moving Panoramic Gouache Fresco Background Image */}
-      <div className={`hidden md:block absolute -inset-10 anim-bg-desktop ${imgOpacity}`}>
-        <img
-          src={IMAGES.bgFresco}
-          alt=""
-          referrerPolicy="no-referrer"
-          className="h-full w-full object-cover"
-        />
+      {/* Champ d'étoiles scintillantes */}
+      <div className={`absolute inset-0 ${starOpacity}`}>
+        {stars.map((star, index) => (
+          <span
+            key={index}
+            className="anim-star absolute rounded-full"
+            style={
+              {
+                left: star.left,
+                top: star.top,
+                width: star.size,
+                height: star.size,
+                backgroundColor: star.color,
+                boxShadow: `0 0 ${star.size * 3}px ${star.color}`,
+                '--tw-dur': star.duration,
+                animationDelay: star.delay,
+              } as React.CSSProperties
+            }
+          />
+        ))}
       </div>
 
-      {/* Mobile Portrait Moving Vertical Watercolor & Crystal Tapestry Image */}
-      <div className={`md:hidden absolute -inset-8 anim-bg-mobile ${imgOpacity}`}>
-        <img
-          src={IMAGES.bgMobileTapestry}
-          alt=""
-          referrerPolicy="no-referrer"
-          className="h-full w-full object-cover"
-        />
+      {/* Étoile filante périodique */}
+      <div
+        className="anim-shooting-star absolute top-[12%] right-[8%] h-[2px] w-28 rounded-full bg-gradient-to-l from-white via-amber-100/80 to-transparent opacity-0"
+        style={{ animationDelay: '2.5s' }}
+      />
+
+      {/* Nébuleuses douces (GPU transform only) */}
+      <div className="anim-wash-a absolute -top-28 -left-24 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(245,200,107,0.16)_0%,rgba(217,119,6,0.07)_45%,transparent_72%)] sm:h-[30rem] sm:w-[30rem]" />
+      <div className="anim-wash-b absolute top-1/4 -right-28 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(99,102,241,0.20)_0%,rgba(139,92,246,0.10)_48%,transparent_72%)] sm:h-[32rem] sm:w-[32rem]" />
+      <div className="anim-wash-a absolute -bottom-28 left-1/5 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(56,120,246,0.14)_0%,rgba(245,200,107,0.06)_48%,transparent_72%)] sm:h-[26rem] sm:w-[26rem]" />
+
+      {/* Lune dorée flottante (haut-gauche) */}
+      <div className="anim-moon absolute top-16 left-3 sm:top-20 sm:left-14">
+        <svg viewBox="0 0 120 120" fill="none" className="h-24 w-24 opacity-90 sm:h-32 sm:w-32">
+          <circle cx="60" cy="60" r="46" stroke="#F5C86B" strokeWidth="1.2" strokeDasharray="4 5" opacity="0.55" />
+          <path
+            d="M68 28C50 30 38 45 40 63C42 80 57 92 74 90C60 96 42 90 34 76C26 61 31 42 46 33C53 29 60 27 68 28Z"
+            fill="#F9D976"
+            fillOpacity="0.9"
+            stroke="#E8A93D"
+            strokeWidth="1.4"
+          />
+          <circle cx="76" cy="48" r="4.5" fill="#FFFFFF" className="anim-gold-shimmer" />
+          <circle cx="86" cy="68" r="3" fill="#FDE9B8" className="anim-gold-shimmer" />
+        </svg>
       </div>
 
-      {/* Soft Radial Gouache Clouds (GPU transform only) */}
-      <div
-        className="anim-wash-a absolute -top-28 -left-24 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.34)_0%,rgba(251,113,133,0.20)_45%,transparent_72%)] sm:h-[30rem] sm:w-[30rem]"
-      />
-      <div
-        className="anim-wash-b absolute top-1/4 -right-28 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(244,63,94,0.26)_0%,rgba(99,102,241,0.24)_48%,transparent_72%)] sm:h-[32rem] sm:w-[32rem]"
-      />
-      <div
-        className="anim-wash-a absolute -bottom-28 left-1/5 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.26)_0%,rgba(14,165,233,0.22)_48%,transparent_72%)] sm:h-[26rem] sm:w-[26rem]"
-      />
-
-      {/* Animated Illustration 1: Rotating Polychrome Celestial Wheel (Top-Right) */}
+      {/* Roue du zodiaque dorée en rotation lente (haut-droite) */}
       <svg
         viewBox="0 0 220 220"
         fill="none"
-        className="anim-wheel-spin absolute top-12 -right-8 h-52 w-52 opacity-75 sm:top-16 sm:right-6 sm:h-68 sm:w-68"
+        className="anim-wheel-spin absolute top-12 -right-8 h-52 w-52 opacity-55 sm:top-16 sm:right-6 sm:h-68 sm:w-68"
       >
-        <circle
-          cx="110"
-          cy="110"
-          r="96"
-          stroke="#F59E0B"
-          strokeWidth="1.8"
-          strokeDasharray="6 5"
-        />
-        <circle cx="110" cy="110" r="74" stroke="#E11D48" strokeWidth="1.6" opacity="0.85" />
-        <circle
-          cx="110"
-          cy="110"
-          r="52"
-          stroke="#4F46E5"
-          strokeWidth="1.6"
-          strokeDasharray="3 4"
-          opacity="0.85"
-        />
+        <circle cx="110" cy="110" r="96" stroke="#F5C86B" strokeWidth="1.6" strokeDasharray="6 5" />
+        <circle cx="110" cy="110" r="74" stroke="#8FA3E8" strokeWidth="1.4" opacity="0.8" />
+        <circle cx="110" cy="110" r="52" stroke="#F5C86B" strokeWidth="1.4" strokeDasharray="3 4" opacity="0.8" />
         <path
           d="M110 14L121 99L206 110L121 121L110 206L99 121L14 110L99 99L110 14Z"
-          fill="#FDE68A"
-          fillOpacity="0.52"
-          stroke="#D97706"
-          strokeWidth="1.6"
-        />
-        <circle cx="110" cy="14" r="6" fill="#F59E0B" />
-        <circle cx="206" cy="110" r="6" fill="#E11D48" />
-        <circle cx="110" cy="206" r="6" fill="#10B981" />
-        <circle cx="14" cy="110" r="6" fill="#4F46E5" />
-      </svg>
-
-      {/* Animated Illustration 2: Swaying Watercolor Botanical & Blossom (Bottom-Left) */}
-      <svg
-        viewBox="0 0 200 220"
-        fill="none"
-        className="anim-botanical-sway absolute bottom-14 -left-4 h-52 w-48 opacity-80 sm:bottom-8 sm:left-6 sm:h-64 sm:w-56"
-      >
-        <path
-          d="M96 205C96 148 104 98 118 36"
-          stroke="#0F766E"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-        />
-        <path
-          d="M101 160C66 156 44 132 46 102C76 106 98 130 101 160Z"
-          fill="#34D399"
-          fillOpacity="0.58"
-          stroke="#059669"
-          strokeWidth="1.6"
-        />
-        <path
-          d="M106 124C140 118 164 94 162 64C132 68 110 92 106 124Z"
-          fill="#2DD4BF"
-          fillOpacity="0.58"
-          stroke="#0D9488"
-          strokeWidth="1.6"
-        />
-        <path
-          d="M112 88C82 82 64 60 68 36C92 40 110 62 112 88Z"
-          fill="#FBBF24"
-          fillOpacity="0.6"
-          stroke="#D97706"
+          fill="#F9D976"
+          fillOpacity="0.28"
+          stroke="#E8A93D"
           strokeWidth="1.5"
         />
-        <circle
-          cx="120"
-          cy="30"
-          r="15"
-          fill="#FB7185"
-          fillOpacity="0.8"
-          stroke="#E11D48"
-          strokeWidth="1.6"
-        />
-        <circle cx="120" cy="30" r="5.5" fill="#FEF08A" />
-        <circle cx="56" cy="74" r="5.5" fill="#F59E0B" opacity="0.9" />
-        <circle cx="156" cy="138" r="5.5" fill="#6366F1" opacity="0.85" />
+        <circle cx="110" cy="14" r="5.5" fill="#F5C86B" />
+        <circle cx="206" cy="110" r="5.5" fill="#C7D2FE" />
+        <circle cx="110" cy="206" r="5.5" fill="#F5C86B" />
+        <circle cx="14" cy="110" r="5.5" fill="#C7D2FE" />
       </svg>
 
-      {/* Animated Illustration 3: Drifting Rainbow Prism (Mid-Left) */}
-      <svg
-        viewBox="0 0 180 160"
-        fill="none"
-        className="anim-prism-drift absolute top-[34%] left-1 h-40 w-44 opacity-75 sm:left-10 sm:h-48 sm:w-52"
-      >
-        <path
-          d="M96 58L166 34"
-          stroke="#F43F5E"
-          strokeWidth="3.8"
-          strokeLinecap="round"
-          opacity="0.9"
-        />
-        <path
-          d="M100 68L170 56"
-          stroke="#F59E0B"
-          strokeWidth="3.8"
-          strokeLinecap="round"
-          opacity="0.9"
-        />
-        <path
-          d="M103 78L170 78"
-          stroke="#10B981"
-          strokeWidth="3.8"
-          strokeLinecap="round"
-          opacity="0.9"
-        />
-        <path
-          d="M105 88L166 100"
-          stroke="#0EA5E9"
-          strokeWidth="3.8"
-          strokeLinecap="round"
-          opacity="0.9"
-        />
-        <path
-          d="M106 98L158 120"
-          stroke="#6366F1"
-          strokeWidth="3.8"
-          strokeLinecap="round"
-          opacity="0.9"
-        />
-        <polygon
-          points="78,26 116,112 40,112"
-          fill="#FFFFFF"
-          fillOpacity="0.82"
-          stroke="#4338CA"
-          strokeWidth="2.2"
-        />
-      </svg>
-
-      {/* Animated Illustration 4: Golden Crescent & Coral Sunburst Medallion (Upper-Left) */}
-      <svg
-        viewBox="0 0 120 120"
-        fill="none"
-        className="anim-constellation-drift absolute top-20 left-3 h-24 w-24 opacity-70 sm:top-24 sm:left-16 sm:h-32 sm:w-32"
-      >
-        <circle cx="60" cy="60" r="46" stroke="#FB7185" strokeWidth="1.5" strokeDasharray="4 4" />
-        <path
-          d="M68 28C50 30 38 45 40 63C42 80 57 92 74 90C60 96 42 90 34 76C26 61 31 42 46 33C53 29 60 27 68 28Z"
-          fill="#FBBF24"
-          fillOpacity="0.72"
-          stroke="#D97706"
-          strokeWidth="1.5"
-        />
-        <circle cx="76" cy="48" r="6" fill="#F43F5E" fillOpacity="0.8" />
-        <circle cx="84" cy="66" r="4" fill="#10B981" fillOpacity="0.85" />
-      </svg>
-
-      {/* Animated Illustration 5: Floating Constellation Arc (Bottom-Right) */}
+      {/* Arc de constellation doré (bas-droite) */}
       <svg
         viewBox="0 0 260 140"
         fill="none"
-        className="anim-constellation-drift absolute right-2 bottom-20 h-32 w-56 opacity-75 sm:right-12 sm:bottom-10 sm:h-40 sm:w-68"
+        className="anim-constellation-drift absolute right-2 bottom-20 h-32 w-56 opacity-70 sm:right-12 sm:bottom-10 sm:h-40 sm:w-68"
       >
-        <path
-          d="M18 112L74 68L136 44L196 66L242 104"
-          stroke="#6366F1"
-          strokeWidth="2"
-          strokeDasharray="4 4"
-        />
-        <circle cx="18" cy="112" r="5.5" fill="#F59E0B" />
-        <circle cx="74" cy="68" r="6.5" fill="#E11D48" />
-        <circle cx="136" cy="44" r="7.5" fill="#4F46E5" />
-        <circle cx="196" cy="66" r="6.5" fill="#10B981" />
-        <circle cx="242" cy="104" r="5.5" fill="#0EA5E9" />
+        <path d="M18 112L74 68L136 44L196 66L242 104" stroke="#F5C86B" strokeWidth="1.6" strokeDasharray="4 4" opacity="0.75" />
+        <circle cx="18" cy="112" r="5" fill="#F9D976" />
+        <circle cx="74" cy="68" r="6" fill="#FFFFFF" />
+        <circle cx="136" cy="44" r="7" fill="#F5C86B" />
+        <circle cx="196" cy="66" r="6" fill="#C7D2FE" />
+        <circle cx="242" cy="104" r="5" fill="#F9D976" />
       </svg>
 
-      {/* Light Warm Paper Veil so Foreground Text Always Exceeds WCAG AA 4.5:1 */}
-      <div className="absolute inset-0 bg-[#FFFDF9]/30" />
+      {/* Étincelles d'étoiles (bas-gauche) */}
+      <svg
+        viewBox="0 0 120 120"
+        fill="none"
+        className="anim-prism-drift absolute bottom-16 left-3 h-24 w-24 opacity-60 sm:left-12 sm:h-28 sm:w-28"
+      >
+        <path d="M30 12L34 26L48 30L34 34L30 48L26 34L12 30L26 26L30 12Z" fill="#FDE9B8" />
+        <path d="M84 52L87 62L97 65L87 68L84 78L81 68L71 65L81 62L84 52Z" fill="#C7D2FE" />
+        <path d="M52 84L54.5 92L62 94.5L54.5 97L52 104L49.5 97L42 94.5L49.5 92L52 84Z" fill="#F9D976" />
+      </svg>
+
+      {/* Voile nuit léger : garantit la lisibilité du contenu au premier plan */}
+      <div className="absolute inset-0 bg-[#04060F]/25" />
+      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#050914]/70 to-transparent" />
     </div>
   );
 };

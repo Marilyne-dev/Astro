@@ -4,14 +4,26 @@
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-display: "Fraunces", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* ASTROLIA — palette « nuit étoilée » */
+  --color-night-950: #04060f;
+  --color-night-900: #050914;
+  --color-night-850: #070d24;
+  --color-night-800: #0b1330;
+  --color-night-700: #111c42;
+  --color-night-600: #1a2a5e;
+  --color-gold-200: #fde9b8;
+  --color-gold-300: #f9d976;
+  --color-gold-400: #f5c86b;
+  --color-gold-500: #e8a93d;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    color: #0f172a;
-    background-color: #fffdf9;
+    color: #e9ecf8;
+    background-color: #050914;
     overflow-x: hidden;
     max-width: 100vw;
     -webkit-text-size-adjust: 100%;
@@ -20,6 +32,7 @@
   body {
     overflow-x: hidden;
     max-width: 100vw;
+    background-color: #050914;
   }
 
   h1, h2, h3, .font-editorial {
@@ -31,80 +44,62 @@
   }
 }
 
-/* Chromatic Form Field System — Touch-friendly >= 44px height & 16px mobile text (no iOS zoom) */
-.field-rose {
-  min-height: 44px;
-  border-radius: 0.75rem;
-  border: 1.5px solid #fda4af;
-  background: linear-gradient(135deg, rgba(255, 241, 242, 0.92), rgba(255, 255, 255, 0.96));
-  color: #0f172a;
-  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
-}
-.field-rose:focus {
-  outline: none;
-  border-color: #e11d48;
-  background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.18);
-}
-
-.field-amber {
-  min-height: 44px;
-  border-radius: 0.75rem;
-  border: 1.5px solid #fcd34d;
-  background: linear-gradient(135deg, rgba(254, 243, 199, 0.85), rgba(255, 255, 255, 0.96));
-  color: #0f172a;
-  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
-}
-.field-amber:focus {
-  outline: none;
-  border-color: #d97706;
-  background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
-}
-
-.field-indigo {
-  min-height: 44px;
-  border-radius: 0.75rem;
-  border: 1.5px solid #a5b4fc;
-  background: linear-gradient(135deg, rgba(238, 242, 255, 0.92), rgba(255, 255, 255, 0.96));
-  color: #0f172a;
-  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
-}
-.field-indigo:focus {
-  outline: none;
-  border-color: #4338ca;
-  background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.18);
-}
-
-.field-emerald {
-  min-height: 44px;
-  border-radius: 0.75rem;
-  border: 1.5px solid #6ee7b7;
-  background: linear-gradient(135deg, rgba(209, 250, 229, 0.82), rgba(255, 255, 255, 0.96));
-  color: #0f172a;
-  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
-}
-.field-emerald:focus {
-  outline: none;
-  border-color: #059669;
-  background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
-}
-
+/* ── Champs de formulaire « nuit étoilée » ──────────────────────────────────
+   Touch-friendly >= 44px height & 16px mobile text (no iOS zoom).
+   Verre sombre bleuté, texte clair, bordure teintée propre à chaque variante,
+   anneau de focus lumineux assorti. */
+.field-rose,
+.field-amber,
+.field-indigo,
+.field-emerald,
 .field-sky {
   min-height: 44px;
   border-radius: 0.75rem;
-  border: 1.5px solid #7dd3fc;
-  background: linear-gradient(135deg, rgba(224, 242, 254, 0.88), rgba(255, 255, 255, 0.96));
-  color: #0f172a;
+  background: linear-gradient(135deg, rgba(26, 42, 94, 0.55), rgba(9, 14, 34, 0.92));
+  color: #eef1ff;
   transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
+.field-rose::placeholder,
+.field-amber::placeholder,
+.field-indigo::placeholder,
+.field-emerald::placeholder,
+.field-sky::placeholder {
+  color: rgba(203, 213, 245, 0.42);
+}
+.field-rose { border: 1.5px solid rgba(251, 113, 133, 0.55); }
+.field-rose:focus {
+  outline: none;
+  border-color: #fb7185;
+  background: #0b1330;
+  box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.25);
+}
+.field-amber { border: 1.5px solid rgba(245, 200, 107, 0.55); }
+.field-amber:focus {
+  outline: none;
+  border-color: #f5c86b;
+  background: #0b1330;
+  box-shadow: 0 0 0 3px rgba(245, 200, 107, 0.25);
+}
+.field-indigo { border: 1.5px solid rgba(129, 140, 248, 0.55); }
+.field-indigo:focus {
+  outline: none;
+  border-color: #818cf8;
+  background: #0b1330;
+  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.25);
+}
+.field-emerald { border: 1.5px solid rgba(52, 211, 153, 0.5); }
+.field-emerald:focus {
+  outline: none;
+  border-color: #34d399;
+  background: #0b1330;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);
+}
+.field-sky { border: 1.5px solid rgba(56, 189, 248, 0.5); }
 .field-sky:focus {
   outline: none;
-  border-color: #0284c7;
-  background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+  border-color: #38bdf8;
+  background: #0b1330;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
 }
 
 .pb-safe {
@@ -153,6 +148,29 @@
   50% { transform: translate3d(-32px, -22px, 0) scale(0.94); }
 }
 
+/* ── ASTROLIA : scintillement d'étoiles, lune flottante, étoile filante ── */
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.75); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+@keyframes moonFloat {
+  0%, 100% { transform: translate3d(0, -6px, 0); filter: drop-shadow(0 0 14px rgba(245, 200, 107, 0.45)); }
+  50% { transform: translate3d(0, 8px, 0); filter: drop-shadow(0 0 26px rgba(245, 200, 107, 0.7)); }
+}
+
+@keyframes shootingStar {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  6% { opacity: 1; }
+  18% { transform: translate3d(-34vw, 17vh, 0); opacity: 0; }
+  100% { transform: translate3d(-34vw, 17vh, 0); opacity: 0; }
+}
+
+@keyframes goldShimmer {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
 .anim-bg-desktop {
   animation: bgPanDesktop 16s ease-in-out infinite;
   will-change: transform;
@@ -191,6 +209,25 @@
 .anim-wash-b {
   animation: washFloatB 14s ease-in-out infinite;
   will-change: transform;
+}
+
+.anim-star {
+  animation: starTwinkle var(--tw-dur, 3s) ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.anim-moon {
+  animation: moonFloat 9s ease-in-out infinite;
+  will-change: transform, filter;
+}
+
+.anim-shooting-star {
+  animation: shootingStar 8s linear infinite;
+  will-change: transform, opacity;
+}
+
+.anim-gold-shimmer {
+  animation: goldShimmer 3.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

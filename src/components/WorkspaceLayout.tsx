@@ -40,32 +40,32 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Navigation',
     items: [
-      { route: 'dashboard', title: 'Tableau de bord', icon: LayoutDashboard, iconColor: 'text-indigo-700' },
-      { route: 'accueil', title: 'Page d’accueil', icon: Home, iconColor: 'text-amber-700' },
+      { route: 'dashboard', title: 'Tableau de bord', icon: LayoutDashboard, iconColor: 'text-indigo-300' },
+      { route: 'accueil', title: 'Page d’accueil', icon: Home, iconColor: 'text-amber-300' },
     ],
   },
   {
     label: 'Découverte de Soi',
     items: [
-      { route: 'questionnaire', title: 'Questionnaire personnalité', icon: Compass, iconColor: 'text-rose-600' },
-      { route: 'citations', title: 'Citations & Valeurs', icon: Quote, iconColor: 'text-amber-600' },
-      { route: 'astrologie', title: 'Astrologie & Compatibilité', icon: Sparkles, iconColor: 'text-violet-700' },
-      { route: 'scolaire', title: 'Orientation scolaire', icon: GraduationCap, iconColor: 'text-emerald-700' },
-      { route: 'cognitif', title: 'Mini-tests cognitifs', icon: Brain, iconColor: 'text-sky-700' },
+      { route: 'questionnaire', title: 'Questionnaire personnalité', icon: Compass, iconColor: 'text-rose-300' },
+      { route: 'citations', title: 'Citations & Valeurs', icon: Quote, iconColor: 'text-amber-300' },
+      { route: 'astrologie', title: 'Astrologie & Compatibilité', icon: Sparkles, iconColor: 'text-violet-300' },
+      { route: 'scolaire', title: 'Orientation scolaire', icon: GraduationCap, iconColor: 'text-emerald-300' },
+      { route: 'cognitif', title: 'Mini-tests cognitifs', icon: Brain, iconColor: 'text-sky-300' },
     ],
   },
   {
     label: 'Communautés & Liens',
     items: [
-      { route: 'communautes', title: 'Communautés', icon: Users, iconColor: 'text-teal-700' },
-      { route: 'rencontres', title: 'Compatibilités & Messages', icon: HeartHandshake, iconColor: 'text-rose-700' },
+      { route: 'communautes', title: 'Communautés', icon: Users, iconColor: 'text-teal-300' },
+      { route: 'rencontres', title: 'Compatibilités & Messages', icon: HeartHandshake, iconColor: 'text-rose-300' },
     ],
   },
   {
     label: 'Compte & Base SQL',
     items: [
-      { route: 'profil', title: 'Profil & Confidentialité', icon: Settings, iconColor: 'text-slate-700' },
-      { route: 'supabase-sql', title: 'Base de données Supabase', icon: Database, iconColor: 'text-indigo-700' },
+      { route: 'profil', title: 'Profil & Confidentialité', icon: Settings, iconColor: 'text-slate-200' },
+      { route: 'supabase-sql', title: 'Base de données Supabase', icon: Database, iconColor: 'text-indigo-300' },
     ],
   },
 ];
@@ -91,10 +91,10 @@ const MOBILE_BOTTOM_TABS: {
   icon: React.FC<{ className?: string }>;
   activeColor: string;
 }[] = [
-  { route: 'dashboard', shortLabel: 'Bilan', icon: LayoutDashboard, activeColor: 'text-indigo-800' },
-  { route: 'questionnaire', shortLabel: 'Tests', icon: Compass, activeColor: 'text-rose-700' },
-  { route: 'astrologie', shortLabel: 'Astro', icon: Sparkles, activeColor: 'text-amber-700' },
-  { route: 'communautes', shortLabel: 'Cercles', icon: Users, activeColor: 'text-emerald-700' },
+  { route: 'dashboard', shortLabel: 'Bilan', icon: LayoutDashboard, activeColor: 'text-indigo-300' },
+  { route: 'questionnaire', shortLabel: 'Tests', icon: Compass, activeColor: 'text-rose-300' },
+  { route: 'astrologie', shortLabel: 'Astro', icon: Sparkles, activeColor: 'text-amber-300' },
+  { route: 'communautes', shortLabel: 'Cercles', icon: Users, activeColor: 'text-emerald-300' },
 ];
 
 export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -109,42 +109,42 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden text-slate-900 lg:flex">
+    <div className="relative min-h-screen overflow-x-hidden text-slate-50 lg:flex">
       {/* Moving Illustrated & Image Background */}
       <AnimatedBackdrop variant="workspace" />
 
       {/* Desktop Sidebar */}
-      <aside className="relative z-10 hidden lg:flex lg:w-68 lg:shrink-0 lg:flex-col lg:border-r lg:border-amber-200/80 lg:bg-white/94">
-        <div className="flex items-center justify-between border-b border-amber-200/70 bg-gradient-to-r from-amber-50/90 via-rose-50/70 to-indigo-50/80 px-6 py-4">
+      <aside className="relative z-10 hidden lg:flex lg:w-68 lg:shrink-0 lg:flex-col lg:border-r lg:border-amber-200/80 lg:bg-[#0B1330]/95">
+        <div className="flex items-center justify-between border-b border-amber-200/70 bg-gradient-to-r from-amber-400/10 via-rose-400/10 to-indigo-400/10 px-6 py-4">
           <button
             type="button"
             onClick={() => handleNav('accueil')}
-            className="font-editorial text-lg font-bold tracking-tight text-indigo-950 whitespace-nowrap"
+            className="font-editorial text-lg font-bold tracking-tight bg-gradient-to-r from-amber-100 via-amber-300 to-amber-100 bg-clip-text text-transparent whitespace-nowrap"
           >
-            Mon Profil Intérieur
+            ASTROLIA
           </button>
           <CelestialCompassIllustration className="h-7 w-7 shrink-0" />
         </div>
 
         {/* Colorful User Summary */}
-        <div className="border-b border-amber-200/70 bg-gradient-to-br from-indigo-50/80 via-rose-50/60 to-amber-50/80 px-6 py-4">
+        <div className="border-b border-amber-200/70 bg-gradient-to-br from-indigo-400/10 via-rose-400/10 to-amber-400/10 px-6 py-4">
           {user ? (
             <div>
               <div className="flex items-center gap-3">
                 <MemberAvatar name={user.firstName} sign={user.zodiacSign} size="sm" />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-slate-900">{user.firstName}</p>
-                  <p className="truncate text-xs text-indigo-900/85">
+                  <p className="truncate text-sm font-semibold text-slate-50">{user.firstName}</p>
+                  <p className="truncate text-xs text-indigo-200/85">
                     {user.zodiacSign} · Niv. <span className="tabular-nums">{gamif.level}</span>
                   </p>
                 </div>
               </div>
               <div className="mt-3">
-                <div className="flex items-center justify-between text-[11px] font-medium text-slate-700 tabular-nums">
+                <div className="flex items-center justify-between text-[11px] font-medium text-slate-200 tabular-nums">
                   <span>{gamif.levelTitle}</span>
-                  <span className="text-rose-800 font-semibold">{user.xp} XP</span>
+                  <span className="text-rose-300 font-semibold">{user.xp} XP</span>
                 </div>
-                <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-white/95 border border-amber-200/80">
+                <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#0B1330]/95 border border-amber-200/80">
                   <AnimatedBarFill
                     percent={gamif.progressPercent}
                     className="bg-gradient-to-r from-indigo-600 via-rose-500 to-amber-500"
@@ -154,7 +154,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
             </div>
           ) : (
             <div className="space-y-2">
-              <p className="text-xs font-medium text-slate-700">Mode visiteur libre</p>
+              <p className="text-xs font-medium text-slate-200">Mode visiteur libre</p>
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -166,7 +166,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
                 <button
                   type="button"
                   onClick={loginDemo}
-                  className="rounded-md border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-amber-50 whitespace-nowrap"
+                  className="rounded-md border border-amber-300 bg-[#0B1330]/95 px-2.5 py-1.5 text-xs font-semibold text-slate-100 hover:bg-amber-400/10 whitespace-nowrap"
                 >
                   Profil démo
                 </button>
@@ -179,7 +179,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
         <nav aria-label="Menu des fonctionnalités" className="flex-1 space-y-6 overflow-y-auto px-4 py-5">
           {NAV_GROUPS.map((group) => (
             <div key={group.label}>
-              <p className="px-2.5 text-[11px] font-semibold text-slate-500">{group.label}</p>
+              <p className="px-2.5 text-[11px] font-semibold text-slate-400">{group.label}</p>
               <ul className="mt-2 space-y-1">
                 {group.items.map((item) => {
                   const Icon = item.icon;
@@ -190,7 +190,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
                         <motion.div
                           layoutId="sidebar-active-bg"
                           transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
-                          className="absolute inset-0 rounded-lg border border-indigo-200/80 bg-gradient-to-r from-indigo-50 via-rose-50/75 to-amber-50/85"
+                          className="absolute inset-0 rounded-lg border border-indigo-200/80 bg-gradient-to-r from-indigo-400/10 via-rose-400/10 to-amber-400/10"
                         />
                       )}
                       <button
@@ -198,8 +198,8 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
                         onClick={() => handleNav(item.route)}
                         className={`relative z-10 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
                           active
-                            ? 'text-indigo-950 font-semibold'
-                            : 'text-slate-700 hover:bg-amber-50/70 hover:text-slate-900'
+                            ? 'text-indigo-100 font-semibold'
+                            : 'text-slate-200 hover:bg-amber-400/10 hover:text-slate-50'
                         }`}
                       >
                         <Icon className={`h-4 w-4 shrink-0 ${item.iconColor}`} aria-hidden="true" />
@@ -218,7 +218,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
             <button
               type="button"
               onClick={signOut}
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-900 transition-colors"
+              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-300 hover:bg-rose-400/10 hover:text-rose-200 transition-colors"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               <span>Se déconnecter</span>
@@ -230,13 +230,13 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
       {/* Main Content Area */}
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         {/* Compact Top App Bar (<= 50px on mobile to respect 15% aggregate sticky cap with bottom bar) */}
-        <header className="sticky top-0 z-20 flex h-[50px] sm:h-auto items-center justify-between gap-2.5 border-b border-amber-200/80 bg-[#FFFDF9]/96 px-3.5 sm:px-6 sm:py-3.5">
+        <header className="sticky top-0 z-20 flex h-[50px] sm:h-auto items-center justify-between gap-2.5 border-b border-amber-200/80 bg-[#070D24]/95 px-3.5 sm:px-6 sm:py-3.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               aria-label="Ouvrir le menu de navigation"
               onClick={() => setMobileOpen(true)}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-amber-300 bg-white text-slate-800 lg:hidden"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-amber-300 bg-[#0B1330]/95 text-slate-100 lg:hidden"
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -244,12 +244,12 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
               <button
                 type="button"
                 onClick={() => handleNav('accueil')}
-                className="hidden sm:inline text-indigo-800 hover:text-rose-700 font-medium whitespace-nowrap"
+                className="hidden sm:inline text-indigo-300 hover:text-rose-300 font-medium whitespace-nowrap"
               >
-                Mon Profil Intérieur
+                ASTROLIA
               </button>
               <span aria-hidden="true" className="hidden sm:inline text-amber-500">/</span>
-              <span className="truncate text-sm font-semibold text-slate-900">
+              <span className="truncate text-sm font-semibold text-slate-50">
                 {ROUTE_TITLES[route]}
               </span>
             </div>
@@ -274,9 +274,9 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => handleNav('dashboard')}
-                className="inline-flex h-9 sm:h-10 items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 sm:px-3.5 text-xs font-semibold text-slate-900 hover:bg-amber-50 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex h-9 sm:h-10 items-center gap-1.5 rounded-lg border border-amber-300 bg-[#0B1330]/95 px-3 sm:px-3.5 text-xs font-semibold text-slate-50 hover:bg-amber-400/10 transition-colors whitespace-nowrap shrink-0"
               >
-                <BookOpen className="h-3.5 w-3.5 text-indigo-700 shrink-0" aria-hidden="true" />
+                <BookOpen className="h-3.5 w-3.5 text-indigo-300 shrink-0" aria-hidden="true" />
                 <span className="hidden min-[400px]:inline">Voir mes résultats</span>
                 <span className="min-[400px]:hidden">Bilan</span>
               </motion.button>
@@ -302,7 +302,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
                 animate={{ x: 0, opacity: 1 }}
                 exit={{ x: -300, opacity: 0 }}
                 transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
-                className="relative z-10 flex w-80 max-w-[86vw] flex-col overflow-hidden bg-[#FFFDF9] shadow-xl"
+                className="relative z-10 flex w-80 max-w-[86vw] flex-col overflow-hidden bg-[#070D24] shadow-xl"
               >
                 {/* Illustrated Drawer Banner */}
                 <div className="relative h-28 w-full shrink-0 overflow-hidden border-b border-amber-200">
@@ -315,7 +315,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
                   <div className="absolute inset-0 flex items-center justify-between px-4 text-white">
                     <div>
                       <span className="font-editorial text-base font-bold">
-                        Mon Profil Intérieur
+                        ASTROLIA
                       </span>
                       {user && (
                         <p className="mt-0.5 text-xs text-amber-200">
@@ -337,7 +337,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
                 <nav className="flex-1 space-y-5 overflow-y-auto p-4">
                   {NAV_GROUPS.map((group) => (
                     <div key={group.label}>
-                      <p className="px-2 text-[11px] font-semibold text-slate-500">{group.label}</p>
+                      <p className="px-2 text-[11px] font-semibold text-slate-400">{group.label}</p>
                       <ul className="mt-1.5 space-y-1">
                         {group.items.map((item) => {
                           const Icon = item.icon;
@@ -349,8 +349,8 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
                                 onClick={() => handleNav(item.route)}
                                 className={`flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm ${
                                   active
-                                    ? 'border border-amber-300/80 bg-gradient-to-r from-indigo-50 via-rose-50/70 to-amber-50 font-semibold text-indigo-950'
-                                    : 'text-slate-700 hover:bg-amber-50/60'
+                                    ? 'border border-amber-300/80 bg-gradient-to-r from-indigo-400/10 via-rose-400/10 to-amber-400/10 font-semibold text-indigo-100'
+                                    : 'text-slate-200 hover:bg-amber-400/10'
                                 }`}
                               >
                                 <Icon className={`h-4 w-4 shrink-0 ${item.iconColor}`} aria-hidden="true" />
@@ -364,7 +364,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
                   ))}
                 </nav>
 
-                <div className="border-t border-amber-200 bg-amber-50/50 p-3">
+                <div className="border-t border-amber-200 bg-amber-400/10 p-3">
                   {user ? (
                     <button
                       type="button"
@@ -372,7 +372,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
                         setMobileOpen(false);
                         signOut();
                       }}
-                      className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-900"
+                      className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-[#0B1330]/95 px-3 py-2 text-xs font-semibold text-rose-200"
                     >
                       <LogOut className="h-4 w-4" aria-hidden="true" />
                       <span>Se déconnecter</span>
@@ -392,7 +392,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
                           setMobileOpen(false);
                           loginDemo();
                         }}
-                        className="min-h-[44px] rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900"
+                        className="min-h-[44px] rounded-xl border border-amber-300 bg-[#0B1330]/95 px-3 py-2 text-xs font-semibold text-slate-50"
                       >
                         Profil démo
                       </button>
@@ -422,7 +422,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
         {/* Mobile Thumb-Zone Bottom Tab Bar (56px height; 50px + 56px = 106px <= 15% of 812px/844px viewport) */}
         <nav
           aria-label="Navigation rapide mobile"
-          className="fixed right-0 bottom-0 left-0 z-30 border-t border-amber-200/90 bg-[#FFFDF9]/97 pb-safe lg:hidden"
+          className="fixed right-0 bottom-0 left-0 z-30 border-t border-amber-200/90 bg-[#070D24]/95 pb-safe lg:hidden"
         >
           <div className="grid h-14 grid-cols-5 items-center px-1">
             {MOBILE_BOTTOM_TABS.map((tab) => {
@@ -434,14 +434,14 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
                   type="button"
                   onClick={() => handleNav(tab.route)}
                   className={`relative flex min-h-[44px] flex-col items-center justify-center rounded-lg px-1 py-1 transition-colors ${
-                    active ? `${tab.activeColor} font-bold` : 'text-slate-600'
+                    active ? `${tab.activeColor} font-bold` : 'text-slate-300'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="mobile-bottom-active"
                       transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
-                      className="absolute inset-x-1.5 inset-y-1 rounded-lg bg-amber-100/70"
+                      className="absolute inset-x-1.5 inset-y-1 rounded-lg bg-amber-400/15"
                     />
                   )}
                   <Icon className="relative z-10 h-5 w-5 shrink-0" aria-hidden="true" />
@@ -456,9 +456,9 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Plus d'ateliers et menu complet"
-              className="flex min-h-[44px] flex-col items-center justify-center rounded-lg px-1 py-1 text-slate-600"
+              className="flex min-h-[44px] flex-col items-center justify-center rounded-lg px-1 py-1 text-slate-300"
             >
-              <Menu className="h-5 w-5 shrink-0 text-rose-700" aria-hidden="true" />
+              <Menu className="h-5 w-5 shrink-0 text-rose-300" aria-hidden="true" />
               <span className="mt-0.5 text-[10px] font-medium leading-none whitespace-nowrap">
                 Ateliers
               </span>

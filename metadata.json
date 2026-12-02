@@ -1,6 +1,1 @@
-{
-  "name": "Mon Profil Intérieur & Communautés",
-  "description": "Plateforme d'auto-découverte psychométrique, d'orientation académique et professionnelle, d'astrologie personnalisée et de communautés par affinités.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
+{"description":"ASTROLIA — plateforme d'astrologie et d'auto-découverte : thème natal, tests de personnalité, orientation académique et professionnelle, communautés par signe et par affinités.","majorCapabilities":["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"],"name":"ASTROLIA","requestFramePermissions":[]}
