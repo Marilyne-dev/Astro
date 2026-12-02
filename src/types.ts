@@ -132,6 +132,14 @@ export interface UserProfile {
   email: string;
   firstName: string;
   birthDate: string; // YYYY-MM-DD
+  /** Heure de naissance locale "HH:MM" (optionnel, pour le thème natal complet). */
+  birthTime?: string;
+  /** Lieu de naissance (optionnel, pour le thème natal complet). */
+  birthPlaceName?: string;
+  birthLatitude?: number;
+  birthLongitude?: number;
+  /** Décalage UTC du lieu de naissance, en minutes. */
+  birthUtcOffsetMinutes?: number;
   age: number;
   zodiacSign: ZodiacSignName;
   city: string;
@@ -226,3 +234,56 @@ export type AppRoute =
   | 'rencontres'
   | 'profil'
   | 'supabase-sql';
+
+/* ── Thème natal complet (Phase 2) ─────────────────────────────────────── */
+
+export type PlanetKey =
+  | 'sun'
+  | 'moon'
+  | 'mercury'
+  | 'venus'
+  | 'mars'
+  | 'jupiter'
+  | 'saturn';
+
+export interface PlanetPlacement {
+  key: PlanetKey;
+  label: string;
+  glyph: string;
+  /** Longitude écliptique géocentrique, 0–360°. */
+  longitude: number;
+  sign: ZodiacSignName;
+  /** Degré dans le signe, 0–30 (décimal). */
+  degreeInSign: number;
+  /** Maison (système de maisons égales à partir de l’ascendant), 1–12. */
+  house: number;
+  retrograde: boolean;
+  interpretation: string;
+}
+
+export interface NatalHouse {
+  house: number;
+  /** Longitude de la cuspide (maisons égales), 0–360°. */
+  longitude: number;
+  sign: ZodiacSignName;
+  theme: string;
+}
+
+export interface NatalChart {
+  birthDate: string;
+  birthTime: string;
+  placeName: string;
+  latitude: number;
+  longitude: number;
+  utcOffsetMinutes: number;
+  sunSign: ZodiacSignName;
+  moonSign: ZodiacSignName;
+  ascendantSign: ZodiacSignName;
+  ascendantLongitude: number;
+  midheavenLongitude: number;
+  midheavenSign: ZodiacSignName;
+  planets: PlanetPlacement[];
+  houses: NatalHouse[];
+  ascendantInterpretation: string;
+  moonInterpretation: string;
+}
