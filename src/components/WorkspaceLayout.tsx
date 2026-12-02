@@ -39,25 +39,25 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Navigation',
     items: [
-      { route: 'dashboard', title: 'Tableau de bord', icon: LayoutDashboard, iconColor: 'text-indigo-300' },
-      { route: 'accueil', title: 'Page d’accueil', icon: Home, iconColor: 'text-amber-300' },
+      { route: 'dashboard', title: 'Tableau de bord', icon: LayoutDashboard, iconColor: 'text-indigo-700' },
+      { route: 'accueil', title: 'Page d’accueil', icon: Home, iconColor: 'text-amber-700' },
     ],
   },
   {
     label: 'Découverte de Soi',
     items: [
-      { route: 'questionnaire', title: 'Questionnaire personnalité', icon: Compass, iconColor: 'text-rose-300' },
-      { route: 'citations', title: 'Citations & Valeurs', icon: Quote, iconColor: 'text-amber-300' },
-      { route: 'astrologie', title: 'Astrologie & Compatibilité', icon: Sparkles, iconColor: 'text-violet-300' },
-      { route: 'scolaire', title: 'Orientation scolaire', icon: GraduationCap, iconColor: 'text-emerald-300' },
-      { route: 'cognitif', title: 'Mini-tests cognitifs', icon: Brain, iconColor: 'text-sky-300' },
+      { route: 'questionnaire', title: 'Questionnaire personnalité', icon: Compass, iconColor: 'text-rose-700' },
+      { route: 'citations', title: 'Citations & Valeurs', icon: Quote, iconColor: 'text-amber-700' },
+      { route: 'astrologie', title: 'Astrologie & Compatibilité', icon: Sparkles, iconColor: 'text-violet-700' },
+      { route: 'scolaire', title: 'Orientation scolaire', icon: GraduationCap, iconColor: 'text-emerald-700' },
+      { route: 'cognitif', title: 'Mini-tests cognitifs', icon: Brain, iconColor: 'text-sky-700' },
     ],
   },
   {
     label: 'Communautés & Liens',
     items: [
-      { route: 'communautes', title: 'Communautés', icon: Users, iconColor: 'text-teal-300' },
-      { route: 'rencontres', title: 'Compatibilités & Messages', icon: HeartHandshake, iconColor: 'text-rose-300' },
+      { route: 'communautes', title: 'Communautés', icon: Users, iconColor: 'text-teal-700' },
+      { route: 'rencontres', title: 'Compatibilités & Messages', icon: HeartHandshake, iconColor: 'text-rose-700' },
     ],
   },
   {
@@ -88,10 +88,10 @@ const MOBILE_BOTTOM_TABS: {
   icon: React.FC<{ className?: string }>;
   activeColor: string;
 }[] = [
-  { route: 'dashboard', shortLabel: 'Bilan', icon: LayoutDashboard, activeColor: 'text-indigo-300' },
-  { route: 'questionnaire', shortLabel: 'Tests', icon: Compass, activeColor: 'text-rose-300' },
-  { route: 'astrologie', shortLabel: 'Astro', icon: Sparkles, activeColor: 'text-amber-300' },
-  { route: 'communautes', shortLabel: 'Cercles', icon: Users, activeColor: 'text-emerald-300' },
+  { route: 'dashboard', shortLabel: 'Bilan', icon: LayoutDashboard, activeColor: 'text-indigo-700' },
+  { route: 'questionnaire', shortLabel: 'Tests', icon: Compass, activeColor: 'text-rose-700' },
+  { route: 'astrologie', shortLabel: 'Astro', icon: Sparkles, activeColor: 'text-amber-700' },
+  { route: 'communautes', shortLabel: 'Cercles', icon: Users, activeColor: 'text-emerald-700' },
 ];
 
 export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -116,7 +116,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
           <button
             type="button"
             onClick={() => handleNav('accueil')}
-            className="font-editorial text-lg font-bold tracking-tight bg-gradient-to-r from-amber-100 via-amber-300 to-amber-100 bg-clip-text text-transparent whitespace-nowrap"
+            className="font-editorial text-lg font-bold tracking-tight bg-gradient-to-r from-amber-600 via-gold-500 to-amber-600 bg-clip-text text-transparent whitespace-nowrap"
           >
             ASTROLIA
           </button>
@@ -139,7 +139,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
               <div className="mt-3">
                 <div className="flex items-center justify-between text-[11px] font-medium text-slate-700 tabular-nums">
                   <span>{gamif.levelTitle}</span>
-                  <span className="text-rose-300 font-semibold">{user.xp} XP</span>
+                  <span className="text-rose-700 font-semibold">{user.xp} XP</span>
                 </div>
                 <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-white/95 border border-amber-200/80">
                   <AnimatedBarFill
@@ -227,7 +227,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
       {/* Main Content Area */}
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         {/* Compact Top App Bar (<= 50px on mobile to respect 15% aggregate sticky cap with bottom bar) */}
-        <header className="sticky top-0 z-20 flex h-[50px] sm:h-auto items-center justify-between gap-2.5 border-b border-amber-200/80 bg-[#070D24]/95 px-3.5 sm:px-6 sm:py-3.5">
+        <header className="sticky top-0 z-20 flex h-[50px] sm:h-auto items-center justify-between gap-2.5 border-b border-amber-200/80 bg-white/95 px-3.5 sm:px-6 sm:py-3.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -241,7 +241,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
               <button
                 type="button"
                 onClick={() => handleNav('accueil')}
-                className="hidden sm:inline text-indigo-300 hover:text-rose-300 font-medium whitespace-nowrap"
+                className="hidden sm:inline text-indigo-700 hover:text-rose-700 font-medium whitespace-nowrap"
               >
                 ASTROLIA
               </button>
@@ -273,7 +273,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
                 onClick={() => handleNav('dashboard')}
                 className="inline-flex h-9 sm:h-10 items-center gap-1.5 rounded-lg border border-amber-300 bg-white/95 px-3 sm:px-3.5 text-xs font-semibold text-slate-900 hover:bg-amber-400/10 transition-colors whitespace-nowrap shrink-0"
               >
-                <BookOpen className="h-3.5 w-3.5 text-indigo-300 shrink-0" aria-hidden="true" />
+                <BookOpen className="h-3.5 w-3.5 text-indigo-700 shrink-0" aria-hidden="true" />
                 <span className="hidden min-[400px]:inline">Voir mes résultats</span>
                 <span className="min-[400px]:hidden">Bilan</span>
               </motion.button>
@@ -299,7 +299,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
                 animate={{ x: 0, opacity: 1 }}
                 exit={{ x: -300, opacity: 0 }}
                 transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
-                className="relative z-10 flex w-80 max-w-[86vw] flex-col overflow-hidden bg-[#070D24] shadow-xl"
+                className="relative z-10 flex w-80 max-w-[86vw] flex-col overflow-hidden bg-white shadow-xl"
               >
                 {/* Illustrated Drawer Banner */}
                 <div className="relative h-28 w-full shrink-0 overflow-hidden border-b border-amber-200">
@@ -419,7 +419,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
         {/* Mobile Thumb-Zone Bottom Tab Bar (56px height; 50px + 56px = 106px <= 15% of 812px/844px viewport) */}
         <nav
           aria-label="Navigation rapide mobile"
-          className="fixed right-0 bottom-0 left-0 z-30 border-t border-amber-200/90 bg-[#070D24]/95 pb-safe lg:hidden"
+          className="fixed right-0 bottom-0 left-0 z-30 border-t border-amber-200/90 bg-white/95 pb-safe lg:hidden"
         >
           <div className="grid h-14 grid-cols-5 items-center px-1">
             {MOBILE_BOTTOM_TABS.map((tab) => {
@@ -455,7 +455,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
               aria-label="Plus d'ateliers et menu complet"
               className="flex min-h-[44px] flex-col items-center justify-center rounded-lg px-1 py-1 text-slate-600"
             >
-              <Menu className="h-5 w-5 shrink-0 text-rose-300" aria-hidden="true" />
+              <Menu className="h-5 w-5 shrink-0 text-rose-700" aria-hidden="true" />
               <span className="mt-0.5 text-[10px] font-medium leading-none whitespace-nowrap">
                 Ateliers
               </span>

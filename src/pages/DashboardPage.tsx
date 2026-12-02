@@ -51,32 +51,32 @@ const CAREER_BAR_GRADIENTS = [
 const BADGE_THEMES = [
   {
     surface: 'border-amber-200 bg-gradient-to-br from-amber-400/10 to-orange-400/10 text-slate-900',
-    icon: 'text-amber-300',
+    icon: 'text-amber-700',
     xp: 'text-amber-700',
   },
   {
     surface: 'border-rose-200 bg-gradient-to-br from-rose-400/10 to-pink-50/70 text-slate-900',
-    icon: 'text-rose-300',
+    icon: 'text-rose-700',
     xp: 'text-rose-700',
   },
   {
     surface: 'border-indigo-200 bg-gradient-to-br from-indigo-400/10 to-violet-400/10 text-slate-900',
-    icon: 'text-indigo-300',
+    icon: 'text-indigo-700',
     xp: 'text-indigo-700',
   },
   {
     surface: 'border-emerald-200 bg-gradient-to-br from-emerald-400/10 to-teal-400/10 text-slate-900',
-    icon: 'text-emerald-300',
+    icon: 'text-emerald-700',
     xp: 'text-emerald-700',
   },
   {
     surface: 'border-sky-200 bg-gradient-to-br from-sky-400/10 to-cyan-50/70 text-slate-900',
-    icon: 'text-sky-300',
+    icon: 'text-sky-700',
     xp: 'text-sky-700',
   },
   {
     surface: 'border-teal-200 bg-gradient-to-br from-teal-400/10 to-amber-400/10 text-slate-900',
-    icon: 'text-teal-300',
+    icon: 'text-teal-700',
     xp: 'text-teal-700',
   },
 ];
@@ -109,7 +109,7 @@ export const DashboardPage: React.FC = () => {
       >
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
-            <p className="text-xs font-semibold text-rose-300">Espace Personnel Illustré</p>
+            <p className="text-xs font-semibold text-rose-700">Espace Personnel Illustré</p>
             <h1 className="mt-2 font-editorial text-3xl font-semibold text-slate-900">
               Connectez-vous pour retrouver votre tableau de bord et votre cartographie en couleurs.
             </h1>
@@ -289,7 +289,7 @@ export const DashboardPage: React.FC = () => {
           >
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div className="flex items-start gap-3">
-                <Bell className="mt-0.5 h-5 w-5 shrink-0 text-rose-300" aria-hidden="true" />
+                <Bell className="mt-0.5 h-5 w-5 shrink-0 text-rose-700" aria-hidden="true" />
                 <div>
                   <p className="text-sm font-semibold text-indigo-800">
                     {unreadNotifications[0].title}
@@ -339,7 +339,7 @@ export const DashboardPage: React.FC = () => {
             <div className="flex items-start gap-3.5 sm:gap-4">
               <ZodiacElementCrest element={signDetail.element} className="h-14 w-14 shrink-0 sm:h-16 sm:w-16" />
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-rose-300">
+                <p className="text-xs font-semibold text-rose-700">
                   Signe {user.zodiacSign} {signDetail.symbol} · Élément {signDetail.element} ·{' '}
                   <span className="tabular-nums">{user.age} ans</span> · {user.city || 'France'}
                 </p>
@@ -361,7 +361,7 @@ export const DashboardPage: React.FC = () => {
                 onClick={handleDownloadShareCard}
                 className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-amber-300 bg-white/95 px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-amber-400/10 transition-colors whitespace-nowrap shrink-0 sm:w-auto"
               >
-                <Download className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                <Download className="h-4 w-4 text-amber-700" aria-hidden="true" />
                 <span>Image de synthèse colorée (PNG)</span>
               </motion.button>
               <motion.button
@@ -374,7 +374,7 @@ export const DashboardPage: React.FC = () => {
               >
                 {shareCopied ? (
                   <>
-                    <Check className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+                    <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" />
                     <span>Résumé copié !</span>
                   </>
                 ) : (
@@ -413,7 +413,7 @@ export const DashboardPage: React.FC = () => {
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-xs font-semibold text-indigo-300">Boussole Psychométrique</p>
+              <p className="text-xs font-semibold text-indigo-700">Boussole Psychométrique</p>
               <h2 className="font-editorial text-xl font-semibold text-slate-900">
                 Profil Psychométrique (7 traits)
               </h2>
@@ -477,7 +477,7 @@ export const DashboardPage: React.FC = () => {
           <div>
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-emerald-300">Épanouissement &amp; Vocation</p>
+                <p className="text-xs font-semibold text-emerald-700">Épanouissement &amp; Vocation</p>
                 <h2 className="font-editorial text-xl font-semibold text-slate-900">
                   Orientations Carrière &amp; Loisirs Épanouissants
                 </h2>
@@ -563,7 +563,7 @@ export const DashboardPage: React.FC = () => {
       >
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <p className="text-xs font-semibold text-amber-300">
+            <p className="text-xs font-semibold text-amber-700">
               Progression &amp; Gamification · Niveau{' '}
               <span className="tabular-nums font-bold text-slate-900">{gamif.level}</span> (
               {gamif.levelTitle})
@@ -615,7 +615,7 @@ export const DashboardPage: React.FC = () => {
         <div className="mt-6 rounded-xl border border-indigo-200/80 bg-gradient-to-r from-indigo-400/10 via-rose-400/10 to-amber-400/10 p-5">
           {gamif.unlockedDeepInsights ? (
             <div className="flex items-start gap-3">
-              <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-rose-300" aria-hidden="true" />
+              <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-rose-700" aria-hidden="true" />
               <div>
                 <p className="text-sm font-semibold text-slate-900">
                   Insight Avancé Débloqué (Niveau {gamif.level}) · Synergie Astrale &amp; Psychométrique
@@ -632,7 +632,7 @@ export const DashboardPage: React.FC = () => {
           ) : (
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <Lock className="h-4 w-4 text-indigo-300 shrink-0" aria-hidden="true" />
+                <Lock className="h-4 w-4 text-indigo-700 shrink-0" aria-hidden="true" />
                 <p className="text-xs text-slate-700">
                   Complétez un questionnaire ou un mini-test pour atteindre{' '}
                   <span className="font-mono font-semibold tabular-nums">150 XP</span> (Niveau 2) et
@@ -677,10 +677,10 @@ export const DashboardPage: React.FC = () => {
           <div className="divide-y divide-stone-100 p-7">
             {resources.map((res, idx) => {
               const typeColors = [
-                'text-rose-300',
-                'text-indigo-300',
-                'text-emerald-300',
-                'text-amber-300',
+                'text-rose-700',
+                'text-indigo-700',
+                'text-emerald-700',
+                'text-amber-700',
               ];
               return (
                 <div key={res.id} className="py-3.5 first:pt-0 last:pb-0">
@@ -700,7 +700,7 @@ export const DashboardPage: React.FC = () => {
             <h2 className="font-editorial text-xl font-semibold text-slate-900">
               Communautés Suggérées
             </h2>
-            <Users className="h-4 w-4 text-rose-300" aria-hidden="true" />
+            <Users className="h-4 w-4 text-rose-700" aria-hidden="true" />
           </div>
           <div className="mt-5 space-y-4">
             {astroCommunity && (
@@ -716,7 +716,7 @@ export const DashboardPage: React.FC = () => {
                   />
                 </div>
                 <div className="p-4">
-                  <p className="text-xs font-semibold text-rose-300">Communauté de votre signe natal</p>
+                  <p className="text-xs font-semibold text-rose-700">Communauté de votre signe natal</p>
                   <p className="mt-0.5 font-editorial text-base font-semibold text-slate-900">
                     {astroCommunity.name}
                   </p>
@@ -814,7 +814,7 @@ export const DashboardPage: React.FC = () => {
         cognitiveHistory.length === 0 &&
         astroChecks.length === 0 ? (
           <div className="mt-6 rounded-xl border border-dashed border-amber-300 bg-amber-400/10 p-8 text-center">
-            <Compass className="mx-auto h-8 w-8 text-amber-300" aria-hidden="true" />
+            <Compass className="mx-auto h-8 w-8 text-amber-700" aria-hidden="true" />
             <p className="mt-2 text-sm font-medium text-slate-800">
               Aucun test enregistré pour le moment
             </p>

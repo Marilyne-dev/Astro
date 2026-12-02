@@ -155,7 +155,7 @@ export const AnimatedBackdrop: React.FC<AnimatedBackdropProps> = ({
       </svg>
 
       {/* Voile nuit léger : garantit la lisibilité du contenu au premier plan */}
-      <div className="absolute inset-0 bg-[#04060F]/25" />
+      <div className="absolute inset-0 bg-white/0" />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#f7f3e9]/70 to-transparent" />
     </div>
   );

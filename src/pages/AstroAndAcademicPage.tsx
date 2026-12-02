@@ -752,7 +752,7 @@ export const AcademicOrientationPage: React.FC = () => {
                   filière.
                 </p>
               </div>
-              <GraduationCap className="hidden h-10 w-10 shrink-0 text-emerald-300 sm:block" aria-hidden="true" />
+              <GraduationCap className="hidden h-10 w-10 shrink-0 text-emerald-700 sm:block" aria-hidden="true" />
             </div>
           </div>
           <div className="min-h-[190px] overflow-hidden border-t border-emerald-300/40 lg:col-span-4 lg:border-t-0 lg:border-l">

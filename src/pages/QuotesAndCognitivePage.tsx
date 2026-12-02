@@ -333,7 +333,7 @@ export const CognitiveQuizPage: React.FC = () => {
           >
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div className="flex items-start gap-3">
-                <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-emerald-300" aria-hidden="true" />
+                <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
                 <div>
                   <p className="text-xs font-semibold text-emerald-700">
                     Profil Cognitif Ludique · Réalisé en {result.elapsedSeconds}s

@@ -194,7 +194,7 @@ export const QuestionnairePage: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12">
             <div className="flex flex-col justify-between p-5 sm:p-7 lg:col-span-8">
               <div className="flex items-start gap-3">
-                <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-300" aria-hidden="true" />
+                <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700" aria-hidden="true" />
                 <div>
                   <p className="text-xs font-semibold text-emerald-700">
                     Diagnostic sauvegardé dans votre historique · Badge « Expert en Soi » débloqué
@@ -438,7 +438,7 @@ export const QuestionnairePage: React.FC = () => {
                       : 'border-amber-300/40 bg-amber-400/10 text-slate-800 hover:bg-amber-400/15'
                   }`}
                 >
-                  <Volume2 className="h-4 w-4 text-rose-300" aria-hidden="true" />
+                  <Volume2 className="h-4 w-4 text-rose-700" aria-hidden="true" />
                   <span>Écouter l’Extrait A (Nappe contemplative)</span>
                 </motion.button>
                 <motion.button
@@ -455,7 +455,7 @@ export const QuestionnairePage: React.FC = () => {
                       : 'border-sky-300/40 bg-sky-400/10 text-slate-800 hover:bg-sky-400/15'
                   }`}
                 >
-                  <Volume2 className="h-4 w-4 text-indigo-300" aria-hidden="true" />
+                  <Volume2 className="h-4 w-4 text-indigo-700" aria-hidden="true" />
                   <span>Écouter l’Extrait B (Arpège cristallin)</span>
                 </motion.button>
               </div>
