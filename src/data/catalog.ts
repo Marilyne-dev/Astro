@@ -400,6 +400,520 @@ export const PERSONALITY_QUESTIONS: AdaptiveQuestion[] = [
       },
     ],
   },
+  // ── Extension Phase 2 : couverture complète des catégories du cahier des
+  // charges (amour, travail, famille, stress, finances, valeurs, environnement…)
+  {
+    id: 'q9_amour_langage',
+    category: 'Amour & Relations',
+    format: 'single',
+    prompt: 'Dans une relation amoureuse, qu’est-ce qui vous fait le plus vous sentir aimé(e) ?',
+    options: [
+      {
+        value: 'paroles_valorisantes',
+        label: 'Des paroles sincères, des encouragements et des mots doux au quotidien',
+        weights: { empathy: 10, creativity: 6 },
+      },
+      {
+        value: 'temps_qualite',
+        label: 'Du temps de qualité vraiment partagé, sans écrans ni distractions',
+        weights: { empathy: 14, spontaneity: 6 },
+      },
+      {
+        value: 'gestes_concrets',
+        label: 'Des gestes concrets : être aidé, soutenu et épaulé dans les faits',
+        weights: { pragmatism: 14, organization: 6 },
+      },
+      {
+        value: 'aventures_partagees',
+        label: 'Des projets et des aventures vécus ensemble, qui font grandir le couple',
+        weights: { spontaneity: 12, leadership: 6 },
+      },
+    ],
+  },
+  {
+    id: 'q10_echelle_stress',
+    category: 'Gestion du Stress',
+    format: 'scale',
+    prompt: '« Quand la pression monte, je garde mon calme et je découpe le problème en petites étapes gérables. »',
+    helperText: '1 = Pas du tout moi · 5 = Totalement moi',
+    scaleWeights: { organization: 18, pragmatism: 14, logic: 10, spontaneity: -6 },
+  },
+  {
+    id: 'q11_scenario_argent',
+    category: 'Mise en Situation · Finances',
+    format: 'scenario',
+    prompt:
+      'Scénario : Vous recevez une somme inattendue équivalente à un mois de revenus. Quel est votre premier réflexe ?',
+    options: [
+      {
+        value: 'epargner_securite',
+        label: 'Je la mets de côté : constituer une épargne de sécurité avant tout',
+        weights: { organization: 16, pragmatism: 14 },
+      },
+      {
+        value: 'investir_projet',
+        label: 'Je l’investis dans un projet ou une idée qui me tient à cœur',
+        weights: { leadership: 12, pragmatism: 10, spontaneity: 4 },
+      },
+      {
+        value: 'partager_plaisir',
+        label: 'Je fais plaisir à mes proches et je m’offre un beau moment partagé',
+        weights: { empathy: 12, spontaneity: 12 },
+      },
+      {
+        value: 'se_former',
+        label: 'Je finance une formation ou des livres pour progresser durablement',
+        weights: { logic: 12, creativity: 8 },
+      },
+    ],
+  },
+  {
+    id: 'q12_travail_equipe',
+    category: 'Travail & Collaboration',
+    format: 'single',
+    prompt: 'Dans un travail d’équipe, quel rôle prenez-vous le plus naturellement ?',
+    options: [
+      {
+        value: 'coordinateur',
+        label: 'Le coordinateur : je distribue les rôles et je veille au cap collectif',
+        weights: { leadership: 18, organization: 10 },
+      },
+      {
+        value: 'generateur_idees',
+        label: 'Le générateur d’idées : je propose des pistes originales et je stimule le groupe',
+        weights: { creativity: 18, spontaneity: 8 },
+      },
+      {
+        value: 'analyste',
+        label: 'L’analyste : je vérifie les faits, les chiffres et la cohérence d’ensemble',
+        weights: { logic: 18, organization: 8 },
+      },
+      {
+        value: 'soutien_equipe',
+        label: 'Le soutien : je m’assure que chacun va bien et que personne ne reste en retrait',
+        weights: { empathy: 18, pragmatism: 6 },
+      },
+    ],
+  },
+  {
+    id: 'q13_famille_traditions',
+    category: 'Famille & Racines',
+    format: 'single',
+    prompt: 'Quel est votre rapport aux traditions et aux rendez-vous familiaux ?',
+    options: [
+      {
+        value: 'pilier_traditions',
+        label: 'Je suis un pilier : j’organise et je fais vivre ces moments précieux',
+        weights: { empathy: 14, organization: 10 },
+      },
+      {
+        value: 'reinventer_traditions',
+        label: 'Je les réinvente : garder l’esprit, mais avec des formes nouvelles et créatives',
+        weights: { creativity: 14, spontaneity: 10 },
+      },
+      {
+        value: 'independant_bienveillant',
+        label: 'Je tiens à mon indépendance, tout en restant présent quand c’est important',
+        weights: { spontaneity: 10, pragmatism: 8 },
+      },
+      {
+        value: 'mediateur_familial',
+        label: 'Je joue souvent le médiateur qui apaise et reconnecte les générations',
+        weights: { empathy: 12, leadership: 10 },
+      },
+    ],
+  },
+  {
+    id: 'q14_echelle_finances',
+    category: 'Finances & Sécurité',
+    format: 'scale',
+    prompt: '« Je préfère la sécurité d’une épargne régulière aux gains rapides mais incertains. »',
+    helperText: '1 = Pas du tout moi · 5 = Totalement moi',
+    scaleWeights: { pragmatism: 16, organization: 14, spontaneity: -8 },
+  },
+  {
+    id: 'q15_amitie_qualites',
+    category: 'Amitié & Liens Sociaux',
+    format: 'single',
+    prompt: 'En amitié, pour quelle qualité vous reconnaît-on le plus ?',
+    options: [
+      {
+        value: 'ecoute_fidele',
+        label: 'Mon écoute : je suis là, vraiment, quand un ami traverse une épreuve',
+        weights: { empathy: 18 },
+      },
+      {
+        value: 'fiabilite',
+        label: 'Ma fiabilité : ma parole vaut engagement, je tiens mes promesses',
+        weights: { organization: 12, pragmatism: 10 },
+      },
+      {
+        value: 'energie_contagieuse',
+        label: 'Mon énergie : je relance le groupe, j’improvise des sorties et des projets',
+        weights: { spontaneity: 14, leadership: 8 },
+      },
+      {
+        value: 'conseils_lucides',
+        label: 'Mes conseils lucides : je dis les choses avec tact mais sans détour',
+        weights: { logic: 14, empathy: 6 },
+      },
+    ],
+  },
+  {
+    id: 'q16_scenario_echec',
+    category: 'Mise en Situation · Résilience',
+    format: 'scenario',
+    prompt:
+      'Scénario : Un projet qui vous tenait profondément à cœur échoue, et cet échec est visible par votre entourage. Quelle est votre réaction dominante ?',
+    options: [
+      {
+        value: 'analyser_rebondir',
+        label: 'J’analyse froidement les causes pour ne pas répéter les mêmes erreurs',
+        weights: { logic: 16, organization: 10 },
+      },
+      {
+        value: 'rebond_immediat',
+        label: 'Je rebondis vite : un nouvel objectif, une nouvelle énergie, sans m’apitoyer',
+        weights: { spontaneity: 14, leadership: 10 },
+      },
+      {
+        value: 'soutien_proches',
+        label: 'Je me ressource auprès de mes proches avant de décider de la suite',
+        weights: { empathy: 14 },
+      },
+      {
+        value: 'transformer_creation',
+        label: 'Je transforme l’échec en matière créative : récit, œuvre ou nouveau concept',
+        weights: { creativity: 16 },
+      },
+    ],
+  },
+  {
+    id: 'q17_environnement_vie',
+    category: 'Environnement & Cadre de Vie',
+    format: 'single',
+    prompt: 'Quel environnement de vie vous ressemble le plus ?',
+    options: [
+      {
+        value: 'ville_culturelle',
+        label: 'Une ville culturelle et vivante, pleine de rencontres et de stimulations',
+        weights: { creativity: 12, spontaneity: 10 },
+      },
+      {
+        value: 'nature_calme',
+        label: 'Un cadre naturel et calme, où l’on construit sereinement et durablement',
+        weights: { organization: 8, pragmatism: 8, empathy: 6 },
+      },
+      {
+        value: 'communaute_chaleureuse',
+        label: 'Un lieu où la communauté compte : voisins, associations, vie collective riche',
+        weights: { empathy: 12, leadership: 6 },
+      },
+      {
+        value: 'vie_nomade',
+        label: 'Une vie nomade ou très mobile : changer d’horizon régulièrement me nourrit',
+        weights: { spontaneity: 16, creativity: 8 },
+      },
+    ],
+  },
+  {
+    id: 'q18_echelle_curiosite',
+    category: 'Valeurs & Croyances',
+    format: 'scale',
+    prompt: '« Je remets volontiers mes certitudes en question quand un argument solide se présente. »',
+    helperText: '1 = Pas du tout moi · 5 = Totalement moi',
+    scaleWeights: { logic: 16, creativity: 10, spontaneity: 6 },
+  },
+  {
+    id: 'q19_habitudes_matin',
+    category: 'Habitudes Quotidiennes',
+    format: 'single',
+    prompt: 'À quoi ressemblent le plus souvent vos matins ?',
+    options: [
+      {
+        value: 'rituel_planifie',
+        label: 'Un rituel planifié : lever régulier, priorités notées, journée cadrée',
+        weights: { organization: 18, pragmatism: 8 },
+      },
+      {
+        value: 'elan_immediat',
+        label: 'Un élan immédiat : je fonce sur ce qui m’enthousiasme dès le réveil',
+        weights: { spontaneity: 16, leadership: 6 },
+      },
+      {
+        value: 'douceur_lente',
+        label: 'Une douceur lente : café, musique, temps pour soi avant le tourbillon',
+        weights: { empathy: 10, creativity: 8 },
+      },
+      {
+        value: 'selon_humeur',
+        label: 'Variable : chaque matin suit l’humeur et l’inspiration du moment',
+        weights: { spontaneity: 10, creativity: 10 },
+      },
+    ],
+  },
+  {
+    id: 'q20_scenario_valeurs_travail',
+    category: 'Mise en Situation · Travail & Valeurs',
+    format: 'scenario',
+    prompt:
+      'Scénario : On vous propose un poste nettement mieux payé, mais dont les pratiques heurtent vos valeurs personnelles. Que faites-vous ?',
+    options: [
+      {
+        value: 'accepter_securite',
+        label: 'J’accepte : la sécurité financière de mes proches passe d’abord',
+        weights: { pragmatism: 16, organization: 8 },
+      },
+      {
+        value: 'refuser_valeurs',
+        label: 'Je refuse : rester aligné avec mes valeurs n’a pas de prix',
+        weights: { leadership: 10, empathy: 8 },
+      },
+      {
+        value: 'negocier_hybride',
+        label: 'Je négocie : un périmètre ou des conditions qui respectent mes limites',
+        weights: { logic: 12, pragmatism: 10 },
+      },
+      {
+        value: 'accepter_plan_sortie',
+        label: 'J’accepte temporairement, avec un plan de sortie daté et préparé',
+        weights: { organization: 12, logic: 10 },
+      },
+    ],
+  },
+  {
+    id: 'q21_plaisirs_culturels',
+    category: 'Loisirs & Ressourcement',
+    format: 'multiple',
+    prompt: 'Quels plaisirs culturels vous ressourcent le plus profondément ?',
+    helperText: 'Sélectionnez une ou plusieurs réponses.',
+    options: [
+      {
+        value: 'concerts_spectacles',
+        label: 'Concerts, spectacles vivants et grandes émotions collectives',
+        weights: { spontaneity: 10, empathy: 6 },
+      },
+      {
+        value: 'lecture_ecriture',
+        label: 'Lecture, écriture et mondes imaginaires',
+        weights: { creativity: 12, logic: 6 },
+      },
+      {
+        value: 'documentaires_debats',
+        label: 'Documentaires, débats d’idées et conférences stimulantes',
+        weights: { logic: 12, empathy: 6 },
+      },
+      {
+        value: 'artisanat_cuisine',
+        label: 'Artisanat, cuisine et création manuelle concrète',
+        weights: { pragmatism: 12, creativity: 8 },
+      },
+    ],
+  },
+  {
+    id: 'q22_echelle_emotions',
+    category: 'Gestion du Stress & Émotions',
+    format: 'scale',
+    prompt: '« J’exprime facilement ce que je ressens, même quand c’est inconfortable. »',
+    helperText: '1 = Pas du tout moi · 5 = Totalement moi',
+    scaleWeights: { empathy: 14, spontaneity: 10, leadership: 8, organization: -4 },
+  },
+  {
+    id: 'q23_scenario_desaccord_couple',
+    category: 'Mise en Situation · Amour & Communication',
+    format: 'scenario',
+    prompt:
+      'Scénario : Désaccord important avec votre partenaire (ou un proche très cher) sur une décision de vie. Quel est votre style spontané ?',
+    options: [
+      {
+        value: 'dialogue_immediat',
+        label: 'Dialogue immédiat : je propose qu’on en parle tout de suite, calmement',
+        weights: { empathy: 14, leadership: 8 },
+      },
+      {
+        value: 'recul_discussion',
+        label: 'Un temps de recul pour réfléchir, puis une discussion structurée',
+        weights: { organization: 12, logic: 10 },
+      },
+      {
+        value: 'compromis_creatif',
+        label: 'Je cherche un compromis créatif auquel aucun des deux n’avait pensé',
+        weights: { creativity: 14, empathy: 8 },
+      },
+      {
+        value: 'faits_trancher',
+        label: 'Je laisse passer une nuit, puis je tranche à partir des faits concrets',
+        weights: { logic: 12, pragmatism: 10 },
+      },
+    ],
+  },
+  {
+    id: 'q24_prochain_pas',
+    category: 'Ambitions & Rêves',
+    format: 'single',
+    prompt: 'Si tout était possible dès demain, quel serait votre prochain grand pas ?',
+    options: [
+      {
+        value: 'creer_lancer',
+        label: 'Créer et lancer enfin mon projet, mon œuvre ou mon entreprise',
+        weights: { creativity: 16, leadership: 8 },
+      },
+      {
+        value: 'apprendre_explorer',
+        label: 'Apprendre et explorer : une formation, un voyage ou un domaine nouveau',
+        weights: { logic: 10, spontaneity: 10 },
+      },
+      {
+        value: 'fonder_transmettre',
+        label: 'Fonder et transmettre : construire une famille, une équipe ou une relève',
+        weights: { empathy: 14, leadership: 8 },
+      },
+      {
+        value: 'securiser_stabiliser',
+        label: 'Sécuriser et stabiliser : un cadre de vie solide et serein, durablement',
+        weights: { organization: 14, pragmatism: 12 },
+      },
+    ],
+  },
+  {
+    id: 'q25_echelle_sociabilite',
+    category: 'Amitié, Famille & Vie Sociale',
+    format: 'scale',
+    prompt: '« Les grands rassemblements festifs me rechargent plus qu’ils ne me fatiguent. »',
+    helperText: '1 = Pas du tout moi · 5 = Totalement moi',
+    scaleWeights: { spontaneity: 16, leadership: 10, empathy: 6 },
+  },
+  // Parcours adaptatif Branche C : Écoute & Accompagnement (déclenchée par l’intérêt humain de la Q1)
+  {
+    id: 'q_adapt_ecoute',
+    category: 'Approfondissement · Écoute & Accompagnement',
+    format: 'single',
+    prompt: 'Un ami traverse une période difficile. Quelle est votre façon la plus naturelle de l’aider ?',
+    helperText: 'Question adaptative activée par votre sensibilité aux relations humaines.',
+    condition: {
+      dependsOnQuestionId: 'q1_loisirs',
+      expectedValues: ['humain_psycho'],
+    },
+    options: [
+      {
+        value: 'ecoute_sans_juger',
+        label: 'L’écouter longuement, sans juger ni interrompre, jusqu’à ce qu’il y voie plus clair',
+        weights: { empathy: 18 },
+      },
+      {
+        value: 'solutions_concretes',
+        label: 'L’aider à poser le problème et à construire des solutions concrètes, étape par étape',
+        weights: { pragmatism: 14, logic: 8 },
+      },
+      {
+        value: 'presence_joyeuse',
+        label: 'Être présent avec légèreté : le faire rire, bouger, changer d’air',
+        weights: { spontaneity: 12, empathy: 8 },
+      },
+    ],
+  },
+  // Parcours adaptatif Branche D : Leadership & Initiatives (déclenchée par l’élan projets de la Q1)
+  {
+    id: 'q_adapt_leadership',
+    category: 'Approfondissement · Leadership & Initiatives',
+    format: 'single',
+    prompt: 'Vous lancez une initiative collective qui vous tient à cœur. Quel est votre premier levier ?',
+    helperText: 'Question adaptative activée par votre goût des projets et du terrain.',
+    condition: {
+      dependsOnQuestionId: 'q1_loisirs',
+      expectedValues: ['projets_terrain'],
+    },
+    options: [
+      {
+        value: 'vision_inspirante',
+        label: 'Une vision inspirante qui donne envie aux autres de s’engager',
+        weights: { leadership: 16, creativity: 10 },
+      },
+      {
+        value: 'plan_structure',
+        label: 'Un plan structuré : objectifs, étapes, responsabilités et échéances clairs',
+        weights: { organization: 16, logic: 8 },
+      },
+      {
+        value: 'reseau_alliances',
+        label: 'Un réseau d’alliances : rallier d’abord les bonnes personnes et partenaires',
+        weights: { empathy: 10, leadership: 10 },
+      },
+    ],
+  },
+  // Parcours adaptatif Branche E : Vie Amoureuse (déclenchée par la Q9 sur le langage d’amour)
+  {
+    id: 'q_adapt_amour',
+    category: 'Approfondissement · Vie Amoureuse',
+    format: 'single',
+    prompt: 'Dans une relation durable, qu’attendez-vous le plus profondément ?',
+    helperText: 'Question adaptative activée par vos réponses sur l’amour et les relations.',
+    condition: {
+      dependsOnQuestionId: 'q9_amour_langage',
+      expectedValues: [
+        'paroles_valorisantes',
+        'temps_qualite',
+        'gestes_concrets',
+        'aventures_partagees',
+      ],
+    },
+    options: [
+      {
+        value: 'complicite_intellectuelle',
+        label: 'Une complicité intellectuelle et créative qui ne s’essouffle jamais',
+        weights: { logic: 10, creativity: 10 },
+      },
+      {
+        value: 'securite_affective',
+        label: 'Une sécurité affective : confiance, tendresse et présence constante',
+        weights: { empathy: 14, organization: 6 },
+      },
+      {
+        value: 'aventure_partagee',
+        label: 'Une aventure partagée : projets, voyages et défis relevés à deux',
+        weights: { spontaneity: 14 },
+      },
+      {
+        value: 'projet_commun',
+        label: 'Un projet commun qui grandit : foyer, entreprise ou œuvre construite ensemble',
+        weights: { leadership: 10, pragmatism: 10 },
+      },
+    ],
+  },
+  // Parcours adaptatif Branche F : Gestion des Tensions (déclenchée par le style médiation de la Q7)
+  {
+    id: 'q_adapt_stress',
+    category: 'Approfondissement · Gestion des Tensions',
+    format: 'single',
+    prompt: 'Après une journée particulièrement tendue, quelle est votre meilleure façon de décompresser ?',
+    helperText: 'Question adaptative activée par votre style de médiation en situation de conflit.',
+    condition: {
+      dependsOnQuestionId: 'q7_scenario_conflit',
+      expectedValues: ['mediation_ecoute'],
+    },
+    options: [
+      {
+        value: 'parler_proche',
+        label: 'En parler à un proche de confiance jusqu’à retrouver mon calme',
+        weights: { empathy: 14 },
+      },
+      {
+        value: 'sport_mouvement',
+        label: 'Bouger : sport, marche rapide ou danse, pour évacuer physiquement la tension',
+        weights: { spontaneity: 10, pragmatism: 8 },
+      },
+      {
+        value: 'solitude_creative',
+        label: 'Un moment de solitude créative : écrire, dessiner, écouter de la musique',
+        weights: { creativity: 12, logic: 6 },
+      },
+      {
+        value: 'ranger_organiser',
+        label: 'Ranger et organiser mon espace : l’ordre extérieur apaise mon esprit',
+        weights: { organization: 14 },
+      },
+    ],
+  },
 ];
 
 export interface LiteraryQuote {
