@@ -586,7 +586,7 @@ export const DashboardPage: React.FC = () => {
                 key={badge.code}
                 whileHover={{ y: -3, transition: { duration: 0.16, ease: EDITORIAL_EASE } }}
                 className={`rounded-xl border p-4 ${
-                  unlocked ? theme.surface : 'border-stone-200 bg-[#FAF9F6] text-slate-400'
+                  unlocked ? theme.surface : 'border-white/10 bg-night-700/50 text-slate-400'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -735,7 +735,7 @@ export const DashboardPage: React.FC = () => {
               <motion.div
                 key={comm.id}
                 whileHover={{ y: -2, transition: { duration: 0.16, ease: EDITORIAL_EASE } }}
-                className="flex items-center gap-3.5 rounded-xl border border-stone-200 bg-[#FAF9F6] p-3.5"
+                className="flex items-center gap-3.5 rounded-xl border border-white/10 bg-night-700/50 p-3.5"
               >
                 <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-stone-200">
                   <SmartImage

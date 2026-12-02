@@ -22,24 +22,24 @@ const QUOTE_DIMENSION_STYLES: Record<
   { idle: string; active: string; tagColor: string }
 > = {
   idealism: {
-    idle: 'border-amber-200/80 bg-amber-50/45 hover:bg-amber-50/80',
-    active: 'border-amber-600 bg-gradient-to-br from-amber-50 via-orange-50/80 to-rose-50/70 shadow-xs',
-    tagColor: 'text-amber-900',
+    idle: 'border-amber-300/40 bg-amber-400/10 hover:bg-amber-400/10',
+    active: 'border-amber-600 bg-gradient-to-br from-night-800/85 via-orange-50/80 to-night-900/90 shadow-xs',
+    tagColor: 'text-amber-200',
   },
   pragmatism: {
-    idle: 'border-emerald-200/80 bg-emerald-50/45 hover:bg-emerald-50/80',
-    active: 'border-emerald-600 bg-gradient-to-br from-emerald-50 via-teal-50/80 to-cyan-50/60 shadow-xs',
-    tagColor: 'text-emerald-900',
+    idle: 'border-emerald-300/40 bg-emerald-400/10 hover:bg-emerald-400/10',
+    active: 'border-emerald-600 bg-gradient-to-br from-night-800/85 via-teal-50/80 to-night-900/90 shadow-xs',
+    tagColor: 'text-emerald-200',
   },
   humanism: {
-    idle: 'border-rose-200/80 bg-rose-50/45 hover:bg-rose-50/80',
-    active: 'border-rose-600 bg-gradient-to-br from-rose-50 via-pink-50/80 to-amber-50/60 shadow-xs',
-    tagColor: 'text-rose-900',
+    idle: 'border-rose-300/40 bg-rose-400/10 hover:bg-rose-400/10',
+    active: 'border-rose-600 bg-gradient-to-br from-night-800/85 via-pink-50/80 to-night-900/90 shadow-xs',
+    tagColor: 'text-rose-200',
   },
   introspection: {
-    idle: 'border-indigo-200/80 bg-indigo-50/45 hover:bg-indigo-50/80',
-    active: 'border-indigo-700 bg-gradient-to-br from-indigo-50 via-violet-50/80 to-sky-50/60 shadow-xs',
-    tagColor: 'text-indigo-900',
+    idle: 'border-indigo-300/40 bg-indigo-400/10 hover:bg-indigo-400/10',
+    active: 'border-indigo-700 bg-gradient-to-br from-night-800/85 via-violet-50/80 to-night-900/90 shadow-xs',
+    tagColor: 'text-indigo-200',
   },
 };
 
@@ -75,19 +75,19 @@ export const QuotesPage: React.FC = () => {
     >
       <motion.section
         variants={fadeUpItemVariants}
-        className="overflow-hidden rounded-2xl border border-amber-200/80 bg-white/94 backdrop-blur-xs"
+        className="overflow-hidden rounded-2xl border border-amber-300/40 bg-night-800/85 backdrop-blur-xs"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12">
           <div className="flex flex-col justify-between p-5 sm:p-8 lg:col-span-8">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold text-rose-800">
+                <p className="text-xs font-semibold text-rose-200">
                   Valeurs Profondes · Littérature &amp; Philosophie Illustrées
                 </p>
-                <h1 className="mt-1 font-editorial text-2xl font-semibold text-slate-900 sm:text-3xl">
+                <h1 className="mt-1 font-editorial text-2xl font-semibold text-slate-50 sm:text-3xl">
                   Quelles pensées résonnent le plus avec votre vie intérieure ?
                 </h1>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
                   Sélectionnez les citations qui vous touchent spontanément (idéalement 2 ou 3) pour
                   révéler votre boussole axiologique : rêveur visionnaire, pragmatique éclairé,
                   penseur humaniste ou observateur intérieur.
@@ -102,7 +102,7 @@ export const QuotesPage: React.FC = () => {
               </motion.div>
             </div>
           </div>
-          <div className="min-h-[190px] overflow-hidden border-t border-amber-200/70 lg:col-span-4 lg:border-t-0 lg:border-l">
+          <div className="min-h-[190px] overflow-hidden border-t border-amber-300/40 lg:col-span-4 lg:border-t-0 lg:border-l">
             <SmartImage
               src={IMAGES.literaryAtelier}
               alt="Bureau d'écrivain ensoleillé avec carnet d'aquarelles botaniques et fleurs sauvages"
@@ -111,7 +111,7 @@ export const QuotesPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="border-t border-stone-100 p-5 sm:p-8">
+        <div className="border-t border-white/10 p-5 sm:p-8">
           <motion.div
             variants={staggerContainerVariants}
             initial="hidden"
@@ -142,11 +142,11 @@ export const QuotesPage: React.FC = () => {
                         aria-hidden="true"
                       />
                     </div>
-                    <p className="mt-3 font-editorial text-base leading-relaxed text-slate-900">
+                    <p className="mt-3 font-editorial text-base leading-relaxed text-slate-50">
                       {q.text}
                     </p>
                   </div>
-                  <p className="mt-4 text-xs text-slate-700">
+                  <p className="mt-4 text-xs text-slate-200">
                     <span className="font-semibold">{q.author}</span> · <em>{q.work}</em>
                   </p>
                 </motion.button>
@@ -161,15 +161,15 @@ export const QuotesPage: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 role="alert"
-                className="mt-4 text-xs font-medium text-red-700"
+                className="mt-4 text-xs font-medium text-red-300"
               >
                 {error}
               </motion.p>
             )}
           </AnimatePresence>
 
-          <div className="mt-6 flex flex-col gap-3 border-t border-stone-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <span className="font-mono text-xs font-semibold text-slate-600 tabular-nums">
+          <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <span className="font-mono text-xs font-semibold text-slate-300 tabular-nums">
               {selectedIds.length} citation(s) sélectionnée(s)
             </span>
             <motion.button
@@ -194,47 +194,47 @@ export const QuotesPage: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
-            className="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/50 via-white to-indigo-50/50 p-7 sm:p-8"
+            className="rounded-2xl border border-amber-300/40 bg-gradient-to-br from-night-800/85 via-night-800/80 to-night-900/90 p-7 sm:p-8"
           >
-            <p className="text-xs font-semibold text-emerald-800">Analyse Axiologique Personnalisée</p>
-            <h2 className="mt-1 font-editorial text-2xl font-semibold text-slate-900">
+            <p className="text-xs font-semibold text-emerald-200">Analyse Axiologique Personnalisée</p>
+            <h2 className="mt-1 font-editorial text-2xl font-semibold text-slate-50">
               Profil dominant : {result.valueArchetype}
             </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700">{result.summary}</p>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-200">{result.summary}</p>
 
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 {
                   label: 'Idéalisme & Rêve',
                   val: result.dimensions.idealism,
-                  card: 'border-amber-200 bg-amber-50/70',
-                  bar: 'bg-gradient-to-r from-amber-500 to-orange-500',
+                  card: 'border-amber-300/40 bg-amber-400/10',
+                  bar: 'bg-gradient-to-r from-night-800/850 to-orange-500',
                 },
                 {
                   label: 'Pragmatisme & Cap',
                   val: result.dimensions.pragmatism,
-                  card: 'border-emerald-200 bg-emerald-50/70',
-                  bar: 'bg-gradient-to-r from-emerald-600 to-teal-500',
+                  card: 'border-emerald-300/40 bg-emerald-400/10',
+                  bar: 'bg-gradient-to-r from-emerald-600 to-night-900/900',
                 },
                 {
                   label: 'Humanisme & Lien',
                   val: result.dimensions.humanism,
-                  card: 'border-rose-200 bg-rose-50/70',
+                  card: 'border-rose-300/40 bg-rose-400/10',
                   bar: 'bg-gradient-to-r from-rose-600 to-pink-500',
                 },
                 {
                   label: 'Introspection',
                   val: result.dimensions.introspection,
-                  card: 'border-indigo-200 bg-indigo-50/70',
-                  bar: 'bg-gradient-to-r from-indigo-700 to-violet-500',
+                  card: 'border-indigo-300/40 bg-indigo-400/10',
+                  bar: 'bg-gradient-to-r from-indigo-700 to-night-900/900',
                 },
               ].map((dim) => (
                 <div key={dim.label} className={`rounded-xl border p-4 ${dim.card}`}>
-                  <p className="text-xs font-medium text-slate-700">{dim.label}</p>
-                  <p className="mt-1 font-mono text-lg font-bold text-slate-900 tabular-nums">
+                  <p className="text-xs font-medium text-slate-200">{dim.label}</p>
+                  <p className="mt-1 font-mono text-lg font-bold text-slate-50 tabular-nums">
                     {dim.val} %
                   </p>
-                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/80">
+                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-night-800/85">
                     <AnimatedBarFill percent={dim.val} className={dim.bar} />
                   </div>
                 </div>
@@ -285,25 +285,25 @@ export const CognitiveQuizPage: React.FC = () => {
     >
       <motion.section
         variants={fadeUpItemVariants}
-        className="overflow-hidden rounded-2xl border border-sky-200/90 bg-gradient-to-r from-sky-50/70 via-white to-amber-50/60"
+        className="overflow-hidden rounded-2xl border border-sky-300/40 bg-gradient-to-r from-night-800/85 via-night-800/80 to-night-900/90"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12">
           <div className="flex flex-col justify-between p-7 lg:col-span-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
               <div>
-                <p className="text-xs font-semibold text-indigo-800">
+                <p className="text-xs font-semibold text-indigo-200">
                   Exploration Ludique Illustrée · Logique, Verbal &amp; Visuo-Spatial
                 </p>
-                <h1 className="mt-1 font-editorial text-2xl font-semibold text-slate-900 sm:text-3xl">
+                <h1 className="mt-1 font-editorial text-2xl font-semibold text-slate-50 sm:text-3xl">
                   Mini-Tests d’Intelligence Ludiques
                 </h1>
-                <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-slate-600">
+                <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-slate-300">
                   Note importante : cet atelier chronométré offre un profil cognitif indicatif et
                   ludique pour stimuler votre curiosité ; il ne constitue pas un test psychométrique
                   clinique certifié.
                 </p>
               </div>
-              <div className="flex items-center gap-2 rounded-xl border border-indigo-200 bg-white px-4 py-2.5 font-mono text-sm font-bold text-indigo-950 tabular-nums shrink-0 shadow-xs">
+              <div className="flex items-center gap-2 rounded-xl border border-indigo-300/40 bg-night-800/85 px-4 py-2.5 font-mono text-sm font-bold text-indigo-100 tabular-nums shrink-0 shadow-xs">
                 <Clock className="h-4 w-4 text-rose-600" aria-hidden="true" />
                 <span>
                   {Math.floor(elapsedSeconds / 60)}m {String(elapsedSeconds % 60).padStart(2, '0')}s
@@ -311,7 +311,7 @@ export const CognitiveQuizPage: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className="min-h-[175px] overflow-hidden border-t border-sky-200/70 lg:col-span-4 lg:border-t-0 lg:border-l">
+          <div className="min-h-[175px] overflow-hidden border-t border-sky-300/40 lg:col-span-4 lg:border-t-0 lg:border-l">
             <SmartImage
               src={IMAGES.prismArt}
               alt="Illustration géométrique et prismes arc-en-ciel"
@@ -329,19 +329,19 @@ export const CognitiveQuizPage: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
-            className="space-y-6 rounded-2xl border border-stone-200 bg-white p-7 sm:p-8"
+            className="space-y-6 rounded-2xl border border-white/10 bg-night-800/85 p-7 sm:p-8"
           >
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div className="flex items-start gap-3">
-                <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
+                <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-emerald-300" aria-hidden="true" />
                 <div>
-                  <p className="text-xs font-semibold text-emerald-800">
+                  <p className="text-xs font-semibold text-emerald-200">
                     Profil Cognitif Ludique · Réalisé en {result.elapsedSeconds}s
                   </p>
-                  <h2 className="mt-1 font-editorial text-2xl font-semibold text-slate-900">
+                  <h2 className="mt-1 font-editorial text-2xl font-semibold text-slate-50">
                     {result.profileLabel} (Indice global {result.overallScore} / 100)
                   </h2>
-                  <p className="mt-1 text-xs text-slate-600">{result.summary}</p>
+                  <p className="mt-1 text-xs text-slate-300">{result.summary}</p>
                 </div>
               </div>
               <motion.button
@@ -349,7 +349,7 @@ export const CognitiveQuizPage: React.FC = () => {
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={handleReset}
-                className="inline-flex items-center gap-2 rounded-lg border border-stone-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-stone-50 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-night-700/60 whitespace-nowrap shrink-0"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Rejouer le quiz</span>
@@ -361,36 +361,36 @@ export const CognitiveQuizPage: React.FC = () => {
                 {
                   label: 'Agilité Logique',
                   score: result.logicScore,
-                  card: 'border-indigo-200 bg-indigo-50/70',
-                  bar: 'bg-gradient-to-r from-indigo-700 to-sky-500',
+                  card: 'border-indigo-300/40 bg-indigo-400/10',
+                  bar: 'bg-gradient-to-r from-indigo-700 to-night-900/900',
                 },
                 {
                   label: 'Finesse Verbale',
                   score: result.verbalScore,
-                  card: 'border-rose-200 bg-rose-50/70',
-                  bar: 'bg-gradient-to-r from-rose-600 to-amber-500',
+                  card: 'border-rose-300/40 bg-rose-400/10',
+                  bar: 'bg-gradient-to-r from-rose-600 to-night-900/900',
                 },
                 {
                   label: 'Vision Spatio-Géométrique',
                   score: result.spatialScore,
-                  card: 'border-emerald-200 bg-emerald-50/70',
-                  bar: 'bg-gradient-to-r from-emerald-600 to-teal-500',
+                  card: 'border-emerald-300/40 bg-emerald-400/10',
+                  bar: 'bg-gradient-to-r from-emerald-600 to-night-900/900',
                 },
               ].map((item) => (
                 <div key={item.label} className={`rounded-xl border p-5 ${item.card}`}>
-                  <p className="text-xs font-medium text-slate-700">{item.label}</p>
-                  <p className="mt-1 font-mono text-2xl font-bold text-slate-900 tabular-nums">
+                  <p className="text-xs font-medium text-slate-200">{item.label}</p>
+                  <p className="mt-1 font-mono text-2xl font-bold text-slate-50 tabular-nums">
                     {item.score} %
                   </p>
-                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/80">
+                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-night-800/85">
                     <AnimatedBarFill percent={item.score} className={item.bar} />
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="space-y-3 border-t border-stone-100 pt-5">
-              <h3 className="text-sm font-semibold text-slate-900">Corrigé détaillé des énigmes</h3>
+            <div className="space-y-3 border-t border-white/10 pt-5">
+              <h3 className="text-sm font-semibold text-slate-50">Corrigé détaillé des énigmes</h3>
               {COGNITIVE_QUESTIONS.map((q) => {
                 const userPick = responses[q.id];
                 const isRight = userPick === q.correctOptionId;
@@ -399,14 +399,14 @@ export const CognitiveQuizPage: React.FC = () => {
                     key={q.id}
                     className={`rounded-xl border p-4 text-xs ${
                       isRight
-                        ? 'border-emerald-200 bg-emerald-50/60'
-                        : 'border-amber-200 bg-amber-50/60'
+                        ? 'border-emerald-300/40 bg-emerald-400/10'
+                        : 'border-amber-300/40 bg-amber-400/10'
                     }`}
                   >
-                    <p className="font-semibold text-slate-900">
+                    <p className="font-semibold text-slate-50">
                       {isRight ? '✓ Exact' : '○ À revoir'} · {q.prompt}
                     </p>
-                    <p className="mt-1 text-slate-700">{q.explanation}</p>
+                    <p className="mt-1 text-slate-200">{q.explanation}</p>
                   </div>
                 );
               })}
@@ -424,22 +424,22 @@ export const CognitiveQuizPage: React.FC = () => {
             {COGNITIVE_QUESTIONS.map((q, index) => {
               const domainAccent =
                 q.domain === 'logic'
-                  ? 'border-indigo-200/80 text-indigo-800'
+                  ? 'border-indigo-300/40 text-indigo-200'
                   : q.domain === 'verbal'
-                  ? 'border-rose-200/80 text-rose-800'
-                  : 'border-emerald-200/80 text-emerald-800';
+                  ? 'border-rose-300/40 text-rose-200'
+                  : 'border-emerald-300/40 text-emerald-200';
               const tileColors = [
-                'border-amber-300 bg-amber-50 text-amber-950',
-                'border-rose-300 bg-rose-50 text-rose-950',
-                'border-indigo-300 bg-indigo-50 text-indigo-950',
-                'border-emerald-300 bg-emerald-50 text-emerald-950',
-                'border-sky-300 bg-sky-50 text-sky-950',
+                'border-amber-300/40 bg-amber-400/10 text-amber-100',
+                'border-rose-300/40 bg-rose-400/10 text-rose-100',
+                'border-indigo-300/40 bg-indigo-400/10 text-indigo-100',
+                'border-emerald-300/40 bg-emerald-400/10 text-emerald-100',
+                'border-sky-300/40 bg-sky-400/10 text-sky-100',
               ];
               return (
                 <motion.section
                   key={q.id}
                   variants={fadeUpItemVariants}
-                  className={`rounded-2xl border bg-white p-6 ${domainAccent.split(' ')[0]}`}
+                  className={`rounded-2xl border bg-night-800/85 p-6 ${domainAccent.split(' ')[0]}`}
                 >
                   <div className="flex items-center justify-between">
                     <p className={`text-xs font-semibold ${domainAccent.split(' ')[1]}`}>
@@ -447,7 +447,7 @@ export const CognitiveQuizPage: React.FC = () => {
                     </p>
                     {index === 0 && <SolarPrismIllustration className="h-9 w-9" />}
                   </div>
-                  <h2 className="mt-1.5 text-base font-semibold text-slate-900">{q.prompt}</h2>
+                  <h2 className="mt-1.5 text-base font-semibold text-slate-50">{q.prompt}</h2>
 
                   {q.visualPattern && (
                     <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -479,8 +479,8 @@ export const CognitiveQuizPage: React.FC = () => {
                           onClick={() => setResponses((prev) => ({ ...prev, [q.id]: opt.id }))}
                           className={`rounded-xl border px-4 py-3 text-left text-sm transition-colors ${
                             chosen
-                              ? 'border-indigo-800 bg-gradient-to-r from-indigo-50 via-rose-50/60 to-amber-50/60 font-semibold text-indigo-950'
-                              : 'border-stone-200 bg-[#FAF9F6] text-slate-800 hover:bg-stone-100'
+                              ? 'border-indigo-800 bg-gradient-to-r from-night-800/85 via-rose-50/60 to-night-900/90 font-semibold text-indigo-100'
+                              : 'border-white/10 bg-night-800/85 text-slate-100 hover:bg-night-700/60'
                           }`}
                         >
                           {opt.text}
@@ -494,9 +494,9 @@ export const CognitiveQuizPage: React.FC = () => {
 
             <motion.div
               variants={fadeUpItemVariants}
-              className="flex flex-col gap-3 rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50/85 via-white/95 to-rose-50/85 p-5 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 rounded-2xl border border-indigo-300/40 bg-gradient-to-r from-night-800/85 via-night-800/80 to-night-900/90 p-5 sm:flex-row sm:items-center sm:justify-between"
             >
-              <span className="font-mono text-xs font-semibold text-slate-700 tabular-nums">
+              <span className="font-mono text-xs font-semibold text-slate-200 tabular-nums">
                 {answeredCount} / {COGNITIVE_QUESTIONS.length} énigmes répondues
               </span>
               <motion.button

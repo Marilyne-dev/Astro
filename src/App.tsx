@@ -3,19 +3,62 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { AppProvider, useApp } from './context/AppContext';
 import { WorkspaceLayout } from './components/WorkspaceLayout';
 import { LandingPage } from './pages/LandingPage';
 import { AuthPage } from './pages/AuthPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { QuestionnairePage } from './pages/QuestionnairePage';
-import { CognitiveQuizPage, QuotesPage } from './pages/QuotesAndCognitivePage';
-import { AcademicOrientationPage, AstrologyPage } from './pages/AstroAndAcademicPage';
-import { CommunitiesPage, MatchesAndMessagesPage } from './pages/CommunitiesAndMatchesPage';
-import { ProfilePrivacyPage, SupabaseSqlPage } from './pages/ProfileAndSqlPage';
 import { EDITORIAL_EASE } from './components/MotionPrimitives';
+
+// Découpage du bundle (Phase 2) : les pages de l’espace connecté sont
+// chargées à la demande, l’accueil et l’authentification restent immédiats.
+const DashboardPage = lazy(() =>
+  import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
+const QuestionnairePage = lazy(() =>
+  import('./pages/QuestionnairePage').then((m) => ({ default: m.QuestionnairePage }))
+);
+const QuotesPage = lazy(() =>
+  import('./pages/QuotesAndCognitivePage').then((m) => ({ default: m.QuotesPage }))
+);
+const CognitiveQuizPage = lazy(() =>
+  import('./pages/QuotesAndCognitivePage').then((m) => ({ default: m.CognitiveQuizPage }))
+);
+const AstrologyPage = lazy(() =>
+  import('./pages/AstroAndAcademicPage').then((m) => ({ default: m.AstrologyPage }))
+);
+const AcademicOrientationPage = lazy(() =>
+  import('./pages/AstroAndAcademicPage').then((m) => ({ default: m.AcademicOrientationPage }))
+);
+const CommunitiesPage = lazy(() =>
+  import('./pages/CommunitiesAndMatchesPage').then((m) => ({ default: m.CommunitiesPage }))
+);
+const MatchesAndMessagesPage = lazy(() =>
+  import('./pages/CommunitiesAndMatchesPage').then((m) => ({
+    default: m.MatchesAndMessagesPage,
+  }))
+);
+const ProfilePrivacyPage = lazy(() =>
+  import('./pages/ProfileAndSqlPage').then((m) => ({ default: m.ProfilePrivacyPage }))
+);
+const SupabaseSqlPage = lazy(() =>
+  import('./pages/ProfileAndSqlPage').then((m) => ({ default: m.SupabaseSqlPage }))
+);
+
+const PageLoadingFallback: React.FC = () => (
+  <div
+    className="flex min-h-[40vh] items-center justify-center"
+    role="status"
+    aria-label="Chargement de la page"
+  >
+    <motion.div
+      animate={{ rotate: 360 }}
+      transition={{ duration: 1.6, repeat: Infinity, ease: 'linear' }}
+      className="h-10 w-10 rounded-full border-2 border-amber-300/25 border-t-gold-300"
+    />
+  </div>
+);
 
 const AppRouter: React.FC = () => {
   const { route } = useApp();
@@ -38,16 +81,18 @@ const AppRouter: React.FC = () => {
 
   return (
     <WorkspaceLayout>
-      {route === 'dashboard' && <DashboardPage />}
-      {route === 'questionnaire' && <QuestionnairePage />}
-      {route === 'citations' && <QuotesPage />}
-      {route === 'astrologie' && <AstrologyPage />}
-      {route === 'scolaire' && <AcademicOrientationPage />}
-      {route === 'cognitif' && <CognitiveQuizPage />}
-      {route === 'communautes' && <CommunitiesPage />}
-      {route === 'rencontres' && <MatchesAndMessagesPage />}
-      {route === 'profil' && <ProfilePrivacyPage />}
-      {route === 'supabase-sql' && <SupabaseSqlPage />}
+      <Suspense fallback={<PageLoadingFallback />}>
+        {route === 'dashboard' && <DashboardPage />}
+        {route === 'questionnaire' && <QuestionnairePage />}
+        {route === 'citations' && <QuotesPage />}
+        {route === 'astrologie' && <AstrologyPage />}
+        {route === 'scolaire' && <AcademicOrientationPage />}
+        {route === 'cognitif' && <CognitiveQuizPage />}
+        {route === 'communautes' && <CommunitiesPage />}
+        {route === 'rencontres' && <MatchesAndMessagesPage />}
+        {route === 'profil' && <ProfilePrivacyPage />}
+        {route === 'supabase-sql' && <SupabaseSqlPage />}
+      </Suspense>
     </WorkspaceLayout>
   );
 };

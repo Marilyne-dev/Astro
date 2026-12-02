@@ -44,23 +44,23 @@ const TRAIT_BAR_COLORS = [
 
 const SCALE_COLOR_STYLES: Record<number, { idle: string; active: string }> = {
   1: {
-    idle: 'border-sky-200 bg-sky-50/70 text-sky-950 hover:bg-sky-100/80',
+    idle: 'border-sky-300/40 bg-sky-400/10 text-sky-100 hover:bg-sky-400/15',
     active: 'border-sky-700 bg-sky-700 text-white shadow-xs',
   },
   2: {
-    idle: 'border-teal-200 bg-teal-50/70 text-teal-950 hover:bg-teal-100/80',
+    idle: 'border-teal-300/40 bg-teal-400/10 text-teal-100 hover:bg-teal-400/15',
     active: 'border-teal-700 bg-teal-700 text-white shadow-xs',
   },
   3: {
-    idle: 'border-amber-200 bg-amber-50/70 text-amber-950 hover:bg-amber-100/80',
+    idle: 'border-amber-300/40 bg-amber-400/10 text-amber-100 hover:bg-amber-400/15',
     active: 'border-amber-600 bg-amber-600 text-white shadow-xs',
   },
   4: {
-    idle: 'border-rose-200 bg-rose-50/70 text-rose-950 hover:bg-rose-100/80',
+    idle: 'border-rose-300/40 bg-rose-400/10 text-rose-100 hover:bg-rose-400/15',
     active: 'border-rose-700 bg-rose-700 text-white shadow-xs',
   },
   5: {
-    idle: 'border-indigo-200 bg-indigo-50/70 text-indigo-950 hover:bg-indigo-100/80',
+    idle: 'border-indigo-300/40 bg-indigo-400/10 text-indigo-100 hover:bg-indigo-400/15',
     active: 'border-indigo-900 bg-indigo-900 text-white shadow-xs',
   },
 };
@@ -189,20 +189,20 @@ export const QuestionnairePage: React.FC = () => {
       >
         <motion.div
           variants={fadeUpItemVariants}
-          className="overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/90 via-white to-amber-50/70"
+          className="overflow-hidden rounded-2xl border border-emerald-300/40 bg-gradient-to-br from-night-800/85 via-night-800/80 to-night-900/90"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12">
             <div className="flex flex-col justify-between p-5 sm:p-7 lg:col-span-8">
               <div className="flex items-start gap-3">
-                <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700" aria-hidden="true" />
+                <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-300" aria-hidden="true" />
                 <div>
-                  <p className="text-xs font-semibold text-emerald-900">
+                  <p className="text-xs font-semibold text-emerald-200">
                     Diagnostic sauvegardé dans votre historique · Badge « Expert en Soi » débloqué
                   </p>
-                  <h1 className="mt-1 font-editorial text-2xl font-semibold text-slate-900 sm:text-3xl">
+                  <h1 className="mt-1 font-editorial text-2xl font-semibold text-slate-50 sm:text-3xl">
                     {completedResult.dominantArchetype}
                   </h1>
-                  <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-700">
+                  <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-200">
                     {completedResult.archetypeSummary}
                   </p>
                 </div>
@@ -222,14 +222,14 @@ export const QuestionnairePage: React.FC = () => {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={handleRestart}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50/80 px-3.5 py-2.5 text-xs font-semibold text-amber-950 hover:bg-amber-100 whitespace-nowrap sm:w-auto"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-amber-300/40 bg-amber-400/10 px-3.5 py-2.5 text-xs font-semibold text-amber-100 hover:bg-amber-400/15 whitespace-nowrap sm:w-auto"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Recommencer</span>
                 </motion.button>
               </div>
             </div>
-            <div className="min-h-[200px] overflow-hidden border-t border-emerald-200/70 lg:col-span-4 lg:border-t-0 lg:border-l">
+            <div className="min-h-[200px] overflow-hidden border-t border-emerald-300/40 lg:col-span-4 lg:border-t-0 lg:border-l">
               <SmartImage
                 src={IMAGES.prismArt}
                 alt="Illustration prisme coloré et spectre de personnalité"
@@ -241,9 +241,9 @@ export const QuestionnairePage: React.FC = () => {
 
         {/* Trait Breakdown Bar Chart + Career Matches */}
         <motion.div variants={fadeUpItemVariants} className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-          <section className="rounded-2xl border border-indigo-200/80 bg-white/92 p-5 backdrop-blur-xs sm:p-7 lg:col-span-6">
+          <section className="rounded-2xl border border-indigo-300/40 bg-night-800/85 p-5 backdrop-blur-xs sm:p-7 lg:col-span-6">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-editorial text-xl font-semibold text-slate-900">
+              <h2 className="font-editorial text-xl font-semibold text-slate-50">
                 Vos Traits de Personnalité (%)
               </h2>
               <motion.div
@@ -282,28 +282,28 @@ export const QuestionnairePage: React.FC = () => {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-rose-200/80 bg-white/92 p-5 backdrop-blur-xs sm:p-7 lg:col-span-6">
-            <h2 className="font-editorial text-xl font-semibold text-slate-900">
+          <section className="rounded-2xl border border-rose-300/40 bg-night-800/85 p-5 backdrop-blur-xs sm:p-7 lg:col-span-6">
+            <h2 className="font-editorial text-xl font-semibold text-slate-50">
               Orientations Carrière Compatibles
             </h2>
             <div className="mt-5 space-y-5">
               {completedResult.careerMatches.map((match, idx) => {
                 const barColors = [
-                  'bg-gradient-to-r from-rose-600 to-amber-500',
-                  'bg-gradient-to-r from-indigo-700 to-sky-500',
-                  'bg-gradient-to-r from-emerald-600 to-teal-500',
+                  'bg-gradient-to-r from-rose-600 to-night-900/900',
+                  'bg-gradient-to-r from-indigo-700 to-night-900/900',
+                  'bg-gradient-to-r from-emerald-600 to-night-900/900',
                 ];
                 return (
                   <div key={match.domain}>
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className="text-sm font-semibold text-slate-900">{match.domain}</p>
-                      <span className="font-mono text-xs font-semibold text-indigo-900 tabular-nums shrink-0">
+                      <p className="text-sm font-semibold text-slate-50">{match.domain}</p>
+                      <span className="font-mono text-xs font-semibold text-indigo-200 tabular-nums shrink-0">
                         Compatible à {match.score} %
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-500">{match.roles}</p>
-                    <p className="mt-1 text-xs text-slate-600">{match.rationale}</p>
-                    <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-100">
+                    <p className="mt-0.5 text-xs text-slate-400">{match.roles}</p>
+                    <p className="mt-1 text-xs text-slate-300">{match.rationale}</p>
+                    <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-night-700/60">
                       <AnimatedBarFill
                         percent={match.score}
                         className={barColors[idx % barColors.length]}
@@ -318,31 +318,31 @@ export const QuestionnairePage: React.FC = () => {
 
         {/* Forces, Axes d'amélioration & Communautés */}
         <motion.div variants={fadeUpItemVariants} className="grid grid-cols-1 gap-8 md:grid-cols-2">
-          <section className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/70 to-white p-7">
-            <h2 className="font-editorial text-xl font-semibold text-emerald-950">
+          <section className="rounded-2xl border border-emerald-300/40 bg-gradient-to-br from-night-800/85 to-white p-7">
+            <h2 className="font-editorial text-xl font-semibold text-emerald-100">
               Vos Forces Principales
             </h2>
-            <ul className="mt-4 space-y-2.5 text-sm text-slate-800">
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-100">
               {completedResult.strengths.map((s) => (
                 <li key={s}>• {s}</li>
               ))}
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/70 to-white p-7">
-            <h2 className="font-editorial text-xl font-semibold text-amber-950">
+          <section className="rounded-2xl border border-amber-300/40 bg-gradient-to-br from-night-800/85 to-white p-7">
+            <h2 className="font-editorial text-xl font-semibold text-amber-100">
               Pistes d’Équilibre &amp; Progression
             </h2>
-            <ul className="mt-4 space-y-2.5 text-sm text-slate-800">
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-100">
               {completedResult.growthAreas.map((g) => (
                 <li key={g}>• {g}</li>
               ))}
             </ul>
-            <div className="mt-5 border-t border-amber-200/60 pt-4">
+            <div className="mt-5 border-t border-amber-300/40 pt-4">
               <button
                 type="button"
                 onClick={() => navigate('communautes')}
-                className="text-xs font-semibold text-indigo-900 hover:underline"
+                className="text-xs font-semibold text-indigo-200 hover:underline"
               >
                 Découvrir les communautés alignées avec ces résultats →
               </button>
@@ -358,17 +358,17 @@ export const QuestionnairePage: React.FC = () => {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       {/* Progress Header */}
-      <div className="rounded-2xl border border-amber-200/90 bg-gradient-to-r from-amber-50/90 via-white/95 to-rose-50/85 p-4 backdrop-blur-xs sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-700">
-          <span className="text-rose-800">{currentQ.category}</span>
-          <span className="font-mono text-indigo-950 tabular-nums">
+      <div className="rounded-2xl border border-amber-300/40 bg-gradient-to-r from-night-800/85 via-night-800/80 to-night-900/90 p-4 backdrop-blur-xs sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-200">
+          <span className="text-rose-200">{currentQ.category}</span>
+          <span className="font-mono text-indigo-100 tabular-nums">
             Question {safeIndex + 1} sur {activeQuestions.length}
           </span>
         </div>
-        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-stone-200/80">
+        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-night-700/60">
           <AnimatedBarFill
             percent={progressPct}
-            className="bg-gradient-to-r from-indigo-700 via-rose-500 to-amber-500"
+            className="bg-gradient-to-r from-indigo-700 via-rose-500 to-night-900/900"
           />
         </div>
         <AnimatePresence>
@@ -378,7 +378,7 @@ export const QuestionnairePage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-900"
+              className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-200"
             >
               <Sparkles className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
               <span>Parcours adaptatif : question personnalisée selon vos réponses précédentes</span>
@@ -396,11 +396,11 @@ export const QuestionnairePage: React.FC = () => {
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: direction * -16 }}
           transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
-          className="overflow-hidden rounded-2xl border border-amber-200/80 bg-white/94 shadow-xs backdrop-blur-xs"
+          className="overflow-hidden rounded-2xl border border-amber-300/40 bg-night-800/85 shadow-xs backdrop-blur-xs"
         >
           {/* Editorial Illustration Banner whenever currentQ.imageUrl is provided */}
           {currentQ.imageUrl && (
-            <div className="relative h-44 w-full overflow-hidden border-b border-amber-200/70 sm:h-60">
+            <div className="relative h-44 w-full overflow-hidden border-b border-amber-300/40 sm:h-60">
               <SmartImage
                 src={currentQ.imageUrl}
                 alt={`Illustration pour la question : ${currentQ.category}`}
@@ -414,11 +414,11 @@ export const QuestionnairePage: React.FC = () => {
           )}
 
           <div className="p-5 sm:p-9">
-            <h1 className="font-editorial text-xl font-semibold leading-snug text-slate-900 sm:text-2xl">
+            <h1 className="font-editorial text-xl font-semibold leading-snug text-slate-50 sm:text-2xl">
               {currentQ.prompt}
             </h1>
             {currentQ.helperText && (
-              <p className="mt-2 text-xs text-slate-600">{currentQ.helperText}</p>
+              <p className="mt-2 text-xs text-slate-300">{currentQ.helperText}</p>
             )}
 
             {/* Multimedia Audio Preview Controls */}
@@ -434,11 +434,11 @@ export const QuestionnairePage: React.FC = () => {
                   }}
                   className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-xs font-semibold transition-colors ${
                     playingMode === 'contemplative'
-                      ? 'border-rose-600 bg-rose-50 text-rose-950'
-                      : 'border-amber-200 bg-amber-50/60 text-slate-800 hover:bg-amber-100/70'
+                      ? 'border-rose-600 bg-rose-400/10 text-rose-100'
+                      : 'border-amber-300/40 bg-amber-400/10 text-slate-100 hover:bg-amber-400/15'
                   }`}
                 >
-                  <Volume2 className="h-4 w-4 text-rose-700" aria-hidden="true" />
+                  <Volume2 className="h-4 w-4 text-rose-300" aria-hidden="true" />
                   <span>Écouter l’Extrait A (Nappe contemplative)</span>
                 </motion.button>
                 <motion.button
@@ -451,11 +451,11 @@ export const QuestionnairePage: React.FC = () => {
                   }}
                   className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-xs font-semibold transition-colors ${
                     playingMode === 'crystalline'
-                      ? 'border-indigo-700 bg-indigo-50 text-indigo-950'
-                      : 'border-sky-200 bg-sky-50/60 text-slate-800 hover:bg-sky-100/70'
+                      ? 'border-indigo-700 bg-indigo-400/10 text-indigo-100'
+                      : 'border-sky-300/40 bg-sky-400/10 text-slate-100 hover:bg-sky-400/15'
                   }`}
                 >
-                  <Volume2 className="h-4 w-4 text-indigo-700" aria-hidden="true" />
+                  <Volume2 className="h-4 w-4 text-indigo-300" aria-hidden="true" />
                   <span>Écouter l’Extrait B (Arpège cristallin)</span>
                 </motion.button>
               </div>
@@ -513,14 +513,14 @@ export const QuestionnairePage: React.FC = () => {
                       onClick={() => toggleMultipleOption(currentQ.id, opt.value)}
                       className={`flex w-full items-center justify-between rounded-xl border p-4 text-left text-sm transition-colors ${
                         checked
-                          ? 'border-rose-500 bg-gradient-to-r from-rose-50 via-amber-50/70 to-indigo-50/60 font-semibold text-slate-900'
-                          : 'border-stone-200 bg-[#FAF9F6] text-slate-800 hover:border-amber-300 hover:bg-amber-50/40'
+                          ? 'border-rose-500 bg-gradient-to-r from-night-800/85 via-amber-50/70 to-night-900/90 font-semibold text-slate-50'
+                          : 'border-white/10 bg-night-800/85 text-slate-100 hover:border-amber-300/40 hover:bg-amber-400/10'
                       }`}
                     >
                       <span>{opt.label}</span>
                       <span
                         className={`ml-3 font-mono text-xs shrink-0 ${
-                          checked ? 'font-bold text-rose-800' : 'text-slate-500'
+                          checked ? 'font-bold text-rose-200' : 'text-slate-400'
                         }`}
                       >
                         {checked ? 'Sélectionné ✓' : 'Choisir'}
@@ -541,8 +541,8 @@ export const QuestionnairePage: React.FC = () => {
                       onClick={() => setSingleAnswer(currentQ.id, opt.value)}
                       className={`flex w-full items-center justify-between rounded-xl border p-4 text-left text-sm transition-colors ${
                         selected
-                          ? 'border-indigo-700 bg-gradient-to-r from-indigo-50 via-rose-50/60 to-amber-50/60 font-semibold text-indigo-950'
-                          : 'border-stone-200 bg-[#FAF9F6] text-slate-800 hover:border-indigo-300 hover:bg-indigo-50/30'
+                          ? 'border-indigo-700 bg-gradient-to-r from-night-800/85 via-rose-50/60 to-night-900/90 font-semibold text-indigo-100'
+                          : 'border-white/10 bg-night-800/85 text-slate-100 hover:border-indigo-300/40 hover:bg-indigo-400/10'
                       }`}
                     >
                       <span>{opt.label}</span>
@@ -553,14 +553,14 @@ export const QuestionnairePage: React.FC = () => {
             </div>
 
             {/* Navigation Footer */}
-            <div className="mt-8 flex flex-col-reverse gap-2.5 border-t border-stone-100 pt-6 min-[430px]:flex-row min-[430px]:items-center min-[430px]:justify-between">
+            <div className="mt-8 flex flex-col-reverse gap-2.5 border-t border-white/10 pt-6 min-[430px]:flex-row min-[430px]:items-center min-[430px]:justify-between">
               <motion.button
                 type="button"
                 disabled={safeIndex === 0}
                 whileHover={safeIndex > 0 ? { x: -2 } : undefined}
                 whileTap={safeIndex > 0 ? { scale: 0.98 } : undefined}
                 onClick={handlePrev}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50/70 px-4 py-2.5 text-xs font-semibold text-amber-950 hover:bg-amber-100 disabled:opacity-40 whitespace-nowrap"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-amber-300/40 bg-amber-400/10 px-4 py-2.5 text-xs font-semibold text-amber-100 hover:bg-amber-400/15 disabled:opacity-40 whitespace-nowrap"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 <span>Précédent</span>

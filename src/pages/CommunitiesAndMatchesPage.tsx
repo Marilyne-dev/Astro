@@ -98,15 +98,15 @@ export const CommunitiesPage: React.FC = () => {
       {/* Suggestions intelligentes illustrées : Signe Astrologique + Intérêts */}
       <motion.section
         variants={fadeUpItemVariants}
-        className="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/75 via-white/95 to-rose-50/65 p-5 backdrop-blur-xs sm:p-7"
+        className="rounded-2xl border border-amber-300/40 bg-gradient-to-br from-night-800/85 via-night-800/80 to-night-900/90 p-5 backdrop-blur-xs sm:p-7"
       >
-        <p className="text-xs font-semibold text-rose-800">
+        <p className="text-xs font-semibold text-rose-200">
           Algorithme de Suggestion · Signe Natal &amp; Affinités de Profil
         </p>
-        <h1 className="mt-1 font-editorial text-2xl font-semibold text-slate-900 sm:text-3xl">
+        <h1 className="mt-1 font-editorial text-2xl font-semibold text-slate-50 sm:text-3xl">
           Vos Communautés Astrales &amp; Thématiques Illustrées
         </h1>
-        <p className="mt-1.5 max-w-2xl text-sm text-slate-700">
+        <p className="mt-1.5 max-w-2xl text-sm text-slate-200">
           Échangez par messages et photos autour de votre signe ({userSign}) ou rejoignez les
           groupes recommandés d’après vos traits dominants et vos orientations de carrière.
         </p>
@@ -115,10 +115,10 @@ export const CommunitiesPage: React.FC = () => {
           {astroCommunity && (
             <motion.div
               whileHover={{ y: -4, transition: { duration: 0.18, ease: EDITORIAL_EASE } }}
-              className="flex flex-col justify-between overflow-hidden rounded-xl border border-amber-300/80 bg-white shadow-xs"
+              className="flex flex-col justify-between overflow-hidden rounded-xl border border-amber-300/40 bg-night-800/85 shadow-xs"
             >
               <div>
-                <div className="h-32 w-full overflow-hidden border-b border-amber-200/70">
+                <div className="h-32 w-full overflow-hidden border-b border-amber-300/40">
                   <SmartImage
                     src={astroCommunity.coverImage}
                     alt={astroCommunity.name}
@@ -126,13 +126,13 @@ export const CommunitiesPage: React.FC = () => {
                   />
                 </div>
                 <div className="p-5">
-                  <p className="text-xs font-semibold text-rose-800">
+                  <p className="text-xs font-semibold text-rose-200">
                     Votre Signe Natal · {astroCommunity.memberCount} membres
                   </p>
-                  <h2 className="mt-1 font-editorial text-lg font-semibold text-slate-900">
+                  <h2 className="mt-1 font-editorial text-lg font-semibold text-slate-50">
                     {astroCommunity.name}
                   </h2>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  <p className="mt-1 text-xs leading-relaxed text-slate-300">
                     {astroCommunity.description}
                   </p>
                 </div>
@@ -158,12 +158,12 @@ export const CommunitiesPage: React.FC = () => {
             <motion.div
               key={comm.id}
               whileHover={{ y: -4, transition: { duration: 0.18, ease: EDITORIAL_EASE } }}
-              className={`flex flex-col justify-between overflow-hidden rounded-xl border bg-white shadow-xs ${
-                idx === 0 ? 'border-emerald-200' : 'border-indigo-200'
+              className={`flex flex-col justify-between overflow-hidden rounded-xl border bg-night-800/85 shadow-xs ${
+                idx === 0 ? 'border-emerald-300/40' : 'border-indigo-300/40'
               }`}
             >
               <div>
-                <div className="h-32 w-full overflow-hidden border-b border-stone-200">
+                <div className="h-32 w-full overflow-hidden border-b border-white/10">
                   <SmartImage
                     src={comm.coverImage}
                     alt={comm.name}
@@ -173,15 +173,15 @@ export const CommunitiesPage: React.FC = () => {
                 <div className="p-5">
                   <p
                     className={`text-xs font-semibold ${
-                      idx === 0 ? 'text-emerald-800' : 'text-indigo-800'
+                      idx === 0 ? 'text-emerald-200' : 'text-indigo-200'
                     }`}
                   >
                     Recommandé · <span className="tabular-nums">{comm.memberCount}</span> membres
                   </p>
-                  <h2 className="mt-1 font-editorial text-lg font-semibold text-slate-900">
+                  <h2 className="mt-1 font-editorial text-lg font-semibold text-slate-50">
                     {comm.name}
                   </h2>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">{comm.description}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-300">{comm.description}</p>
                 </div>
               </div>
               <div className="px-5 pb-5">
@@ -193,7 +193,7 @@ export const CommunitiesPage: React.FC = () => {
                     joinCommunity(comm);
                     setSelectedCommunityId(comm.id);
                   }}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-amber-300 bg-amber-50/80 px-3.5 py-2 text-xs font-semibold text-amber-950 hover:bg-amber-100 whitespace-nowrap sm:w-auto"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-amber-300/40 bg-amber-400/10 px-3.5 py-2 text-xs font-semibold text-amber-100 hover:bg-amber-400/15 whitespace-nowrap sm:w-auto"
                 >
                   Rejoindre &amp; lire
                 </motion.button>
@@ -206,7 +206,7 @@ export const CommunitiesPage: React.FC = () => {
       {/* Sélecteur de communauté + Mur d'échange */}
       <motion.div variants={fadeUpItemVariants} className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <aside className="space-y-2.5 lg:col-span-4">
-          <p className="px-1 text-xs font-semibold text-slate-600">Toutes les communautés</p>
+          <p className="px-1 text-xs font-semibold text-slate-300">Toutes les communautés</p>
           {allDisplayCommunities.map((comm) => {
             const active = comm.id === activeCommunity.id;
             const joined = user?.joinedCommunityIds.includes(comm.id);
@@ -220,11 +220,11 @@ export const CommunitiesPage: React.FC = () => {
                 onClick={() => setSelectedCommunityId(comm.id)}
                 className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors ${
                   active
-                    ? 'border-rose-400 bg-gradient-to-r from-amber-50/90 via-rose-50/60 to-white font-semibold text-slate-900 shadow-xs'
-                    : 'border-stone-200 bg-white/80 text-slate-700 hover:bg-white'
+                    ? 'border-rose-400 bg-gradient-to-r from-night-800/85 via-rose-50/60 to-white font-semibold text-slate-50 shadow-xs'
+                    : 'border-white/10 bg-night-800/85 text-slate-200 hover:bg-night-800/85'
                 }`}
               >
-                <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-stone-200">
+                <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-white/10">
                   <SmartImage
                     src={comm.coverImage}
                     alt={comm.name}
@@ -233,13 +233,13 @@ export const CommunitiesPage: React.FC = () => {
                 </div>
                 <div className="min-w-0 flex-1 pr-1">
                   <p className="truncate text-sm">{comm.name}</p>
-                  <p className="mt-0.5 text-xs font-normal text-slate-500">
+                  <p className="mt-0.5 text-xs font-normal text-slate-400">
                     {comm.category === 'astrology' ? 'Signe astrologique' : 'Intérêts & Carrière'} ·{' '}
                     <span className="tabular-nums">{comm.memberCount}</span>
                   </p>
                 </div>
                 {joined && (
-                  <span className="text-[11px] font-semibold text-emerald-800 shrink-0">Membre</span>
+                  <span className="text-[11px] font-semibold text-emerald-200 shrink-0">Membre</span>
                 )}
               </motion.button>
             );
@@ -255,9 +255,9 @@ export const CommunitiesPage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
-              className="overflow-hidden rounded-2xl border border-stone-200 bg-white"
+              className="overflow-hidden rounded-2xl border border-white/10 bg-night-800/85"
             >
-              <div className="relative h-48 w-full overflow-hidden border-b border-stone-200">
+              <div className="relative h-48 w-full overflow-hidden border-b border-white/10">
                 <SmartImage
                   src={activeCommunity.coverImage}
                   alt={activeCommunity.name}
@@ -273,10 +273,10 @@ export const CommunitiesPage: React.FC = () => {
               </div>
               <div className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
                 <div>
-                  <h2 className="font-editorial text-2xl font-semibold text-slate-900">
+                  <h2 className="font-editorial text-2xl font-semibold text-slate-50">
                     {activeCommunity.name}
                   </h2>
-                  <p className="mt-1 text-xs text-slate-600">{activeCommunity.description}</p>
+                  <p className="mt-1 text-xs text-slate-300">{activeCommunity.description}</p>
                 </div>
                 {user && (
                   <motion.button
@@ -290,7 +290,7 @@ export const CommunitiesPage: React.FC = () => {
                     }
                     className={`inline-flex min-h-[44px] w-full items-center justify-center rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 sm:w-auto ${
                       isMember
-                        ? 'border border-stone-300 bg-[#FAF9F6] text-slate-700 hover:bg-stone-100'
+                        ? 'border border-white/15 bg-night-800/85 text-slate-200 hover:bg-night-700/60'
                         : 'bg-gradient-to-r from-indigo-900 to-rose-800 text-white hover:opacity-95'
                     }`}
                   >
@@ -308,7 +308,7 @@ export const CommunitiesPage: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 role="status"
-                className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-950"
+                className="rounded-xl border border-amber-300/40 bg-amber-400/10 px-4 py-3 text-xs font-medium text-amber-100"
               >
                 {moderationNotice}
               </motion.div>
@@ -318,9 +318,9 @@ export const CommunitiesPage: React.FC = () => {
           {/* Formulaire de publication coloré */}
           <form
             onSubmit={handlePublish}
-            className="rounded-2xl border border-amber-200/90 bg-gradient-to-br from-amber-50/75 via-white/95 to-rose-50/60 p-5 backdrop-blur-xs sm:p-6"
+            className="rounded-2xl border border-amber-300/40 bg-gradient-to-br from-night-800/85 via-night-800/80 to-night-900/90 p-5 backdrop-blur-xs sm:p-6"
           >
-            <label htmlFor="new-post-input" className="block text-xs font-semibold text-amber-950">
+            <label htmlFor="new-post-input" className="block text-xs font-semibold text-amber-100">
               Publier un message, une question ou un conseil dans {activeCommunity.name}
             </label>
             <textarea
@@ -349,8 +349,8 @@ export const CommunitiesPage: React.FC = () => {
                   onClick={() => setAttachPhoto((v) => !v)}
                   className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold whitespace-nowrap ${
                     attachPhoto
-                      ? 'border-rose-500 bg-rose-50 text-rose-950'
-                      : 'border-rose-200 bg-rose-50/60 text-rose-950 hover:bg-rose-100/70'
+                      ? 'border-rose-500 bg-rose-400/10 text-rose-100'
+                      : 'border-rose-300/40 bg-rose-400/10 text-rose-100 hover:bg-rose-400/15'
                   }`}
                 >
                   <ImageIcon className="h-3.5 w-3.5 text-rose-600" aria-hidden="true" />
@@ -374,9 +374,9 @@ export const CommunitiesPage: React.FC = () => {
           {/* Liste des publications */}
           <div className="space-y-4">
             {filteredPosts.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-amber-300 bg-amber-50/30 p-8 text-center">
+              <div className="rounded-2xl border border-dashed border-amber-300/40 bg-amber-400/10 p-8 text-center">
                 <Users className="mx-auto h-7 w-7 text-amber-600" aria-hidden="true" />
-                <p className="mt-2 text-sm font-medium text-slate-800">
+                <p className="mt-2 text-sm font-medium text-slate-100">
                   Soyez la première personne à lancer une discussion dans ce cercle !
                 </p>
               </div>
@@ -389,15 +389,15 @@ export const CommunitiesPage: React.FC = () => {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.97 }}
                     transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
-                    className="rounded-2xl border border-stone-200 bg-white p-6"
+                    className="rounded-2xl border border-white/10 bg-night-800/85 p-6"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-center gap-3">
                         <MemberAvatar name={post.authorName} sign={post.authorSign} size="sm" />
                         <div>
-                          <p className="text-sm font-semibold text-slate-900">{post.authorName}</p>
-                          <p className="text-xs text-slate-500">
-                            <span className="font-medium text-indigo-800">{post.authorSign}</span> ·{' '}
+                          <p className="text-sm font-semibold text-slate-50">{post.authorName}</p>
+                          <p className="text-xs text-slate-400">
+                            <span className="font-medium text-indigo-200">{post.authorSign}</span> ·{' '}
                             {post.topicTag} · {post.createdAt}
                           </p>
                         </div>
@@ -407,17 +407,17 @@ export const CommunitiesPage: React.FC = () => {
                         type="button"
                         onClick={() => handleReportPost(post.id)}
                         aria-label={`Signaler le message de ${post.authorName}`}
-                        className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-red-700 transition-colors"
+                        className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-red-300 transition-colors"
                       >
                         <Flag className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Signaler</span>
                       </button>
                     </div>
 
-                    <p className="mt-4 text-sm leading-relaxed text-slate-700">{post.content}</p>
+                    <p className="mt-4 text-sm leading-relaxed text-slate-200">{post.content}</p>
 
                     {post.imageUrl && (
-                      <div className="mt-4 overflow-hidden rounded-xl border border-stone-200">
+                      <div className="mt-4 overflow-hidden rounded-xl border border-white/10">
                         <SmartImage
                           src={post.imageUrl}
                           alt={`Illustration partagée par ${post.authorName}`}
@@ -426,15 +426,15 @@ export const CommunitiesPage: React.FC = () => {
                       </div>
                     )}
 
-                    <div className="mt-4 flex items-center gap-4 border-t border-stone-100 pt-3">
+                    <div className="mt-4 flex items-center gap-4 border-t border-white/10 pt-3">
                       <motion.button
                         type="button"
                         whileTap={{ scale: 0.95 }}
                         onClick={() => toggleLikePost(post.id)}
                         className={`inline-flex items-center gap-1.5 text-xs font-medium ${
                           post.likedByMe
-                            ? 'text-rose-800 font-semibold'
-                            : 'text-slate-600 hover:text-slate-900'
+                            ? 'text-rose-200 font-semibold'
+                            : 'text-slate-300 hover:text-slate-50'
                         }`}
                       >
                         <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
@@ -534,22 +534,22 @@ export const MatchesAndMessagesPage: React.FC = () => {
       {/* En-tête illustré + Filtres de recherche colorés */}
       <motion.section
         variants={fadeUpItemVariants}
-        className="overflow-hidden rounded-2xl border border-rose-200/80 bg-white/92 backdrop-blur-xs"
+        className="overflow-hidden rounded-2xl border border-rose-300/40 bg-night-800/85 backdrop-blur-xs"
       >
-        <div className="grid grid-cols-1 border-b border-rose-100 lg:grid-cols-12">
+        <div className="grid grid-cols-1 border-b border-white/10 lg:grid-cols-12">
           <div className="flex flex-col justify-between p-5 sm:p-7 lg:col-span-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
-                <p className="text-xs font-semibold text-rose-800">
+                <p className="text-xs font-semibold text-rose-200">
                   Mise en Relation par Compatibilité · Amitié &amp; Amour
                 </p>
-                <h1 className="mt-1 font-editorial text-2xl font-semibold text-slate-900 sm:text-3xl">
+                <h1 className="mt-1 font-editorial text-2xl font-semibold text-slate-50 sm:text-3xl">
                   Profils Compatibles &amp; Messagerie Privée
                 </h1>
               </div>
 
               {/* Segmented Filter with Animated Pill */}
-              <div className="grid w-full grid-cols-3 items-center gap-1 rounded-xl border border-rose-200/70 bg-rose-50/90 p-1 sm:flex sm:w-auto sm:shrink-0">
+              <div className="grid w-full grid-cols-3 items-center gap-1 rounded-xl border border-rose-300/40 bg-rose-400/10 p-1 sm:flex sm:w-auto sm:shrink-0">
                 {[
                   { id: 'all', label: 'Tous' },
                   { id: 'friendship', label: 'Amitié' },
@@ -562,14 +562,14 @@ export const MatchesAndMessagesPage: React.FC = () => {
                       type="button"
                       onClick={() => setModeFilter(tab.id as 'all' | 'friendship' | 'romance')}
                       className={`relative min-h-[38px] rounded-lg px-3 py-1.5 text-center text-xs font-semibold transition-colors whitespace-nowrap ${
-                        active ? 'text-rose-950' : 'text-slate-600 hover:text-slate-900'
+                        active ? 'text-rose-100' : 'text-slate-300 hover:text-slate-50'
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="matches-filter-pill"
                           transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
-                          className="absolute inset-0 rounded-lg bg-white shadow-xs"
+                          className="absolute inset-0 rounded-lg bg-night-800/85 shadow-xs"
                         />
                       )}
                       <span className="relative z-10">{tab.label}</span>
@@ -581,7 +581,7 @@ export const MatchesAndMessagesPage: React.FC = () => {
 
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
-                <label htmlFor="filter-city" className="block text-xs font-semibold text-emerald-950">
+                <label htmlFor="filter-city" className="block text-xs font-semibold text-emerald-100">
                   Localisation (ville)
                 </label>
                 <input
@@ -596,7 +596,7 @@ export const MatchesAndMessagesPage: React.FC = () => {
               <div>
                 <label
                   htmlFor="filter-interest"
-                  className="block text-xs font-semibold text-rose-950"
+                  className="block text-xs font-semibold text-rose-100"
                 >
                   Intérêt commun
                 </label>
@@ -610,7 +610,7 @@ export const MatchesAndMessagesPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label htmlFor="filter-age" className="block text-xs font-semibold text-indigo-950">
+                <label htmlFor="filter-age" className="block text-xs font-semibold text-indigo-100">
                   Âge maximum : <span className="font-mono tabular-nums">{maxAge} ans</span>
                 </label>
                 <input
@@ -626,7 +626,7 @@ export const MatchesAndMessagesPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="min-h-[190px] overflow-hidden lg:col-span-4 lg:border-l lg:border-rose-100">
+          <div className="min-h-[190px] overflow-hidden lg:col-span-4 lg:border-l lg:border-white/10">
             <SmartImage
               src={IMAGES.courtyardFriends}
               alt="Rencontre chaleureuse autour d'une table en mosaïque fleurie au soleil"
@@ -643,7 +643,7 @@ export const MatchesAndMessagesPage: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             role="status"
-            className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-950"
+            className="rounded-xl border border-amber-300/40 bg-amber-400/10 px-4 py-3 text-xs font-medium text-amber-100"
           >
             {safetyToast}
           </motion.div>
@@ -654,7 +654,7 @@ export const MatchesAndMessagesPage: React.FC = () => {
       <motion.div variants={fadeUpItemVariants} className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-7">
           {enrichedMembers.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center text-sm text-slate-600">
+            <div className="rounded-2xl border border-dashed border-white/15 bg-night-800/85 p-8 text-center text-sm text-slate-300">
               Aucun profil ne correspond à ces filtres précis. Essayez d’élargir la ville ou l’âge.
             </div>
           ) : (
@@ -670,17 +670,17 @@ export const MatchesAndMessagesPage: React.FC = () => {
                     exit={{ opacity: 0, scale: 0.98 }}
                     whileHover={{ y: -3, transition: { duration: 0.16, ease: EDITORIAL_EASE } }}
                     transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
-                    className="rounded-2xl border border-stone-200 bg-white p-6"
+                    className="rounded-2xl border border-white/10 bg-night-800/85 p-6"
                   >
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                       <div className="flex items-start gap-3.5">
                         <MemberAvatar name={member.firstName} sign={member.zodiacSign} size="md" />
                         <div>
-                          <h2 className="font-editorial text-xl font-semibold text-slate-900">
+                          <h2 className="font-editorial text-xl font-semibold text-slate-50">
                             {member.firstName}
                           </h2>
-                          <p className="text-xs text-slate-600">
-                            <span className="font-semibold text-indigo-900">{member.zodiacSign}</span>{' '}
+                          <p className="text-xs text-slate-300">
+                            <span className="font-semibold text-indigo-200">{member.zodiacSign}</span>{' '}
                             · <span className="tabular-nums">{member.age} ans</span> · {member.city} ·{' '}
                             {member.valueArchetype}
                           </p>
@@ -688,45 +688,45 @@ export const MatchesAndMessagesPage: React.FC = () => {
                       </div>
 
                       <div className="flex items-center gap-3 font-mono text-xs tabular-nums shrink-0">
-                        <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-1.5">
-                          <span className="block text-[10px] font-sans font-medium text-emerald-800">
+                        <div className="rounded-xl border border-emerald-300/40 bg-emerald-400/10 px-3 py-1.5">
+                          <span className="block text-[10px] font-sans font-medium text-emerald-200">
                             Amitié
                           </span>
-                          <span className="text-sm font-bold text-emerald-950">
+                          <span className="text-sm font-bold text-emerald-100">
                             {compat.friendshipScore} %
                           </span>
                         </div>
-                        <div className="rounded-xl border border-rose-200 bg-rose-50/80 px-3 py-1.5">
-                          <span className="block text-[10px] font-sans font-medium text-rose-800">
+                        <div className="rounded-xl border border-rose-300/40 bg-rose-400/10 px-3 py-1.5">
+                          <span className="block text-[10px] font-sans font-medium text-rose-200">
                             Amour
                           </span>
-                          <span className="text-sm font-bold text-rose-950">
+                          <span className="text-sm font-bold text-rose-100">
                             {compat.romanticScore} %
                           </span>
                         </div>
                       </div>
                     </div>
 
-                    <p className="mt-3 text-sm leading-relaxed text-slate-700">{member.bio}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-slate-200">{member.bio}</p>
 
-                    <p className="mt-2 text-xs font-medium text-amber-900">
+                    <p className="mt-2 text-xs font-medium text-amber-200">
                       Intérêts : {member.interests.join(' · ')}
                     </p>
 
-                    <div className="mt-3 rounded-xl border border-amber-200/70 bg-gradient-to-r from-amber-50/60 via-rose-50/40 to-indigo-50/50 p-3 text-xs text-slate-700">
-                      <strong className="text-slate-900">Pourquoi vous êtes compatibles :</strong>{' '}
+                    <div className="mt-3 rounded-xl border border-amber-300/40 bg-gradient-to-r from-night-800/85 via-rose-50/40 to-night-900/90 p-3 text-xs text-slate-200">
+                      <strong className="text-slate-50">Pourquoi vous êtes compatibles :</strong>{' '}
                       {compat.reason}
                     </div>
 
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-2">
                       <div className="flex flex-wrap items-center gap-2">
                         {isFriend ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-200">
                             <Heart className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Connectés</span>
                           </span>
                         ) : friendship?.status === 'pending_sent' ? (
-                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/50 bg-amber-400/10 px-3.5 py-2 text-xs font-semibold text-amber-200">
+                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/40 bg-amber-400/10 px-3.5 py-2 text-xs font-semibold text-amber-200">
                             <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Demande envoyée · en attente</span>
                           </span>
@@ -747,7 +747,7 @@ export const MatchesAndMessagesPage: React.FC = () => {
                               whileHover={{ scale: 1.02 }}
                               whileTap={{ scale: 0.98 }}
                               onClick={() => declineFriendRequest(member.id)}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300/40 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 whitespace-nowrap"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 whitespace-nowrap"
                             >
                               <span>Refuser</span>
                             </motion.button>
@@ -778,9 +778,9 @@ export const MatchesAndMessagesPage: React.FC = () => {
                             setActiveChatMemberId(member.id);
                             setChatError('');
                           }}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-amber-50 whitespace-nowrap"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-night-800/85 px-3.5 py-2 text-xs font-semibold text-slate-100 hover:bg-amber-400/10 whitespace-nowrap"
                         >
-                          <MessageSquare className="h-3.5 w-3.5 text-indigo-800" aria-hidden="true" />
+                          <MessageSquare className="h-3.5 w-3.5 text-indigo-200" aria-hidden="true" />
                           <span>Message privé</span>
                         </motion.button>
                       </div>
@@ -794,7 +794,7 @@ export const MatchesAndMessagesPage: React.FC = () => {
                               `Signalement enregistré concernant le profil de ${member.firstName}. Nos modérateurs vont l’examiner.`
                             );
                           }}
-                          className="inline-flex items-center gap-1 hover:text-amber-800"
+                          className="inline-flex items-center gap-1 hover:text-amber-200"
                         >
                           <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Signaler</span>
@@ -807,7 +807,7 @@ export const MatchesAndMessagesPage: React.FC = () => {
                               `${member.firstName} a été ajouté(e) à votre liste de blocage. Vous pouvez gérer vos blocages dans l’onglet Profil & Confidentialité.`
                             );
                           }}
-                          className="inline-flex items-center gap-1 hover:text-red-700"
+                          className="inline-flex items-center gap-1 hover:text-red-300"
                         >
                           <Ban className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Bloquer</span>
@@ -823,9 +823,9 @@ export const MatchesAndMessagesPage: React.FC = () => {
 
         {/* Panneau Messagerie Privée Texte (Section 7 : texte exclusivement, sans appel audio/vidéo) */}
         <aside className="lg:col-span-5">
-          <div className="sticky top-20 flex flex-col overflow-hidden rounded-2xl border border-indigo-200/80 bg-white shadow-xs">
-            <div className="border-b border-indigo-100 bg-gradient-to-r from-indigo-50/80 via-rose-50/60 to-amber-50/70 p-5">
-              <p className="text-xs font-semibold text-indigo-900">Messagerie Privée Textuelle</p>
+          <div className="sticky top-20 flex flex-col overflow-hidden rounded-2xl border border-indigo-300/40 bg-night-800/85 shadow-xs">
+            <div className="border-b border-white/10 bg-gradient-to-r from-night-800/85 via-rose-50/60 to-night-900/90 p-5">
+              <p className="text-xs font-semibold text-indigo-200">Messagerie Privée Textuelle</p>
               {selectedChatMember ? (
                 <div className="mt-2 flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
@@ -835,10 +835,10 @@ export const MatchesAndMessagesPage: React.FC = () => {
                       size="sm"
                     />
                     <div>
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-semibold text-slate-50">
                         {selectedChatMember.firstName}
                       </p>
-                      <p className="text-xs text-slate-600">
+                      <p className="text-xs text-slate-300">
                         {selectedChatMember.zodiacSign} ·{' '}
                         {selectedChatMember.allowMessagesFrom === 'friends_only'
                           ? 'Messages réservés aux amis'
@@ -848,13 +848,13 @@ export const MatchesAndMessagesPage: React.FC = () => {
                   </div>
                 </div>
               ) : (
-                <p className="mt-1 text-sm text-slate-600">Sélectionnez un membre</p>
+                <p className="mt-1 text-sm text-slate-300">Sélectionnez un membre</p>
               )}
             </div>
 
-            <div className="h-72 space-y-3 overflow-y-auto bg-[#FAF7F2] p-5">
+            <div className="h-72 space-y-3 overflow-y-auto bg-night-800/85 p-5">
               {threadMessages.length === 0 ? (
-                <p className="py-12 text-center text-xs text-slate-500">
+                <p className="py-12 text-center text-xs text-slate-400">
                   Aucun message échangé pour le moment. Écrivez un premier mot bienveillant !
                 </p>
               ) : (
@@ -868,7 +868,7 @@ export const MatchesAndMessagesPage: React.FC = () => {
                       className={`max-w-[85%] rounded-xl p-3 text-xs leading-relaxed ${
                         m.sender === 'me'
                           ? 'ml-auto bg-gradient-to-r from-indigo-900 to-rose-800 text-white'
-                          : 'border border-amber-200/80 bg-white text-slate-800'
+                          : 'border border-amber-300/40 bg-night-800/85 text-slate-100'
                       }`}
                     >
                       <p>{m.content}</p>
@@ -891,7 +891,7 @@ export const MatchesAndMessagesPage: React.FC = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="border-t border-red-100 bg-red-50 px-5 py-2.5 text-xs text-red-800"
+                  className="border-t border-red-100 bg-red-400/10 px-5 py-2.5 text-xs text-red-200"
                 >
                   {chatError}
                 </motion.div>
@@ -900,7 +900,7 @@ export const MatchesAndMessagesPage: React.FC = () => {
 
             <form
               onSubmit={handleSend}
-              className="border-t border-sky-200/80 bg-gradient-to-r from-sky-50/70 via-white to-indigo-50/60 p-4"
+              className="border-t border-sky-300/40 bg-gradient-to-r from-night-800/85 via-night-800/80 to-night-900/90 p-4"
             >
               <div className="flex flex-col gap-2 min-[400px]:flex-row min-[400px]:items-center">
                 <input
@@ -926,7 +926,7 @@ export const MatchesAndMessagesPage: React.FC = () => {
                   <span>Envoyer</span>
                 </motion.button>
               </div>
-              <p className="mt-2 text-[11px] text-slate-600">
+              <p className="mt-2 text-[11px] text-slate-300">
                 Conformément à la charte V1, les échanges se font exclusivement par écrit (pas d’appel audio/vidéo).
               </p>
             </form>
