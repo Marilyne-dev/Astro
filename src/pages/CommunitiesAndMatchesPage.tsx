@@ -460,6 +460,9 @@ export const MatchesAndMessagesPage: React.FC = () => {
     friendships,
     messages,
     sendFriendRequest,
+    acceptFriendRequest,
+    declineFriendRequest,
+    reportMember,
     sendPrivateMessage,
     blockMember,
   } = useApp();
@@ -717,7 +720,39 @@ export const MatchesAndMessagesPage: React.FC = () => {
 
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        {!isFriend ? (
+                        {isFriend ? (
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800">
+                            <Heart className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Connectés</span>
+                          </span>
+                        ) : friendship?.status === 'pending_sent' ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/50 bg-amber-400/10 px-3.5 py-2 text-xs font-semibold text-amber-200">
+                            <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Demande envoyée · en attente</span>
+                          </span>
+                        ) : friendship?.status === 'pending_received' ? (
+                          <>
+                            <motion.button
+                              type="button"
+                              whileHover={{ scale: 1.02 }}
+                              whileTap={{ scale: 0.98 }}
+                              onClick={() => acceptFriendRequest(member.id)}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-700 to-teal-700 px-3.5 py-2 text-xs font-semibold text-white hover:opacity-95 whitespace-nowrap"
+                            >
+                              <Heart className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Accepter sa demande</span>
+                            </motion.button>
+                            <motion.button
+                              type="button"
+                              whileHover={{ scale: 1.02 }}
+                              whileTap={{ scale: 0.98 }}
+                              onClick={() => declineFriendRequest(member.id)}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300/40 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 whitespace-nowrap"
+                            >
+                              <span>Refuser</span>
+                            </motion.button>
+                          </>
+                        ) : (
                           <motion.button
                             type="button"
                             whileHover={{ scale: 1.02 }}
@@ -733,11 +768,6 @@ export const MatchesAndMessagesPage: React.FC = () => {
                             <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Demander en ami</span>
                           </motion.button>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800">
-                            <Heart className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Connectés</span>
-                          </span>
                         )}
 
                         <motion.button
@@ -758,11 +788,12 @@ export const MatchesAndMessagesPage: React.FC = () => {
                       <div className="flex items-center gap-3 text-xs text-slate-400">
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            reportMember(member.id, 'Signalement de profil depuis la mise en relation');
                             setSafetyToast(
                               `Signalement enregistré concernant le profil de ${member.firstName}. Nos modérateurs vont l’examiner.`
-                            )
-                          }
+                            );
+                          }}
                           className="inline-flex items-center gap-1 hover:text-amber-800"
                         >
                           <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />

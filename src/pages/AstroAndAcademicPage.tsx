@@ -1,24 +1,27 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { GraduationCap, Heart, Sparkles, Users } from 'lucide-react';
+import { Clock, GraduationCap, Heart, MapPin, Moon, Sparkles, Sun, Sunrise, Users } from 'lucide-react';
 import {
   ACADEMIC_SUBJECTS,
   GRADE_BRACKETS,
   IMAGES,
   ZODIAC_DETAILS,
 } from '../data/catalog';
+import { BIRTH_PLACES } from '../data/natal';
 import { useApp } from '../context/AppContext';
-import { AcademicResult, AstroCompatibilityCheck } from '../types';
+import { AcademicResult, AstroCompatibilityCheck, NatalChart } from '../types';
 import {
   computeAstroCompatibility,
   evaluateAcademicGrades,
   getZodiacSign,
 } from '../utils/engines';
+import { computeNatalChart, formatDegree } from '../utils/natalChart';
 import {
   CelestialCompassIllustration,
   SmartImage,
   ZodiacElementCrest,
 } from '../components/VisualAssets';
+import { ZodiacWheel } from '../components/ZodiacWheel';
 import {
   AnimatedBarFill,
   EDITORIAL_EASE,
@@ -31,6 +34,331 @@ const ELEMENT_BANNER_PALETTE: Record<string, string> = {
   Terre: 'from-emerald-50/90 via-teal-50/60 to-amber-50/60 border-emerald-200',
   Air: 'from-indigo-50/90 via-fuchsia-50/50 to-amber-50/60 border-indigo-200',
   Eau: 'from-sky-50/90 via-cyan-50/60 to-indigo-50/70 border-sky-200',
+};
+
+/* ── Thème Natal Complet (Phase 2) ───────────────────────────────────────
+   Date + heure + lieu de naissance → positions planétaires RÉELLES
+   (astronomy-engine), ascendant, Lune, maisons égales, roue du zodiaque. */
+export const NatalChartSection: React.FC = () => {
+  const { user, updateProfile } = useApp();
+
+  const defaultPlace =
+    BIRTH_PLACES.find((p) => p.name === user?.birthPlaceName) || BIRTH_PLACES[0];
+
+  const [birthDate, setBirthDate] = useState(user?.birthDate || '1997-05-29');
+  const [birthTime, setBirthTime] = useState(user?.birthTime || '12:00');
+  const [placeName, setPlaceName] = useState(user?.birthPlaceName || defaultPlace.name);
+  const [latitude, setLatitude] = useState(user?.birthLatitude ?? defaultPlace.latitude);
+  const [longitude, setLongitude] = useState(user?.birthLongitude ?? defaultPlace.longitude);
+  const [utcOffset, setUtcOffset] = useState(
+    user?.birthUtcOffsetMinutes ?? defaultPlace.utcOffsetMinutes
+  );
+  const [chart, setChart] = useState<NatalChart | null>(null);
+  const [savedNotice, setSavedNotice] = useState(false);
+
+  const handlePlaceChange = (name: string) => {
+    setPlaceName(name);
+    const place = BIRTH_PLACES.find((p) => p.name === name);
+    if (place) {
+      setLatitude(place.latitude);
+      setLongitude(place.longitude);
+      setUtcOffset(place.utcOffsetMinutes);
+    }
+  };
+
+  const handleCompute = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!birthDate || !birthTime) return;
+    setChart(
+      computeNatalChart({
+        birthDate,
+        birthTime,
+        placeName,
+        latitude: Number(latitude) || 0,
+        longitude: Number(longitude) || 0,
+        utcOffsetMinutes: Number(utcOffset) || 0,
+      })
+    );
+  };
+
+  const handleSaveToProfile = () => {
+    updateProfile({
+      birthDate,
+      birthTime,
+      birthPlaceName: placeName,
+      birthLatitude: Number(latitude) || 0,
+      birthLongitude: Number(longitude) || 0,
+      birthUtcOffsetMinutes: Number(utcOffset) || 0,
+    });
+    setSavedNotice(true);
+    setTimeout(() => setSavedNotice(false), 3000);
+  };
+
+  const trioCards = useMemo(() => {
+    if (!chart) return [];
+    return [
+      {
+        icon: Sun,
+        title: `Soleil en ${chart.sunSign}`,
+        subtitle: 'Identité & vitalité',
+        text: ZODIAC_DETAILS[chart.sunSign].summary,
+      },
+      {
+        icon: Moon,
+        title: `Lune en ${chart.moonSign}`,
+        subtitle: 'Émotions & besoins profonds',
+        text: chart.moonInterpretation,
+      },
+      {
+        icon: Sunrise,
+        title: `Ascendant ${chart.ascendantSign}`,
+        subtitle: 'Votre manière d’aborder le monde',
+        text: chart.ascendantInterpretation,
+      },
+    ];
+  }, [chart]);
+
+  return (
+    <motion.section
+      variants={fadeUpItemVariants}
+      className="overflow-hidden rounded-2xl border border-amber-300/25 bg-night-800/85 backdrop-blur-xs"
+    >
+      <div className="p-5 sm:p-8">
+        <p className="text-xs font-semibold text-gold-300">
+          Thème Natal Complet · Calcul Astronomique Réel
+        </p>
+        <h2 className="mt-1 font-editorial text-xl font-semibold text-slate-50 sm:text-2xl">
+          Votre carte du ciel de naissance : Ascendant, Lune, planètes &amp; maisons
+        </h2>
+        <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-300">
+          Indiquez votre <strong className="text-slate-100">date</strong>, votre{' '}
+          <strong className="text-slate-100">heure</strong> et votre{' '}
+          <strong className="text-slate-100">lieu de naissance</strong> : ASTROLIA calcule les
+          positions exactes du Soleil, de la Lune et des planètes à cet instant précis, ainsi que
+          votre ascendant et vos maisons (système simplifié de maisons égales).
+        </p>
+
+        <form
+          onSubmit={handleCompute}
+          className="mt-6 grid grid-cols-1 gap-4 rounded-xl border border-white/10 bg-night-850/80 p-4 sm:grid-cols-2 lg:grid-cols-4 sm:p-5"
+        >
+          <div>
+            <label htmlFor="natal-date" className="block text-xs font-semibold text-amber-200">
+              Date de naissance
+            </label>
+            <input
+              id="natal-date"
+              type="date"
+              required
+              value={birthDate}
+              onChange={(e) => setBirthDate(e.target.value)}
+              className="field-amber mt-1.5 w-full px-3.5 py-2.5 text-base font-medium tabular-nums sm:text-sm"
+            />
+          </div>
+          <div>
+            <label htmlFor="natal-time" className="flex items-center gap-1.5 text-xs font-semibold text-rose-200">
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+              Heure de naissance (locale)
+            </label>
+            <input
+              id="natal-time"
+              type="time"
+              required
+              value={birthTime}
+              onChange={(e) => setBirthTime(e.target.value)}
+              className="field-rose mt-1.5 w-full px-3.5 py-2.5 text-base font-medium tabular-nums sm:text-sm"
+            />
+          </div>
+          <div>
+            <label htmlFor="natal-place" className="flex items-center gap-1.5 text-xs font-semibold text-emerald-200">
+              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+              Lieu de naissance
+            </label>
+            <select
+              id="natal-place"
+              value={placeName}
+              onChange={(e) => handlePlaceChange(e.target.value)}
+              className="field-emerald mt-1.5 w-full px-3.5 py-2.5 text-base font-semibold sm:text-sm"
+            >
+              {BIRTH_PLACES.map((p) => (
+                <option key={`${p.name}-${p.country}`} value={p.name}>
+                  {p.name} ({p.country})
+                </option>
+              ))}
+              {!BIRTH_PLACES.some((p) => p.name === placeName) && (
+                <option value={placeName}>{placeName}</option>
+              )}
+            </select>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <div>
+              <label htmlFor="natal-lat" className="block text-xs font-semibold text-slate-300">
+                Latitude
+              </label>
+              <input
+                id="natal-lat"
+                type="number"
+                step="0.0001"
+                value={latitude}
+                onChange={(e) => setLatitude(Number(e.target.value))}
+                className="field-indigo mt-1.5 w-full px-2.5 py-2.5 text-base font-medium tabular-nums sm:text-xs"
+              />
+            </div>
+            <div>
+              <label htmlFor="natal-lon" className="block text-xs font-semibold text-slate-300">
+                Longitude
+              </label>
+              <input
+                id="natal-lon"
+                type="number"
+                step="0.0001"
+                value={longitude}
+                onChange={(e) => setLongitude(Number(e.target.value))}
+                className="field-indigo mt-1.5 w-full px-2.5 py-2.5 text-base font-medium tabular-nums sm:text-xs"
+              />
+            </div>
+            <div>
+              <label htmlFor="natal-offset" className="block text-xs font-semibold text-slate-300">
+                UTC (min)
+              </label>
+              <input
+                id="natal-offset"
+                type="number"
+                step="30"
+                value={utcOffset}
+                onChange={(e) => setUtcOffset(Number(e.target.value))}
+                className="field-indigo mt-1.5 w-full px-2.5 py-2.5 text-base font-medium tabular-nums sm:text-xs"
+              />
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-4">
+            <motion.button
+              type="submit"
+              whileHover={{ y: -2, scale: 1.01 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ duration: 0.15, ease: EDITORIAL_EASE }}
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 via-gold-500 to-rose-700 px-5 py-2.5 text-xs font-bold text-night-950 hover:opacity-95 transition-opacity whitespace-nowrap sm:w-auto"
+            >
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              <span>Calculer mon thème natal complet</span>
+            </motion.button>
+            {user && (
+              <motion.button
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={handleSaveToProfile}
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-amber-300/40 bg-amber-400/10 px-4 py-2.5 text-xs font-semibold text-amber-100 hover:bg-amber-400/20 whitespace-nowrap sm:w-auto"
+              >
+                {savedNotice ? 'Enregistré dans mon profil ✓' : 'Enregistrer ces données dans mon profil'}
+              </motion.button>
+            )}
+            <p className="text-[11px] leading-relaxed text-slate-400">
+              Coordonnées et fuseau standard du lieu sont préremplis et ajustables (l’heure d’été
+              historique n’est pas prise en compte : une marge de quelques minutes est possible
+              pour l’ascendant).
+            </p>
+          </div>
+        </form>
+      </div>
+
+      <AnimatePresence mode="wait">
+        {chart && (
+          <motion.div
+            key={`${chart.birthDate}-${chart.birthTime}-${chart.placeName}`}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.4, ease: EDITORIAL_EASE }}
+            className="border-t border-white/10 p-5 sm:p-8"
+          >
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+              <div className="lg:col-span-5">
+                <ZodiacWheel chart={chart} className="mx-auto w-full max-w-[430px]" />
+                <p className="mt-3 text-center text-xs text-slate-400">
+                  Né(e) le {chart.birthDate} à {chart.birthTime} · {chart.placeName} · Milieu du
+                  Ciel en {chart.midheavenSign}
+                </p>
+              </div>
+
+              <div className="space-y-4 lg:col-span-7">
+                {trioCards.map((card) => (
+                  <motion.div
+                    key={card.title}
+                    whileHover={{ y: -2, transition: { duration: 0.16, ease: EDITORIAL_EASE } }}
+                    className="rounded-xl border border-white/10 bg-night-850/70 p-4"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <card.icon className="h-5 w-5 text-gold-300" aria-hidden="true" />
+                      <div>
+                        <p className="font-editorial text-base font-semibold text-slate-50">
+                          {card.title}
+                        </p>
+                        <p className="text-[11px] font-medium text-slate-400">{card.subtitle}</p>
+                      </div>
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-300">{card.text}</p>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+
+            {/* Cartes planètes */}
+            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {chart.planets.map((planet, idx) => (
+                <motion.div
+                  key={planet.key}
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.15 + idx * 0.07, duration: 0.35, ease: EDITORIAL_EASE }}
+                  whileHover={{ y: -3, transition: { duration: 0.16, ease: EDITORIAL_EASE } }}
+                  className="rounded-xl border border-white/10 bg-gradient-to-br from-night-700/60 via-night-850/80 to-night-900/90 p-4"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="flex items-center gap-2 font-editorial text-base font-semibold text-slate-50">
+                      <span className="text-xl text-gold-300" aria-hidden="true">
+                        {planet.glyph}
+                      </span>
+                      {planet.label}
+                    </p>
+                    {planet.retrograde && (
+                      <span className="rounded-full border border-rose-300/40 bg-rose-400/10 px-2 py-0.5 text-[10px] font-semibold text-rose-200">
+                        Rétrograde ℞
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 font-mono text-xs font-semibold text-gold-200 tabular-nums">
+                    {planet.sign} · {formatDegree(planet.degreeInSign)} · Maison {planet.house}
+                  </p>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                    {planet.interpretation}
+                  </p>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Maisons égales */}
+            <div className="mt-6 rounded-xl border border-white/10 bg-night-850/70 p-4">
+              <p className="text-xs font-semibold text-gold-300">
+                Vos 12 maisons (système simplifié de maisons égales, à partir de l’ascendant)
+              </p>
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {chart.houses.map((house) => (
+                  <p key={house.house} className="text-xs text-slate-300">
+                    <span className="font-mono font-bold text-slate-100 tabular-nums">
+                      M{house.house}
+                    </span>{' '}
+                    · <span className="font-semibold text-amber-200">{house.sign}</span> —{' '}
+                    {house.theme}
+                  </p>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.section>
+  );
 };
 
 export const AstrologyPage: React.FC = () => {
@@ -197,6 +525,9 @@ export const AstrologyPage: React.FC = () => {
           </div>
         </div>
       </motion.section>
+
+      {/* Thème Natal Complet : ascendant, Lune, planètes, maisons */}
+      <NatalChartSection />
 
       {/* Calculateur de Compatibilité Amoureuse & Amicale */}
       <motion.section

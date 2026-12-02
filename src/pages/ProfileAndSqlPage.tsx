@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Copy, Database, Lock, Save, Shield, Unlock } from 'lucide-react';
 import { IMAGES, SEED_MEMBERS, ZODIAC_DETAILS } from '../data/catalog';
+import { BIRTH_PLACES } from '../data/natal';
 import {
   NPM_INSTALL_COMMANDS,
   SUPABASE_REACT_CLIENT_SNIPPET,
@@ -23,6 +24,8 @@ export const ProfilePrivacyPage: React.FC = () => {
 
   const [firstName, setFirstName] = useState(user?.firstName || '');
   const [birthDate, setBirthDate] = useState(user?.birthDate || '1997-05-29');
+  const [birthTime, setBirthTime] = useState(user?.birthTime || '');
+  const [birthPlaceName, setBirthPlaceName] = useState(user?.birthPlaceName || '');
   const [city, setCity] = useState(user?.city || '');
   const [bio, setBio] = useState(user?.bio || '');
   const [interestsInput, setInterestsInput] = useState(
@@ -69,9 +72,15 @@ export const ProfilePrivacyPage: React.FC = () => {
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
+    const place = BIRTH_PLACES.find((p) => p.name === birthPlaceName);
     updateProfile({
       firstName: firstName.trim() || user.firstName,
       birthDate,
+      birthTime: birthTime || undefined,
+      birthPlaceName: birthPlaceName || undefined,
+      birthLatitude: place?.latitude ?? user.birthLatitude,
+      birthLongitude: place?.longitude ?? user.birthLongitude,
+      birthUtcOffsetMinutes: place?.utcOffsetMinutes ?? user.birthUtcOffsetMinutes,
       city: city.trim(),
       bio: bio.trim(),
       relationshipGoal: goal,
@@ -169,6 +178,43 @@ export const ProfilePrivacyPage: React.FC = () => {
                 onChange={(e) => setCity(e.target.value)}
                 className="field-emerald mt-1.5 w-full px-3.5 py-2.5 text-base font-medium sm:text-sm"
               />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="prof-birthtime" className="block text-xs font-semibold text-rose-200">
+                Heure de naissance (pour le thème natal complet)
+              </label>
+              <input
+                id="prof-birthtime"
+                type="time"
+                value={birthTime}
+                onChange={(e) => setBirthTime(e.target.value)}
+                className="field-rose mt-1.5 w-full px-3.5 py-2.5 text-base font-medium tabular-nums sm:text-sm"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="prof-birthplace" className="block text-xs font-semibold text-emerald-200">
+                Lieu de naissance
+              </label>
+              <select
+                id="prof-birthplace"
+                value={birthPlaceName}
+                onChange={(e) => setBirthPlaceName(e.target.value)}
+                className="field-emerald mt-1.5 w-full px-3.5 py-2.5 text-base font-semibold sm:text-sm"
+              >
+                <option value="">— Sélectionner un lieu —</option>
+                {BIRTH_PLACES.map((p) => (
+                  <option key={`${p.name}-${p.country}`} value={p.name}>
+                    {p.name} ({p.country})
+                  </option>
+                ))}
+                {birthPlaceName && !BIRTH_PLACES.some((p) => p.name === birthPlaceName) && (
+                  <option value={birthPlaceName}>{birthPlaceName}</option>
+                )}
+              </select>
             </div>
           </div>
 
