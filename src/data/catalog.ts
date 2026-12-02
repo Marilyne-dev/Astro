@@ -7,21 +7,11 @@ import {
   ZodiacSignName,
 } from '../types';
 
-export const IMAGES = {
-  hero: '/src/assets/images/hero_inner_harmony_1793619070819.jpg',
-  compass: '/src/assets/images/illustration_personality_compass_1793619071305.jpg',
-  astro: '/src/assets/images/illustration_astro_constellations_1793619072266.jpg',
-  community: '/src/assets/images/illustration_community_circle_1793619074740.jpg',
-  crossroads: '/src/assets/images/multimedia_test_scene_1793619076884.jpg',
-  literaryAtelier: '/src/assets/images/literary_botanical_atelier_1793622366313.jpg',
-  academicStudio: '/src/assets/images/academic_science_studio_1793622367487.jpg',
-  elementsFresco: '/src/assets/images/zodiac_elements_fresco_1793622369967.jpg',
-  courtyardFriends: '/src/assets/images/sunlit_courtyard_friends_1793622371346.jpg',
-  prismArt: '/src/assets/images/geometric_prism_art_1793622371673.jpg',
-  harmonyDuo: '/src/assets/images/harmony_duo_illustration_1793622371802.jpg',
-  bgFresco: '/src/assets/images/bg_celestial_botanical_fresco_1793623884439.jpg',
-  bgMobileTapestry: '/src/assets/images/bg_mobile_illustrated_tapestry_1793623885784.jpg',
-};
+// Les illustrations vivent dans ./images (références `new URL` résolues par
+// Vite au build, chargeables par Node pour les tests). Import + réexport pour
+// garder les imports existants (`IMAGES` depuis catalog) inchangés.
+import { IMAGES } from './images';
+export { IMAGES };
 
 export const ZODIAC_DETAILS: Record<ZodiacSignName, ZodiacSignDetail> = {
   Bélier: {
@@ -986,9 +976,9 @@ export const LANDING_TESTIMONIALS = [
     location: 'Lyon · Signe Vierge',
     image: IMAGES.academicStudio,
     imageAlt: 'Atelier de conception paysagère et scientifique lumineux',
-    surfaceClass: 'border-emerald-200/90 bg-gradient-to-b from-emerald-50/80 via-white to-teal-50/40',
+    surfaceClass: 'border-emerald-200/90 bg-gradient-to-b from-emerald-400/10 via-white to-teal-400/10',
     quote:
-      'Avant d’utiliser Mon Profil Intérieur, j’hésitais entre poursuivre en bureau d’études pur ou créer mon atelier de conseil écologique. Le croisement entre mes notes scientifiques passées et mon score de 84 % en créativité m’a aidée à lancer mon activité hybride en 4 mois, tout en rencontrant deux associées dans la communauté Esprits Innovateurs.',
+      'Avant d’utiliser ASTROLIA, j’hésitais entre poursuivre en bureau d’études pur ou créer mon atelier de conseil écologique. Le croisement entre mes notes scientifiques passées et mon score de 84 % en créativité m’a aidée à lancer mon activité hybride en 4 mois, tout en rencontrant deux associées dans la communauté Esprits Innovateurs.',
   },
   {
     id: 'testi-2',
@@ -998,7 +988,7 @@ export const LANDING_TESTIMONIALS = [
     location: 'Bordeaux · Signe Gémeaux',
     image: IMAGES.literaryAtelier,
     imageAlt: 'Bureau littéraire fleuri avec aquarelles botaniques et carnets',
-    surfaceClass: 'border-amber-200/90 bg-gradient-to-b from-amber-50/80 via-white to-orange-50/40',
+    surfaceClass: 'border-amber-200/90 bg-gradient-to-b from-amber-400/10 via-white to-orange-400/10',
     quote:
       'Contrairement aux tests figés, les questions s’adaptent vraiment à nos réponses et l’analyse des citations littéraires tombe d’une justesse rare. J’ai rejoint la Communauté des Gémeaux dès mon inscription et noué trois amitiés solides dans ma ville sans aucune pression superficielle.',
   },
@@ -1010,7 +1000,7 @@ export const LANDING_TESTIMONIALS = [
     location: 'Nantes · Balance & Lion',
     image: IMAGES.harmonyDuo,
     imageAlt: 'Illustration artistique en gouache de deux profils harmonieux entourés de constellations',
-    surfaceClass: 'border-rose-200/90 bg-gradient-to-b from-rose-50/80 via-white to-indigo-50/40',
+    surfaceClass: 'border-rose-200/90 bg-gradient-to-b from-rose-400/10 via-white to-indigo-400/10',
     quote:
       'La fiche de compatibilité ne se contente pas d’un chiffre : elle expliquait comment le besoin d’harmonie de la Balance et l’élan solaire du Lion se complètent au quotidien. Dix mois plus tard, cette lecture fine de nos valeurs communes reste notre meilleur point d’ancrage.',
   },
