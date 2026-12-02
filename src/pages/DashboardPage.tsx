@@ -50,34 +50,34 @@ const CAREER_BAR_GRADIENTS = [
 
 const BADGE_THEMES = [
   {
-    surface: 'border-amber-200 bg-gradient-to-br from-amber-400/10 to-orange-400/10 text-slate-50',
+    surface: 'border-amber-200 bg-gradient-to-br from-amber-400/10 to-orange-400/10 text-slate-900',
     icon: 'text-amber-300',
-    xp: 'text-amber-200',
+    xp: 'text-amber-700',
   },
   {
-    surface: 'border-rose-200 bg-gradient-to-br from-rose-400/10 to-pink-50/70 text-slate-50',
+    surface: 'border-rose-200 bg-gradient-to-br from-rose-400/10 to-pink-50/70 text-slate-900',
     icon: 'text-rose-300',
-    xp: 'text-rose-200',
+    xp: 'text-rose-700',
   },
   {
-    surface: 'border-indigo-200 bg-gradient-to-br from-indigo-400/10 to-violet-400/10 text-slate-50',
+    surface: 'border-indigo-200 bg-gradient-to-br from-indigo-400/10 to-violet-400/10 text-slate-900',
     icon: 'text-indigo-300',
-    xp: 'text-indigo-200',
+    xp: 'text-indigo-700',
   },
   {
-    surface: 'border-emerald-200 bg-gradient-to-br from-emerald-400/10 to-teal-400/10 text-slate-50',
+    surface: 'border-emerald-200 bg-gradient-to-br from-emerald-400/10 to-teal-400/10 text-slate-900',
     icon: 'text-emerald-300',
-    xp: 'text-emerald-200',
+    xp: 'text-emerald-700',
   },
   {
-    surface: 'border-sky-200 bg-gradient-to-br from-sky-400/10 to-cyan-50/70 text-slate-50',
+    surface: 'border-sky-200 bg-gradient-to-br from-sky-400/10 to-cyan-50/70 text-slate-900',
     icon: 'text-sky-300',
-    xp: 'text-sky-200',
+    xp: 'text-sky-700',
   },
   {
-    surface: 'border-teal-200 bg-gradient-to-br from-teal-400/10 to-amber-400/10 text-slate-50',
+    surface: 'border-teal-200 bg-gradient-to-br from-teal-400/10 to-amber-400/10 text-slate-900',
     icon: 'text-teal-300',
-    xp: 'text-teal-200',
+    xp: 'text-teal-700',
   },
 ];
 
@@ -110,10 +110,10 @@ export const DashboardPage: React.FC = () => {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
             <p className="text-xs font-semibold text-rose-300">Espace Personnel Illustré</p>
-            <h1 className="mt-2 font-editorial text-3xl font-semibold text-slate-50">
+            <h1 className="mt-2 font-editorial text-3xl font-semibold text-slate-900">
               Connectez-vous pour retrouver votre tableau de bord et votre cartographie en couleurs.
             </h1>
-            <p className="mt-3 text-sm leading-relaxed text-slate-200">
+            <p className="mt-3 text-sm leading-relaxed text-slate-700">
               Créez votre profil en 30 secondes avec votre date de naissance complète, ou chargez
               immédiatement notre profil de démonstration pré-rempli pour explorer les graphiques,
               les illustrations astrales, les badges et les communautés.
@@ -135,7 +135,7 @@ export const DashboardPage: React.FC = () => {
                 whileTap={{ scale: 0.98 }}
                 transition={{ duration: 0.15, ease: EDITORIAL_EASE }}
                 onClick={loginDemo}
-                className="rounded-lg border border-amber-300 bg-amber-400/10 px-5 py-2.5 text-sm font-semibold text-amber-100 hover:bg-amber-400/15 transition-colors whitespace-nowrap shrink-0"
+                className="rounded-lg border border-amber-300 bg-amber-400/10 px-5 py-2.5 text-sm font-semibold text-amber-800 hover:bg-amber-400/15 transition-colors whitespace-nowrap shrink-0"
               >
                 Charger le profil démo (Camille)
               </motion.button>
@@ -291,10 +291,10 @@ export const DashboardPage: React.FC = () => {
               <div className="flex items-start gap-3">
                 <Bell className="mt-0.5 h-5 w-5 shrink-0 text-rose-300" aria-hidden="true" />
                 <div>
-                  <p className="text-sm font-semibold text-indigo-100">
+                  <p className="text-sm font-semibold text-indigo-800">
                     {unreadNotifications[0].title}
                   </p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-slate-200">
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-700">
                     {unreadNotifications[0].body}
                   </p>
                 </div>
@@ -319,7 +319,7 @@ export const DashboardPage: React.FC = () => {
                   type="button"
                   whileTap={{ scale: 0.98 }}
                   onClick={markNotificationsRead}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-amber-300 bg-[#0B1330]/95 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-amber-400/10 whitespace-nowrap"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-amber-300 bg-white/95 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-amber-400/10 whitespace-nowrap"
                 >
                   Masquer
                 </motion.button>
@@ -343,10 +343,10 @@ export const DashboardPage: React.FC = () => {
                   Signe {user.zodiacSign} {signDetail.symbol} · Élément {signDetail.element} ·{' '}
                   <span className="tabular-nums">{user.age} ans</span> · {user.city || 'France'}
                 </p>
-                <h1 className="mt-1 font-editorial text-2xl font-semibold text-slate-50 sm:text-3xl">
+                <h1 className="mt-1 font-editorial text-2xl font-semibold text-slate-900 sm:text-3xl">
                   Bonjour {user.firstName}, voici votre cartographie intérieure.
                 </h1>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-200">
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700">
                   {signDetail.personalizedAdvice}
                 </p>
               </div>
@@ -359,7 +359,7 @@ export const DashboardPage: React.FC = () => {
                 whileTap={{ scale: 0.98 }}
                 transition={{ duration: 0.15, ease: EDITORIAL_EASE }}
                 onClick={handleDownloadShareCard}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-amber-300 bg-[#0B1330]/95 px-4 py-2.5 text-xs font-semibold text-slate-100 hover:bg-amber-400/10 transition-colors whitespace-nowrap shrink-0 sm:w-auto"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-amber-300 bg-white/95 px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-amber-400/10 transition-colors whitespace-nowrap shrink-0 sm:w-auto"
               >
                 <Download className="h-4 w-4 text-amber-300" aria-hidden="true" />
                 <span>Image de synthèse colorée (PNG)</span>
@@ -379,7 +379,7 @@ export const DashboardPage: React.FC = () => {
                   </>
                 ) : (
                   <>
-                    <Share2 className="h-4 w-4 text-amber-200" aria-hidden="true" />
+                    <Share2 className="h-4 w-4 text-amber-700" aria-hidden="true" />
                     <span>Partager mes résultats</span>
                   </>
                 )}
@@ -394,7 +394,7 @@ export const DashboardPage: React.FC = () => {
               className="h-full w-full object-cover"
             />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-900/40 to-transparent p-4 text-white">
-              <p className="font-mono text-[11px] text-amber-200">
+              <p className="font-mono text-[11px] text-amber-700">
                 Niveau {gamif.level} · {gamif.levelTitle}
               </p>
               <p className="text-xs font-medium text-stone-100">
@@ -414,10 +414,10 @@ export const DashboardPage: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="text-xs font-semibold text-indigo-300">Boussole Psychométrique</p>
-              <h2 className="font-editorial text-xl font-semibold text-slate-50">
+              <h2 className="font-editorial text-xl font-semibold text-slate-900">
                 Profil Psychométrique (7 traits)
               </h2>
-              <p className="mt-0.5 text-xs text-slate-300">
+              <p className="mt-0.5 text-xs text-slate-600">
                 {latestPersonality
                   ? `Archétype : ${latestPersonality.dominantArchetype}`
                   : 'Aperçu initial — passez le questionnaire adaptatif pour affiner'}
@@ -426,7 +426,7 @@ export const DashboardPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('questionnaire')}
-              className="min-h-[40px] rounded-xl border border-indigo-200 bg-indigo-400/10 px-3.5 py-2 text-xs font-semibold text-indigo-100 hover:bg-indigo-400/15 transition-colors whitespace-nowrap shrink-0"
+              className="min-h-[40px] rounded-xl border border-indigo-200 bg-indigo-400/10 px-3.5 py-2 text-xs font-semibold text-indigo-800 hover:bg-indigo-400/15 transition-colors whitespace-nowrap shrink-0"
             >
               {latestPersonality ? 'Refaire le test' : 'Passer le test'}
             </button>
@@ -456,10 +456,10 @@ export const DashboardPage: React.FC = () => {
 
           <div className="mt-4 grid grid-cols-2 gap-3 border-t border-indigo-100 pt-4 sm:grid-cols-4">
             {[
-              { item: radarData[0], accent: 'bg-rose-400/10 border-rose-200 text-rose-100' },
-              { item: radarData[1], accent: 'bg-sky-400/10 border-sky-200 text-sky-100' },
-              { item: radarData[2], accent: 'bg-amber-400/10 border-amber-200 text-amber-100' },
-              { item: radarData[3], accent: 'bg-emerald-400/10 border-emerald-200 text-emerald-100' },
+              { item: radarData[0], accent: 'bg-rose-400/10 border-rose-200 text-rose-800' },
+              { item: radarData[1], accent: 'bg-sky-400/10 border-sky-200 text-sky-800' },
+              { item: radarData[2], accent: 'bg-amber-400/10 border-amber-200 text-amber-800' },
+              { item: radarData[3], accent: 'bg-emerald-400/10 border-emerald-200 text-emerald-800' },
             ].map(({ item, accent }) => (
               <div key={item.subject} className={`rounded-xl border p-2.5 ${accent}`}>
                 <p className="text-[11px] font-medium opacity-80">{item.subject}</p>
@@ -478,10 +478,10 @@ export const DashboardPage: React.FC = () => {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold text-emerald-300">Épanouissement &amp; Vocation</p>
-                <h2 className="font-editorial text-xl font-semibold text-slate-50">
+                <h2 className="font-editorial text-xl font-semibold text-slate-900">
                   Orientations Carrière &amp; Loisirs Épanouissants
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-300">
+                <p className="mt-0.5 text-xs text-slate-600">
                   Domaines professionnels et hobbies alignés avec vos traits dominants
                 </p>
               </div>
@@ -516,14 +516,14 @@ export const DashboardPage: React.FC = () => {
               )
                 .slice(0, 3)
                 .map((c, idx) => (
-                  <div key={c.domain} className="rounded-xl border border-stone-200/80 bg-[#0B1330]/95 p-3.5">
+                  <div key={c.domain} className="rounded-xl border border-stone-200/80 bg-white/95 p-3.5">
                     <div className="flex items-baseline justify-between gap-2 text-sm">
-                      <span className="font-semibold text-slate-50">{c.domain}</span>
-                      <span className="font-mono text-xs font-bold text-indigo-100 tabular-nums shrink-0">
+                      <span className="font-semibold text-slate-900">{c.domain}</span>
+                      <span className="font-mono text-xs font-bold text-indigo-800 tabular-nums shrink-0">
                         {c.score} %
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-300">{c.roles}</p>
+                    <p className="mt-0.5 text-xs text-slate-600">{c.roles}</p>
                     <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-stone-400/15">
                       <AnimatedBarFill
                         percent={c.score}
@@ -538,10 +538,10 @@ export const DashboardPage: React.FC = () => {
           <div className="mt-5 flex items-center gap-4 rounded-xl border border-amber-200/80 bg-amber-400/10 p-4">
             <BotanicalMindIllustration className="h-12 w-12 shrink-0" />
             <div>
-              <p className="text-xs font-semibold text-amber-100">
+              <p className="text-xs font-semibold text-amber-800">
                 Idées d’activités &amp; ateliers recommandés
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-slate-200">
+              <p className="mt-1 text-xs leading-relaxed text-slate-700">
                 {(
                   latestPersonality?.suggestedHobbies || [
                     'Atelier d’écriture créative',
@@ -559,20 +559,20 @@ export const DashboardPage: React.FC = () => {
       {/* Gamification : Niveau, Badges & Insights Débloqués */}
       <motion.section
         variants={fadeUpItemVariants}
-        className="rounded-2xl border border-stone-200 bg-[#0B1330]/95 p-7"
+        className="rounded-2xl border border-stone-200 bg-white/95 p-7"
       >
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <p className="text-xs font-semibold text-amber-300">
               Progression &amp; Gamification · Niveau{' '}
-              <span className="tabular-nums font-bold text-slate-50">{gamif.level}</span> (
+              <span className="tabular-nums font-bold text-slate-900">{gamif.level}</span> (
               {gamif.levelTitle})
             </p>
-            <h2 className="mt-1 font-editorial text-xl font-semibold text-slate-50">
+            <h2 className="mt-1 font-editorial text-xl font-semibold text-slate-900">
               Vos Badges d’Exploration &amp; Insights Débloqués
             </h2>
           </div>
-          <p className="font-mono text-xs font-semibold text-indigo-100 tabular-nums">
+          <p className="font-mono text-xs font-semibold text-indigo-800 tabular-nums">
             {user.xp} XP cumulés · {user.unlockedBadgeCodes.length} / {BADGE_CATALOG.length} badges
           </p>
         </div>
@@ -586,20 +586,20 @@ export const DashboardPage: React.FC = () => {
                 key={badge.code}
                 whileHover={{ y: -3, transition: { duration: 0.16, ease: EDITORIAL_EASE } }}
                 className={`rounded-xl border p-4 ${
-                  unlocked ? theme.surface : 'border-white/10 bg-night-700/50 text-slate-400'
+                  unlocked ? theme.surface : 'border-slate-900/10 bg-night-700/50 text-slate-500'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-2 text-sm font-semibold">
                     <Award
-                      className={`h-4 w-4 ${unlocked ? theme.icon : 'text-slate-400'}`}
+                      className={`h-4 w-4 ${unlocked ? theme.icon : 'text-slate-500'}`}
                       aria-hidden="true"
                     />
                     <span>{badge.title}</span>
                   </span>
                   <span
                     className={`font-mono text-xs font-semibold tabular-nums ${
-                      unlocked ? theme.xp : 'text-slate-400'
+                      unlocked ? theme.xp : 'text-slate-500'
                     }`}
                   >
                     +{badge.xpReward} XP
@@ -617,10 +617,10 @@ export const DashboardPage: React.FC = () => {
             <div className="flex items-start gap-3">
               <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-rose-300" aria-hidden="true" />
               <div>
-                <p className="text-sm font-semibold text-slate-50">
+                <p className="text-sm font-semibold text-slate-900">
                   Insight Avancé Débloqué (Niveau {gamif.level}) · Synergie Astrale &amp; Psychométrique
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-200">
+                <p className="mt-1 text-xs leading-relaxed text-slate-700">
                   En combinant la curiosité naturelle de votre signe ({user.zodiacSign}) avec votre
                   score d’empathie ({latestTraits.empathy} %) et de créativité (
                   {latestTraits.creativity} %), vous donnez le meilleur de vous-même dans des
@@ -633,7 +633,7 @@ export const DashboardPage: React.FC = () => {
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <Lock className="h-4 w-4 text-indigo-300 shrink-0" aria-hidden="true" />
-                <p className="text-xs text-slate-200">
+                <p className="text-xs text-slate-700">
                   Complétez un questionnaire ou un mini-test pour atteindre{' '}
                   <span className="font-mono font-semibold tabular-nums">150 XP</span> (Niveau 2) et
                   débloquer votre synthèse croisée Astrologie × Psychométrie.
@@ -655,7 +655,7 @@ export const DashboardPage: React.FC = () => {
 
       {/* Ressources personnalisées illustrées + Communautés recommandées avec photos */}
       <motion.section variants={fadeUpItemVariants} className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="overflow-hidden rounded-2xl border border-stone-200 bg-[#0B1330]/95 lg:col-span-7">
+        <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white/95 lg:col-span-7">
           <div className="relative h-40 w-full overflow-hidden border-b border-stone-200">
             <SmartImage
               src={IMAGES.literaryAtelier}
@@ -665,12 +665,12 @@ export const DashboardPage: React.FC = () => {
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/30 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-5 text-white">
               <div>
-                <p className="text-xs font-medium text-amber-200">Sélection Éditoriale Sur-Mesure</p>
+                <p className="text-xs font-medium text-amber-700">Sélection Éditoriale Sur-Mesure</p>
                 <h2 className="font-editorial text-xl font-semibold">
                   Bibliothèque Personnalisée (Articles, Podcasts, Livres)
                 </h2>
               </div>
-              <BookOpen className="h-5 w-5 text-amber-200 shrink-0" aria-hidden="true" />
+              <BookOpen className="h-5 w-5 text-amber-700 shrink-0" aria-hidden="true" />
             </div>
           </div>
 
@@ -687,17 +687,17 @@ export const DashboardPage: React.FC = () => {
                   <p className={`text-xs font-semibold ${typeColors[idx % typeColors.length]}`}>
                     {res.type} · {res.duration}
                   </p>
-                  <p className="mt-0.5 text-sm font-semibold text-slate-50">{res.title}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-300">{res.summary}</p>
+                  <p className="mt-0.5 text-sm font-semibold text-slate-900">{res.title}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">{res.summary}</p>
                 </div>
               );
             })}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-stone-200 bg-[#0B1330]/95 p-7 lg:col-span-5">
+        <div className="rounded-2xl border border-stone-200 bg-white/95 p-7 lg:col-span-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-editorial text-xl font-semibold text-slate-50">
+            <h2 className="font-editorial text-xl font-semibold text-slate-900">
               Communautés Suggérées
             </h2>
             <Users className="h-4 w-4 text-rose-300" aria-hidden="true" />
@@ -717,14 +717,14 @@ export const DashboardPage: React.FC = () => {
                 </div>
                 <div className="p-4">
                   <p className="text-xs font-semibold text-rose-300">Communauté de votre signe natal</p>
-                  <p className="mt-0.5 font-editorial text-base font-semibold text-slate-50">
+                  <p className="mt-0.5 font-editorial text-base font-semibold text-slate-900">
                     {astroCommunity.name}
                   </p>
-                  <p className="mt-1 text-xs text-slate-300">{astroCommunity.description}</p>
+                  <p className="mt-1 text-xs text-slate-600">{astroCommunity.description}</p>
                   <button
                     type="button"
                     onClick={() => navigate('communautes')}
-                    className="mt-3 text-xs font-semibold text-indigo-200 hover:underline"
+                    className="mt-3 text-xs font-semibold text-indigo-700 hover:underline"
                   >
                     Ouvrir le mur de discussion →
                   </button>
@@ -735,7 +735,7 @@ export const DashboardPage: React.FC = () => {
               <motion.div
                 key={comm.id}
                 whileHover={{ y: -2, transition: { duration: 0.16, ease: EDITORIAL_EASE } }}
-                className="flex items-center gap-3.5 rounded-xl border border-white/10 bg-night-700/50 p-3.5"
+                className="flex items-center gap-3.5 rounded-xl border border-slate-900/10 bg-night-700/50 p-3.5"
               >
                 <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-stone-200">
                   <SmartImage
@@ -745,14 +745,14 @@ export const DashboardPage: React.FC = () => {
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-slate-500">
                     Affinité · <span className="tabular-nums">{comm.memberCount}</span> membres
                   </p>
-                  <p className="truncate text-sm font-semibold text-slate-50">{comm.name}</p>
+                  <p className="truncate text-sm font-semibold text-slate-900">{comm.name}</p>
                   <button
                     type="button"
                     onClick={() => navigate('communautes')}
-                    className="mt-1 text-xs font-semibold text-indigo-200 hover:underline"
+                    className="mt-1 text-xs font-semibold text-indigo-700 hover:underline"
                   >
                     Rejoindre &amp; participer →
                   </button>
@@ -766,14 +766,14 @@ export const DashboardPage: React.FC = () => {
       {/* Historique Chronologique des Tests & Diagnostics */}
       <motion.section
         variants={fadeUpItemVariants}
-        className="rounded-2xl border border-stone-200/90 bg-[#0B1330]/95 p-5 backdrop-blur-xs sm:p-7"
+        className="rounded-2xl border border-stone-200/90 bg-white/95 p-5 backdrop-blur-xs sm:p-7"
       >
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h2 className="font-editorial text-xl font-semibold text-slate-50">
+            <h2 className="font-editorial text-xl font-semibold text-slate-900">
               Historique &amp; Suivi de vos Diagnostics
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Tous vos résultats sauvegardés et classés par date pour suivre votre évolution
             </p>
           </div>
@@ -783,7 +783,7 @@ export const DashboardPage: React.FC = () => {
               whileHover={{ y: -1.5 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => navigate('citations')}
-              className="rounded-lg border border-amber-300 bg-amber-400/10 px-3 py-1.5 text-xs font-semibold text-amber-100 hover:bg-amber-400/15 whitespace-nowrap"
+              className="rounded-lg border border-amber-300 bg-amber-400/10 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-400/15 whitespace-nowrap"
             >
               + Test des Citations
             </motion.button>
@@ -792,7 +792,7 @@ export const DashboardPage: React.FC = () => {
               whileHover={{ y: -1.5 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => navigate('scolaire')}
-              className="rounded-lg border border-emerald-300 bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-100 hover:bg-emerald-400/15 whitespace-nowrap"
+              className="rounded-lg border border-emerald-300 bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-400/15 whitespace-nowrap"
             >
               + Bilan Scolaire
             </motion.button>
@@ -801,7 +801,7 @@ export const DashboardPage: React.FC = () => {
               whileHover={{ y: -1.5 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => navigate('cognitif')}
-              className="rounded-lg border border-sky-300 bg-sky-400/10 px-3 py-1.5 text-xs font-semibold text-sky-100 hover:bg-sky-400/15 whitespace-nowrap"
+              className="rounded-lg border border-sky-300 bg-sky-400/10 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-400/15 whitespace-nowrap"
             >
               + Quiz Cognitif
             </motion.button>
@@ -815,10 +815,10 @@ export const DashboardPage: React.FC = () => {
         astroChecks.length === 0 ? (
           <div className="mt-6 rounded-xl border border-dashed border-amber-300 bg-amber-400/10 p-8 text-center">
             <Compass className="mx-auto h-8 w-8 text-amber-300" aria-hidden="true" />
-            <p className="mt-2 text-sm font-medium text-slate-100">
+            <p className="mt-2 text-sm font-medium text-slate-800">
               Aucun test enregistré pour le moment
             </p>
-            <p className="mt-1 text-xs text-slate-300">
+            <p className="mt-1 text-xs text-slate-600">
               Lancez votre premier questionnaire adaptatif illustré pour inaugurer votre journal d’évolution.
             </p>
             <motion.button
@@ -835,7 +835,7 @@ export const DashboardPage: React.FC = () => {
           <div className="mt-5 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-stone-200 text-xs text-slate-400">
+                <tr className="border-b border-stone-200 text-xs text-slate-500">
                   <th className="py-2.5 pr-4 font-medium">Catégorie</th>
                   <th className="py-2.5 pr-4 font-medium">Diagnostic principal</th>
                   <th className="py-2.5 pr-4 font-medium">Indicateur clé</th>
@@ -845,62 +845,62 @@ export const DashboardPage: React.FC = () => {
               <tbody className="divide-y divide-stone-100">
                 {personalityHistory.map((item) => (
                   <tr key={item.id} className="hover:bg-rose-400/10">
-                    <td className="py-3 pr-4 font-semibold text-rose-200">Personnalité</td>
-                    <td className="py-3 pr-4 text-slate-100">{item.dominantArchetype}</td>
-                    <td className="py-3 pr-4 font-mono text-xs font-semibold text-indigo-200 tabular-nums">
+                    <td className="py-3 pr-4 font-semibold text-rose-700">Personnalité</td>
+                    <td className="py-3 pr-4 text-slate-800">{item.dominantArchetype}</td>
+                    <td className="py-3 pr-4 font-mono text-xs font-semibold text-indigo-700 tabular-nums">
                       Créativité {item.traits.creativity} % · Empathie {item.traits.empathy} %
                     </td>
-                    <td className="py-3 text-right font-mono text-xs text-slate-400 tabular-nums">
+                    <td className="py-3 text-right font-mono text-xs text-slate-500 tabular-nums">
                       {new Date(item.createdAt).toLocaleDateString('fr-FR')}
                     </td>
                   </tr>
                 ))}
                 {quoteHistory.map((item) => (
                   <tr key={item.id} className="hover:bg-amber-400/10">
-                    <td className="py-3 pr-4 font-semibold text-amber-200">Citations &amp; Valeurs</td>
-                    <td className="py-3 pr-4 text-slate-100">{item.valueArchetype}</td>
-                    <td className="py-3 pr-4 font-mono text-xs font-semibold text-amber-200 tabular-nums">
+                    <td className="py-3 pr-4 font-semibold text-amber-700">Citations &amp; Valeurs</td>
+                    <td className="py-3 pr-4 text-slate-800">{item.valueArchetype}</td>
+                    <td className="py-3 pr-4 font-mono text-xs font-semibold text-amber-700 tabular-nums">
                       {item.selectedQuoteIds.length} citations choisies
                     </td>
-                    <td className="py-3 text-right font-mono text-xs text-slate-400 tabular-nums">
+                    <td className="py-3 text-right font-mono text-xs text-slate-500 tabular-nums">
                       {new Date(item.createdAt).toLocaleDateString('fr-FR')}
                     </td>
                   </tr>
                 ))}
                 {academicHistory.map((item) => (
                   <tr key={item.id} className="hover:bg-emerald-400/10">
-                    <td className="py-3 pr-4 font-semibold text-emerald-200">Orientation Scolaire</td>
-                    <td className="py-3 pr-4 text-slate-100">{item.orientations[0]?.career}</td>
-                    <td className="py-3 pr-4 font-mono text-xs font-semibold text-emerald-200 tabular-nums">
+                    <td className="py-3 pr-4 font-semibold text-emerald-700">Orientation Scolaire</td>
+                    <td className="py-3 pr-4 text-slate-800">{item.orientations[0]?.career}</td>
+                    <td className="py-3 pr-4 font-mono text-xs font-semibold text-emerald-700 tabular-nums">
                       Pertinence {item.orientations[0]?.relevance} %
                     </td>
-                    <td className="py-3 text-right font-mono text-xs text-slate-400 tabular-nums">
+                    <td className="py-3 text-right font-mono text-xs text-slate-500 tabular-nums">
                       {new Date(item.createdAt).toLocaleDateString('fr-FR')}
                     </td>
                   </tr>
                 ))}
                 {cognitiveHistory.map((item) => (
                   <tr key={item.id} className="hover:bg-sky-400/10">
-                    <td className="py-3 pr-4 font-semibold text-sky-200">Mini-Test Cognitif</td>
-                    <td className="py-3 pr-4 text-slate-100">{item.profileLabel}</td>
-                    <td className="py-3 pr-4 font-mono text-xs font-semibold text-sky-200 tabular-nums">
+                    <td className="py-3 pr-4 font-semibold text-sky-700">Mini-Test Cognitif</td>
+                    <td className="py-3 pr-4 text-slate-800">{item.profileLabel}</td>
+                    <td className="py-3 pr-4 font-mono text-xs font-semibold text-sky-700 tabular-nums">
                       Indice {item.overallScore} / 100 ({item.elapsedSeconds}s)
                     </td>
-                    <td className="py-3 text-right font-mono text-xs text-slate-400 tabular-nums">
+                    <td className="py-3 text-right font-mono text-xs text-slate-500 tabular-nums">
                       {new Date(item.createdAt).toLocaleDateString('fr-FR')}
                     </td>
                   </tr>
                 ))}
                 {astroChecks.map((item) => (
                   <tr key={item.id} className="hover:bg-indigo-400/10">
-                    <td className="py-3 pr-4 font-semibold text-indigo-200">Compatibilité Astrale</td>
-                    <td className="py-3 pr-4 text-slate-100">
+                    <td className="py-3 pr-4 font-semibold text-indigo-700">Compatibilité Astrale</td>
+                    <td className="py-3 pr-4 text-slate-800">
                       Duo avec {item.partnerName} ({item.partnerSign})
                     </td>
-                    <td className="py-3 pr-4 font-mono text-xs font-semibold text-indigo-200 tabular-nums">
+                    <td className="py-3 pr-4 font-mono text-xs font-semibold text-indigo-700 tabular-nums">
                       Amour {item.romanticScore} % · Amitié {item.friendshipScore} %
                     </td>
-                    <td className="py-3 text-right font-mono text-xs text-slate-400 tabular-nums">
+                    <td className="py-3 text-right font-mono text-xs text-slate-500 tabular-nums">
                       {new Date(item.createdAt).toLocaleDateString('fr-FR')}
                     </td>
                   </tr>

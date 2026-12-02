@@ -54,9 +54,9 @@ export const AnimatedBackdrop: React.FC<AnimatedBackdropProps> = ({
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
     >
       {/* Ciel bleu nuit profond */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#030612] via-[#070D24] to-[#0A1230]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#ffffff] via-[#fdfbf6] to-[#f7f3e9]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_45%_at_50%_-5%,rgba(245,200,107,0.13),transparent_70%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_50%_at_85%_110%,rgba(67,56,202,0.22),transparent_70%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_50%_at_85%_110%,rgba(99,102,241,0.07),transparent_70%)]" />
 
       {/* Champ d'étoiles scintillantes */}
       <div className={`absolute inset-0 ${starOpacity}`}>
@@ -156,7 +156,7 @@ export const AnimatedBackdrop: React.FC<AnimatedBackdropProps> = ({
 
       {/* Voile nuit léger : garantit la lisibilité du contenu au premier plan */}
       <div className="absolute inset-0 bg-[#04060F]/25" />
-      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#050914]/70 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#f7f3e9]/70 to-transparent" />
     </div>
   );
 };

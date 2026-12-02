@@ -5,25 +5,27 @@
   --font-display: "Fraunces", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* ASTROLIA — palette « nuit étoilée » */
-  --color-night-950: #04060f;
-  --color-night-900: #050914;
-  --color-night-850: #070d24;
-  --color-night-800: #0b1330;
-  --color-night-700: #111c42;
-  --color-night-600: #1a2a5e;
+  /* ASTROLIA — palette « jour lumineux » (fond blanc demandé par Marilyne le 2026-12-02) */
+  --color-night-950: #e9e5d8;
+  --color-night-900: #f4f1e8;
+  --color-night-850: #faf8f2;
+  --color-night-800: #ffffff;
+  --color-night-700: #f1ede1;
+  --color-night-600: #e3ddcb;
   --color-gold-200: #fde9b8;
   --color-gold-300: #f9d976;
   --color-gold-400: #f5c86b;
   --color-gold-500: #e8a93d;
+  --color-gold-600: #b97f1f;
+  --color-gold-700: #8a5f13;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    color: #e9ecf8;
-    background-color: #050914;
+    color: #262b3a;
+    background-color: #fdfcf9;
     overflow-x: hidden;
     max-width: 100vw;
     -webkit-text-size-adjust: 100%;
@@ -32,7 +34,7 @@
   body {
     overflow-x: hidden;
     max-width: 100vw;
-    background-color: #050914;
+    background-color: #fdfcf9;
   }
 
   h1, h2, h3, .font-editorial {
@@ -55,8 +57,8 @@
 .field-sky {
   min-height: 44px;
   border-radius: 0.75rem;
-  background: linear-gradient(135deg, rgba(26, 42, 94, 0.55), rgba(9, 14, 34, 0.92));
-  color: #eef1ff;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), #ffffff);
+  color: #262b3a;
   transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
 .field-rose::placeholder,
@@ -64,41 +66,41 @@
 .field-indigo::placeholder,
 .field-emerald::placeholder,
 .field-sky::placeholder {
-  color: rgba(203, 213, 245, 0.42);
+  color: rgba(71, 85, 105, 0.45);
 }
 .field-rose { border: 1.5px solid rgba(251, 113, 133, 0.55); }
 .field-rose:focus {
   outline: none;
   border-color: #fb7185;
-  background: #0b1330;
+  background: #ffffff;
   box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.25);
 }
 .field-amber { border: 1.5px solid rgba(245, 200, 107, 0.55); }
 .field-amber:focus {
   outline: none;
   border-color: #f5c86b;
-  background: #0b1330;
+  background: #ffffff;
   box-shadow: 0 0 0 3px rgba(245, 200, 107, 0.25);
 }
 .field-indigo { border: 1.5px solid rgba(129, 140, 248, 0.55); }
 .field-indigo:focus {
   outline: none;
   border-color: #818cf8;
-  background: #0b1330;
+  background: #ffffff;
   box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.25);
 }
 .field-emerald { border: 1.5px solid rgba(52, 211, 153, 0.5); }
 .field-emerald:focus {
   outline: none;
   border-color: #34d399;
-  background: #0b1330;
+  background: #ffffff;
   box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);
 }
 .field-sky { border: 1.5px solid rgba(56, 189, 248, 0.5); }
 .field-sky:focus {
   outline: none;
   border-color: #38bdf8;
-  background: #0b1330;
+  background: #ffffff;
   box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
 }
 

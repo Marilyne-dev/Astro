@@ -124,26 +124,26 @@ export const NatalChartSection: React.FC = () => {
       className="overflow-hidden rounded-2xl border border-amber-300/40 bg-night-800/85 backdrop-blur-xs"
     >
       <div className="p-5 sm:p-8">
-        <p className="text-xs font-semibold text-gold-300">
+        <p className="text-xs font-semibold text-gold-700">
           Thème Natal Complet · Calcul Astronomique Réel
         </p>
-        <h2 className="mt-1 font-editorial text-xl font-semibold text-slate-50 sm:text-2xl">
+        <h2 className="mt-1 font-editorial text-xl font-semibold text-slate-900 sm:text-2xl">
           Votre carte du ciel de naissance : Ascendant, Lune, planètes &amp; maisons
         </h2>
-        <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-300">
-          Indiquez votre <strong className="text-slate-100">date</strong>, votre{' '}
-          <strong className="text-slate-100">heure</strong> et votre{' '}
-          <strong className="text-slate-100">lieu de naissance</strong> : ASTROLIA calcule les
+        <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-600">
+          Indiquez votre <strong className="text-slate-800">date</strong>, votre{' '}
+          <strong className="text-slate-800">heure</strong> et votre{' '}
+          <strong className="text-slate-800">lieu de naissance</strong> : ASTROLIA calcule les
           positions exactes du Soleil, de la Lune et des planètes à cet instant précis, ainsi que
           votre ascendant et vos maisons (système simplifié de maisons égales).
         </p>
 
         <form
           onSubmit={handleCompute}
-          className="mt-6 grid grid-cols-1 gap-4 rounded-xl border border-white/10 bg-night-850/80 p-4 sm:grid-cols-2 lg:grid-cols-4 sm:p-5"
+          className="mt-6 grid grid-cols-1 gap-4 rounded-xl border border-slate-900/10 bg-night-850/80 p-4 sm:grid-cols-2 lg:grid-cols-4 sm:p-5"
         >
           <div>
-            <label htmlFor="natal-date" className="block text-xs font-semibold text-amber-200">
+            <label htmlFor="natal-date" className="block text-xs font-semibold text-amber-700">
               Date de naissance
             </label>
             <input
@@ -156,7 +156,7 @@ export const NatalChartSection: React.FC = () => {
             />
           </div>
           <div>
-            <label htmlFor="natal-time" className="flex items-center gap-1.5 text-xs font-semibold text-rose-200">
+            <label htmlFor="natal-time" className="flex items-center gap-1.5 text-xs font-semibold text-rose-700">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               Heure de naissance (locale)
             </label>
@@ -170,7 +170,7 @@ export const NatalChartSection: React.FC = () => {
             />
           </div>
           <div>
-            <label htmlFor="natal-place" className="flex items-center gap-1.5 text-xs font-semibold text-emerald-200">
+            <label htmlFor="natal-place" className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
               <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
               Lieu de naissance
             </label>
@@ -192,7 +192,7 @@ export const NatalChartSection: React.FC = () => {
           </div>
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label htmlFor="natal-lat" className="block text-xs font-semibold text-slate-300">
+              <label htmlFor="natal-lat" className="block text-xs font-semibold text-slate-600">
                 Latitude
               </label>
               <input
@@ -205,7 +205,7 @@ export const NatalChartSection: React.FC = () => {
               />
             </div>
             <div>
-              <label htmlFor="natal-lon" className="block text-xs font-semibold text-slate-300">
+              <label htmlFor="natal-lon" className="block text-xs font-semibold text-slate-600">
                 Longitude
               </label>
               <input
@@ -218,7 +218,7 @@ export const NatalChartSection: React.FC = () => {
               />
             </div>
             <div>
-              <label htmlFor="natal-offset" className="block text-xs font-semibold text-slate-300">
+              <label htmlFor="natal-offset" className="block text-xs font-semibold text-slate-600">
                 UTC (min)
               </label>
               <input
@@ -237,7 +237,7 @@ export const NatalChartSection: React.FC = () => {
               whileHover={{ y: -2, scale: 1.01 }}
               whileTap={{ scale: 0.98 }}
               transition={{ duration: 0.15, ease: EDITORIAL_EASE }}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-night-800/850 via-gold-500 to-rose-700 px-5 py-2.5 text-xs font-bold text-night-950 hover:opacity-95 transition-opacity whitespace-nowrap sm:w-auto"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-600 via-gold-500 to-rose-700 px-5 py-2.5 text-xs font-bold text-white hover:opacity-95 transition-opacity whitespace-nowrap sm:w-auto"
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               <span>Calculer mon thème natal complet</span>
@@ -248,12 +248,12 @@ export const NatalChartSection: React.FC = () => {
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={handleSaveToProfile}
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-amber-300/40 bg-amber-400/10 px-4 py-2.5 text-xs font-semibold text-amber-100 hover:bg-amber-400/20 whitespace-nowrap sm:w-auto"
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-amber-300/40 bg-amber-400/10 px-4 py-2.5 text-xs font-semibold text-amber-800 hover:bg-amber-400/20 whitespace-nowrap sm:w-auto"
               >
                 {savedNotice ? 'Enregistré dans mon profil ✓' : 'Enregistrer ces données dans mon profil'}
               </motion.button>
             )}
-            <p className="text-[11px] leading-relaxed text-slate-400">
+            <p className="text-[11px] leading-relaxed text-slate-500">
               Coordonnées et fuseau standard du lieu sont préremplis et ajustables (l’heure d’été
               historique n’est pas prise en compte : une marge de quelques minutes est possible
               pour l’ascendant).
@@ -270,12 +270,12 @@ export const NatalChartSection: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.4, ease: EDITORIAL_EASE }}
-            className="border-t border-white/10 p-5 sm:p-8"
+            className="border-t border-slate-900/10 p-5 sm:p-8"
           >
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
               <div className="lg:col-span-5">
                 <ZodiacWheel chart={chart} className="mx-auto w-full max-w-[430px]" />
-                <p className="mt-3 text-center text-xs text-slate-400">
+                <p className="mt-3 text-center text-xs text-slate-500">
                   Né(e) le {chart.birthDate} à {chart.birthTime} · {chart.placeName} · Milieu du
                   Ciel en {chart.midheavenSign}
                 </p>
@@ -286,18 +286,18 @@ export const NatalChartSection: React.FC = () => {
                   <motion.div
                     key={card.title}
                     whileHover={{ y: -2, transition: { duration: 0.16, ease: EDITORIAL_EASE } }}
-                    className="rounded-xl border border-white/10 bg-night-850/70 p-4"
+                    className="rounded-xl border border-slate-900/10 bg-night-850/70 p-4"
                   >
                     <div className="flex items-center gap-2.5">
-                      <card.icon className="h-5 w-5 text-gold-300" aria-hidden="true" />
+                      <card.icon className="h-5 w-5 text-gold-700" aria-hidden="true" />
                       <div>
-                        <p className="font-editorial text-base font-semibold text-slate-50">
+                        <p className="font-editorial text-base font-semibold text-slate-900">
                           {card.title}
                         </p>
-                        <p className="text-[11px] font-medium text-slate-400">{card.subtitle}</p>
+                        <p className="text-[11px] font-medium text-slate-500">{card.subtitle}</p>
                       </div>
                     </div>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-300">{card.text}</p>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-600">{card.text}</p>
                   </motion.div>
                 ))}
               </div>
@@ -312,25 +312,25 @@ export const NatalChartSection: React.FC = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.15 + idx * 0.07, duration: 0.35, ease: EDITORIAL_EASE }}
                   whileHover={{ y: -3, transition: { duration: 0.16, ease: EDITORIAL_EASE } }}
-                  className="rounded-xl border border-white/10 bg-gradient-to-br from-night-700/60 via-night-850/80 to-night-900/90 p-4"
+                  className="rounded-xl border border-slate-900/10 bg-gradient-to-br from-night-700/60 via-night-850/80 to-night-900/90 p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="flex items-center gap-2 font-editorial text-base font-semibold text-slate-50">
-                      <span className="text-xl text-gold-300" aria-hidden="true">
+                    <p className="flex items-center gap-2 font-editorial text-base font-semibold text-slate-900">
+                      <span className="text-xl text-gold-700" aria-hidden="true">
                         {planet.glyph}
                       </span>
                       {planet.label}
                     </p>
                     {planet.retrograde && (
-                      <span className="rounded-full border border-rose-300/40 bg-rose-400/10 px-2 py-0.5 text-[10px] font-semibold text-rose-200">
+                      <span className="rounded-full border border-rose-300/40 bg-rose-400/10 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
                         Rétrograde ℞
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 font-mono text-xs font-semibold text-gold-200 tabular-nums">
+                  <p className="mt-1 font-mono text-xs font-semibold text-gold-600 tabular-nums">
                     {planet.sign} · {formatDegree(planet.degreeInSign)} · Maison {planet.house}
                   </p>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                  <p className="mt-2 text-xs leading-relaxed text-slate-600">
                     {planet.interpretation}
                   </p>
                 </motion.div>
@@ -338,17 +338,17 @@ export const NatalChartSection: React.FC = () => {
             </div>
 
             {/* Maisons égales */}
-            <div className="mt-6 rounded-xl border border-white/10 bg-night-850/70 p-4">
-              <p className="text-xs font-semibold text-gold-300">
+            <div className="mt-6 rounded-xl border border-slate-900/10 bg-night-850/70 p-4">
+              <p className="text-xs font-semibold text-gold-700">
                 Vos 12 maisons (système simplifié de maisons égales, à partir de l’ascendant)
               </p>
               <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {chart.houses.map((house) => (
-                  <p key={house.house} className="text-xs text-slate-300">
-                    <span className="font-mono font-bold text-slate-100 tabular-nums">
+                  <p key={house.house} className="text-xs text-slate-600">
+                    <span className="font-mono font-bold text-slate-800 tabular-nums">
                       M{house.house}
                     </span>{' '}
-                    · <span className="font-semibold text-amber-200">{house.sign}</span> —{' '}
+                    · <span className="font-semibold text-amber-700">{house.sign}</span> —{' '}
                     {house.theme}
                   </p>
                 ))}
@@ -413,7 +413,7 @@ export const AstrologyPage: React.FC = () => {
         </motion.div>
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-900/45 to-transparent" />
         <div className="absolute inset-y-0 left-0 flex flex-col justify-end p-5 text-white sm:p-8">
-          <p className="text-xs font-semibold text-amber-200">
+          <p className="text-xs font-semibold text-amber-700">
             Roue Céleste &amp; Quatre Éléments · Feu · Terre · Air · Eau
           </p>
           <h2 className="mt-1 font-editorial text-xl font-semibold sm:text-3xl">
@@ -432,13 +432,13 @@ export const AstrologyPage: React.FC = () => {
             <div className="flex items-start gap-3.5 sm:gap-4">
               <ZodiacElementCrest element={signDetail.element} className="h-14 w-14 shrink-0 sm:h-16 sm:w-16" />
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-indigo-200">
+                <p className="text-xs font-semibold text-indigo-700">
                   Calcul Automatique par Date de Naissance
                 </p>
-                <h1 className="mt-1 font-editorial text-2xl font-semibold text-slate-50 sm:text-3xl">
+                <h1 className="mt-1 font-editorial text-2xl font-semibold text-slate-900 sm:text-3xl">
                   Signe {signDetail.name} {signDetail.symbol} · Élément {signDetail.element}
                 </h1>
-                <p className="mt-1 text-xs font-medium text-slate-300">
+                <p className="mt-1 text-xs font-medium text-slate-600">
                   {signDetail.dateRange} · Planète maîtresse : {signDetail.rulingPlanet}
                 </p>
               </div>
@@ -448,7 +448,7 @@ export const AstrologyPage: React.FC = () => {
               <div className="mt-4 max-w-xs">
                 <label
                   htmlFor="guest-birthdate"
-                  className="block text-xs font-semibold text-amber-100"
+                  className="block text-xs font-semibold text-amber-800"
                 >
                   Tester avec votre date de naissance :
                 </label>
@@ -462,15 +462,15 @@ export const AstrologyPage: React.FC = () => {
               </div>
             )}
 
-            <p className="mt-5 text-sm leading-relaxed text-slate-100">{signDetail.summary}</p>
+            <p className="mt-5 text-sm leading-relaxed text-slate-800">{signDetail.summary}</p>
 
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <motion.div
                 whileHover={{ y: -2, transition: { duration: 0.16, ease: EDITORIAL_EASE } }}
                 className="rounded-xl border border-emerald-300/40 bg-night-800/85 p-4"
               >
-                <p className="text-xs font-semibold text-emerald-100">Forces typiques</p>
-                <ul className="mt-2 space-y-1 text-xs text-slate-200">
+                <p className="text-xs font-semibold text-emerald-800">Forces typiques</p>
+                <ul className="mt-2 space-y-1 text-xs text-slate-700">
                   {signDetail.strengths.map((s) => (
                     <li key={s}>• {s}</li>
                   ))}
@@ -480,8 +480,8 @@ export const AstrologyPage: React.FC = () => {
                 whileHover={{ y: -2, transition: { duration: 0.16, ease: EDITORIAL_EASE } }}
                 className="rounded-xl border border-rose-300/40 bg-night-800/85 p-4"
               >
-                <p className="text-xs font-semibold text-rose-100">Défis d’équilibre</p>
-                <ul className="mt-2 space-y-1 text-xs text-slate-200">
+                <p className="text-xs font-semibold text-rose-800">Défis d’équilibre</p>
+                <ul className="mt-2 space-y-1 text-xs text-slate-700">
                   {signDetail.challenges.map((c) => (
                     <li key={c}>• {c}</li>
                   ))}
@@ -490,10 +490,10 @@ export const AstrologyPage: React.FC = () => {
             </div>
 
             <div className="mt-5 rounded-xl border border-amber-300/40 bg-night-800/85 p-4">
-              <p className="text-xs font-semibold text-amber-100">
+              <p className="text-xs font-semibold text-amber-800">
                 Conseil astrologique personnalisé
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-slate-200">
+              <p className="mt-1 text-xs leading-relaxed text-slate-700">
                 {signDetail.personalizedAdvice}
               </p>
             </div>
@@ -510,13 +510,13 @@ export const AstrologyPage: React.FC = () => {
                 <Users className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Rejoindre la Communauté des {signDetail.name}</span>
               </motion.button>
-              <span className="text-xs font-medium text-slate-200">
+              <span className="text-xs font-medium text-slate-700">
                 Affinités naturelles : {signDetail.naturalMatches.join(' · ')}
               </span>
             </div>
           </div>
 
-          <div className="group min-h-[280px] overflow-hidden border-t border-white/10 lg:col-span-5 lg:border-t-0 lg:border-l">
+          <div className="group min-h-[280px] overflow-hidden border-t border-slate-900/10 lg:col-span-5 lg:border-t-0 lg:border-l">
             <SmartImage
               src={IMAGES.astro}
               alt="Carte céleste dorée et sphère armillaire"
@@ -536,11 +536,11 @@ export const AstrologyPage: React.FC = () => {
       >
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold text-rose-200">Duo Astral &amp; Affinités</p>
-            <h2 className="mt-1 font-editorial text-xl font-semibold text-slate-50 sm:text-2xl">
+            <p className="text-xs font-semibold text-rose-700">Duo Astral &amp; Affinités</p>
+            <h2 className="mt-1 font-editorial text-xl font-semibold text-slate-900 sm:text-2xl">
               Calculateur de Compatibilité Amoureuse &amp; Amicale
             </h2>
-            <p className="mt-1 text-sm text-slate-300">
+            <p className="mt-1 text-sm text-slate-600">
               Indiquez le prénom et la date de naissance d’un partenaire ou d’un ami pour analyser
               la dynamique entre vos deux signes.
             </p>
@@ -561,7 +561,7 @@ export const AstrologyPage: React.FC = () => {
           <div>
             <label
               htmlFor="partner-name"
-              className="block text-xs font-semibold text-rose-100"
+              className="block text-xs font-semibold text-rose-800"
             >
               Prénom de la personne
             </label>
@@ -577,7 +577,7 @@ export const AstrologyPage: React.FC = () => {
           <div>
             <label
               htmlFor="partner-birthdate"
-              className="block text-xs font-semibold text-indigo-100"
+              className="block text-xs font-semibold text-indigo-800"
             >
               Date de naissance complète
             </label>
@@ -598,7 +598,7 @@ export const AstrologyPage: React.FC = () => {
               transition={{ duration: 0.15, ease: EDITORIAL_EASE }}
               className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-700 via-pink-700 to-indigo-900 px-5 py-2.5 text-xs font-semibold text-white hover:opacity-95 transition-opacity whitespace-nowrap"
             >
-              <Heart className="h-4 w-4 text-amber-200" aria-hidden="true" />
+              <Heart className="h-4 w-4 text-amber-700" aria-hidden="true" />
               <span>Analyser notre compatibilité</span>
             </motion.button>
           </div>
@@ -618,47 +618,47 @@ export const AstrologyPage: React.FC = () => {
                 <div className="p-6 lg:col-span-8">
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
-                      <p className="text-xs font-semibold text-rose-200">
+                      <p className="text-xs font-semibold text-rose-700">
                         {activeSign} × {currentMatch.partnerSign} ({currentMatch.partnerName})
                       </p>
-                      <h3 className="mt-1 font-editorial text-xl font-semibold text-slate-50">
+                      <h3 className="mt-1 font-editorial text-xl font-semibold text-slate-900">
                         {currentMatch.dynamicTitle}
                       </h3>
                     </div>
                     <div className="grid grid-cols-2 gap-3 sm:flex sm:items-center sm:gap-5 sm:shrink-0">
                       <div className="rounded-xl border border-rose-300/40 bg-rose-400/10 px-3 py-2 sm:px-3.5">
-                        <p className="text-[11px] font-medium text-rose-200">Harmonie Amoureuse</p>
-                        <p className="font-mono text-xl font-bold text-rose-100 tabular-nums sm:text-2xl">
+                        <p className="text-[11px] font-medium text-rose-700">Harmonie Amoureuse</p>
+                        <p className="font-mono text-xl font-bold text-rose-800 tabular-nums sm:text-2xl">
                           {currentMatch.romanticScore} %
                         </p>
                       </div>
                       <div className="rounded-xl border border-emerald-300/40 bg-emerald-400/10 px-3 py-2 sm:px-3.5">
-                        <p className="text-[11px] font-medium text-emerald-200">Complicité Amicale</p>
-                        <p className="font-mono text-xl font-bold text-emerald-100 tabular-nums sm:text-2xl">
+                        <p className="text-[11px] font-medium text-emerald-700">Complicité Amicale</p>
+                        <p className="font-mono text-xl font-bold text-emerald-800 tabular-nums sm:text-2xl">
                           {currentMatch.friendshipScore} %
                         </p>
                       </div>
                     </div>
                   </div>
 
-                  <p className="mt-4 text-sm leading-relaxed text-slate-200">
+                  <p className="mt-4 text-sm leading-relaxed text-slate-700">
                     {currentMatch.explanation}
                   </p>
 
-                  <div className="mt-5 grid grid-cols-1 gap-4 border-t border-white/10 pt-4 sm:grid-cols-2">
+                  <div className="mt-5 grid grid-cols-1 gap-4 border-t border-slate-900/10 pt-4 sm:grid-cols-2">
                     <div>
-                      <p className="text-xs font-semibold text-emerald-200">Points d’harmonie</p>
-                      <ul className="mt-1.5 space-y-1 text-xs text-slate-200">
+                      <p className="text-xs font-semibold text-emerald-700">Points d’harmonie</p>
+                      <ul className="mt-1.5 space-y-1 text-xs text-slate-700">
                         {currentMatch.synergies.map((syn) => (
                           <li key={syn}>• {syn}</li>
                         ))}
                       </ul>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-amber-200">
+                      <p className="text-xs font-semibold text-amber-700">
                         Point d’attention constructif
                       </p>
-                      <ul className="mt-1.5 space-y-1 text-xs text-slate-200">
+                      <ul className="mt-1.5 space-y-1 text-xs text-slate-700">
                         {currentMatch.watchouts.map((w) => (
                           <li key={w}>• {w}</li>
                         ))}
@@ -740,13 +740,13 @@ export const AcademicOrientationPage: React.FC = () => {
           <div className="flex flex-col justify-between p-5 sm:p-8 lg:col-span-8">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold text-emerald-200">
+                <p className="text-xs font-semibold text-emerald-700">
                   Performances Scolaires &amp; Orientations Académiques
                 </p>
-                <h1 className="mt-1 font-editorial text-2xl font-semibold text-slate-50 sm:text-3xl">
+                <h1 className="mt-1 font-editorial text-2xl font-semibold text-slate-900 sm:text-3xl">
                   Révélez vos aptitudes académiques et pistes de métiers
                 </h1>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
                   Indiquez vos tranches de notes habituelles dans chaque discipline : notre moteur
                   identifie vos pôles d’excellence et calcule le pourcentage de pertinence par
                   filière.
@@ -764,7 +764,7 @@ export const AcademicOrientationPage: React.FC = () => {
           </div>
         </div>
 
-        <form onSubmit={handleAnalyze} className="border-t border-white/10 p-5 sm:p-8 space-y-4">
+        <form onSubmit={handleAnalyze} className="border-t border-slate-900/10 p-5 sm:p-8 space-y-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {ACADEMIC_SUBJECTS.map((subj, idx) => (
               <motion.div
@@ -776,7 +776,7 @@ export const AcademicOrientationPage: React.FC = () => {
               >
                 <label
                   htmlFor={`grade-${subj.key}`}
-                  className="text-sm font-semibold text-slate-50"
+                  className="text-sm font-semibold text-slate-900"
                 >
                   {subj.label}
                 </label>
@@ -806,7 +806,7 @@ export const AcademicOrientationPage: React.FC = () => {
               transition={{ duration: 0.15, ease: EDITORIAL_EASE }}
               className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-800 via-teal-800 to-indigo-900 px-6 py-2.5 text-xs font-semibold text-white hover:opacity-95 transition-opacity whitespace-nowrap sm:w-auto"
             >
-              <Sparkles className="h-4 w-4 text-amber-200" aria-hidden="true" />
+              <Sparkles className="h-4 w-4 text-amber-700" aria-hidden="true" />
               <span>Analyser mes aptitudes &amp; orientations</span>
             </motion.button>
           </div>
@@ -824,10 +824,10 @@ export const AcademicOrientationPage: React.FC = () => {
             className="grid grid-cols-1 gap-8 lg:grid-cols-12"
           >
             <div className="rounded-2xl border border-emerald-300/40 bg-gradient-to-br from-night-800/85 to-white p-7 lg:col-span-5">
-              <h2 className="font-editorial text-xl font-semibold text-emerald-100">
+              <h2 className="font-editorial text-xl font-semibold text-emerald-800">
                 Aptitudes Détectées
               </h2>
-              <ul className="mt-4 space-y-3 text-sm text-slate-100">
+              <ul className="mt-4 space-y-3 text-sm text-slate-800">
                 {result.aptitudes.map((apt, idx) => {
                   const aptColors = [
                     'border-emerald-300/40 bg-night-800/85',
@@ -848,8 +848,8 @@ export const AcademicOrientationPage: React.FC = () => {
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-night-800/85 p-7 lg:col-span-7">
-              <h2 className="font-editorial text-xl font-semibold text-slate-50">
+            <div className="rounded-2xl border border-slate-900/10 bg-night-800/85 p-7 lg:col-span-7">
+              <h2 className="font-editorial text-xl font-semibold text-slate-900">
                 Pistes d’Orientation Professionnelle &amp; Académique
               </h2>
               <div className="mt-5 space-y-4">
@@ -863,16 +863,16 @@ export const AcademicOrientationPage: React.FC = () => {
                   return (
                     <div
                       key={o.career}
-                      className="border-b border-white/10 pb-4 last:border-b-0 last:pb-0"
+                      className="border-b border-slate-900/10 pb-4 last:border-b-0 last:pb-0"
                     >
                       <div className="flex items-baseline justify-between gap-2">
-                        <p className="text-sm font-semibold text-slate-50">{o.career}</p>
-                        <span className="font-mono text-xs font-bold text-indigo-200 tabular-nums shrink-0">
+                        <p className="text-sm font-semibold text-slate-900">{o.career}</p>
+                        <span className="font-mono text-xs font-bold text-indigo-700 tabular-nums shrink-0">
                           Pertinence : {o.relevance} %
                         </span>
                       </div>
-                      <p className="mt-0.5 text-xs font-medium text-emerald-200">{o.field}</p>
-                      <p className="mt-1 text-xs text-slate-300">{o.explanation}</p>
+                      <p className="mt-0.5 text-xs font-medium text-emerald-700">{o.field}</p>
+                      <p className="mt-1 text-xs text-slate-600">{o.explanation}</p>
                       <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-night-700/60">
                         <AnimatedBarFill
                           percent={o.relevance}

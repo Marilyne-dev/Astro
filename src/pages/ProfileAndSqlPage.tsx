@@ -35,9 +35,9 @@ export const ProfilePrivacyPage: React.FC = () => {
         variants={scaleInVariants}
         initial="hidden"
         animate="visible"
-        className="rounded-2xl border border-white/10 bg-night-800/85 p-8"
+        className="rounded-2xl border border-slate-900/10 bg-night-800/85 p-8"
       >
-        <h1 className="font-editorial text-2xl font-semibold text-slate-50">
+        <h1 className="font-editorial text-2xl font-semibold text-slate-900">
           Connectez-vous pour gérer votre profil et vos paramètres de confidentialité.
         </h1>
         <div className="mt-5 flex gap-3">
@@ -55,7 +55,7 @@ export const ProfilePrivacyPage: React.FC = () => {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={loginDemo}
-            className="rounded-lg border border-white/15 px-5 py-2.5 text-xs font-semibold text-slate-100"
+            className="rounded-lg border border-slate-900/15 px-5 py-2.5 text-xs font-semibold text-slate-800"
           >
             Charger le profil démo
           </motion.button>
@@ -123,7 +123,7 @@ export const ProfilePrivacyPage: React.FC = () => {
           <div className="absolute inset-0 flex items-center gap-3.5 p-5 text-white sm:p-7">
             <ZodiacElementCrest element={signDetail.element} className="h-14 w-14 shrink-0" />
             <div>
-              <p className="text-xs font-semibold text-amber-200">
+              <p className="text-xs font-semibold text-amber-700">
                 Gestion du Profil · Synchronisation Automatique ({user.zodiacSign} {signDetail.symbol})
               </p>
               <h1 className="mt-0.5 font-editorial text-xl font-semibold sm:text-3xl">
@@ -136,7 +136,7 @@ export const ProfilePrivacyPage: React.FC = () => {
         <form onSubmit={handleSaveProfile} className="p-5 sm:p-8 space-y-5">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
             <div>
-              <label htmlFor="prof-name" className="block text-xs font-semibold text-rose-100">
+              <label htmlFor="prof-name" className="block text-xs font-semibold text-rose-800">
                 Prénom
               </label>
               <input
@@ -149,7 +149,7 @@ export const ProfilePrivacyPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="prof-birth" className="block text-xs font-semibold text-amber-100">
+              <label htmlFor="prof-birth" className="block text-xs font-semibold text-amber-800">
                 Date de naissance complète
               </label>
               <input
@@ -162,7 +162,7 @@ export const ProfilePrivacyPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="prof-city" className="block text-xs font-semibold text-emerald-100">
+              <label htmlFor="prof-city" className="block text-xs font-semibold text-emerald-800">
                 Ville
               </label>
               <input
@@ -177,7 +177,7 @@ export const ProfilePrivacyPage: React.FC = () => {
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
-              <label htmlFor="prof-birthtime" className="block text-xs font-semibold text-rose-200">
+              <label htmlFor="prof-birthtime" className="block text-xs font-semibold text-rose-700">
                 Heure de naissance (pour le thème natal complet)
               </label>
               <input
@@ -190,7 +190,7 @@ export const ProfilePrivacyPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="prof-birthplace" className="block text-xs font-semibold text-emerald-200">
+              <label htmlFor="prof-birthplace" className="block text-xs font-semibold text-emerald-700">
                 Lieu de naissance
               </label>
               <select
@@ -214,7 +214,7 @@ export const ProfilePrivacyPage: React.FC = () => {
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
-              <label htmlFor="prof-interests" className="block text-xs font-semibold text-sky-100">
+              <label htmlFor="prof-interests" className="block text-xs font-semibold text-sky-800">
                 Centres d’intérêt (séparés par des virgules)
               </label>
               <input
@@ -227,7 +227,7 @@ export const ProfilePrivacyPage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="prof-goal" className="block text-xs font-semibold text-indigo-100">
+              <label htmlFor="prof-goal" className="block text-xs font-semibold text-indigo-800">
                 Recherche relationnelle
               </label>
               <select
@@ -244,7 +244,7 @@ export const ProfilePrivacyPage: React.FC = () => {
           </div>
 
           <div>
-            <label htmlFor="prof-bio" className="block text-xs font-semibold text-amber-100">
+            <label htmlFor="prof-bio" className="block text-xs font-semibold text-amber-800">
               Présentation personnelle
             </label>
             <textarea
@@ -264,7 +264,7 @@ export const ProfilePrivacyPage: React.FC = () => {
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-200"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700"
                 >
                   <Check className="h-4 w-4" aria-hidden="true" />
                   <span>Profil mis à jour (Signe actuel : {user.zodiacSign}, {user.age} ans)</span>
@@ -275,7 +275,7 @@ export const ProfilePrivacyPage: React.FC = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="text-xs font-medium text-slate-300"
+                  className="text-xs font-medium text-slate-600"
                 >
                   Signe calculé : {user.zodiacSign} · {user.age} ans
                 </motion.span>
@@ -301,8 +301,8 @@ export const ProfilePrivacyPage: React.FC = () => {
         className="rounded-2xl border border-indigo-300/40 bg-night-800/85 p-5 backdrop-blur-xs sm:p-8"
       >
         <div className="flex items-center gap-2.5">
-          <Shield className="h-5 w-5 shrink-0 text-indigo-200" aria-hidden="true" />
-          <h2 className="font-editorial text-lg font-semibold text-slate-50 sm:text-xl">
+          <Shield className="h-5 w-5 shrink-0 text-indigo-700" aria-hidden="true" />
+          <h2 className="font-editorial text-lg font-semibold text-slate-900 sm:text-xl">
             Confidentialité &amp; Visibilité Publique / Privée (Synchronisé RLS Supabase)
           </h2>
         </div>
@@ -342,8 +342,8 @@ export const ProfilePrivacyPage: React.FC = () => {
                 className="flex flex-col justify-between gap-3 py-4 first:pt-0 sm:flex-row sm:items-center sm:gap-4"
               >
                 <div>
-                  <p className="text-sm font-medium text-slate-50">{item.title}</p>
-                  <p className="text-xs text-slate-400">{item.desc}</p>
+                  <p className="text-sm font-medium text-slate-900">{item.title}</p>
+                  <p className="text-xs text-slate-500">{item.desc}</p>
                 </div>
                 <motion.button
                   type="button"
@@ -353,8 +353,8 @@ export const ProfilePrivacyPage: React.FC = () => {
                   onClick={() => togglePrivacyBool(item.key)}
                   className={`inline-flex min-h-[42px] w-fit items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                     active
-                      ? 'border-emerald-600 bg-emerald-400/10 text-emerald-100'
-                      : 'border-rose-300/40 bg-rose-400/10 text-rose-100'
+                      ? 'border-emerald-600 bg-emerald-400/10 text-emerald-800'
+                      : 'border-rose-300/40 bg-rose-400/10 text-rose-800'
                   }`}
                 >
                   {active ? (
@@ -375,10 +375,10 @@ export const ProfilePrivacyPage: React.FC = () => {
 
           <div className="flex flex-col justify-between gap-3 pt-4 sm:flex-row sm:items-center">
             <div>
-              <p className="text-sm font-semibold text-indigo-100">
+              <p className="text-sm font-semibold text-indigo-800">
                 Autorisation des messages privés
               </p>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 Appliqué côté base de données par la policy RLS sur public.private_messages.
               </p>
             </div>
@@ -403,13 +403,13 @@ export const ProfilePrivacyPage: React.FC = () => {
       {/* Comptes bloqués */}
       <motion.section
         variants={fadeUpItemVariants}
-        className="rounded-2xl border border-white/10 bg-night-800/85 p-7"
+        className="rounded-2xl border border-slate-900/10 bg-night-800/85 p-7"
       >
-        <h2 className="font-editorial text-lg font-semibold text-slate-50">
+        <h2 className="font-editorial text-lg font-semibold text-slate-900">
           Utilisateurs Bloqués ({user.blockedUserIds.length})
         </h2>
         {user.blockedUserIds.length === 0 ? (
-          <p className="mt-2 text-xs text-slate-400">
+          <p className="mt-2 text-xs text-slate-500">
             Vous n’avez bloqué aucun membre pour le moment.
           </p>
         ) : (
@@ -419,13 +419,13 @@ export const ProfilePrivacyPage: React.FC = () => {
               return (
                 <li
                   key={id}
-                  className="flex items-center justify-between rounded-xl border border-white/10 bg-night-800/85 px-4 py-2.5 text-sm"
+                  className="flex items-center justify-between rounded-xl border border-slate-900/10 bg-night-800/85 px-4 py-2.5 text-sm"
                 >
                   <span>{found ? `${found.firstName} (${found.zodiacSign})` : id}</span>
                   <button
                     type="button"
                     onClick={() => unblockMember(id)}
-                    className="text-xs font-semibold text-indigo-200 hover:underline"
+                    className="text-xs font-semibold text-indigo-700 hover:underline"
                   >
                     Débloquer
                   </button>

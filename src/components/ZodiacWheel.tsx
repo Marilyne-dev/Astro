@@ -67,16 +67,16 @@ export const ZodiacWheel: React.FC<{ chart: NatalChart; className?: string }> = 
     >
       <defs>
         <radialGradient id="wheel-core" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#111c42" />
-          <stop offset="70%" stopColor="#0b1330" />
-          <stop offset="100%" stopColor="#050914" />
+          <stop offset="0%" stopColor="#fdf9ee" />
+          <stop offset="70%" stopColor="#faf3dd" />
+          <stop offset="100%" stopColor="#f3ead0" />
         </radialGradient>
       </defs>
 
       <circle cx={cx} cy={cy} r={198} fill="url(#wheel-core)" stroke="rgba(245,200,107,0.5)" strokeWidth={1.4} />
       <circle cx={cx} cy={cy} r={150} fill="none" stroke="rgba(245,200,107,0.35)" strokeWidth={1} />
-      <circle cx={cx} cy={cy} r={96} fill="none" stroke="rgba(148,163,216,0.35)" strokeWidth={1} />
-      <circle cx={cx} cy={cy} r={54} fill="rgba(233,236,248,0.04)" stroke="rgba(245,200,107,0.25)" strokeWidth={0.8} />
+      <circle cx={cx} cy={cy} r={96} fill="none" stroke="rgba(100,116,180,0.45)" strokeWidth={1} />
+      <circle cx={cx} cy={cy} r={54} fill="rgba(184,134,11,0.05)" stroke="rgba(245,200,107,0.25)" strokeWidth={0.8} />
 
       {/* Segments des signes */}
       {SIGN_ORDER.map((sign, i) => {
@@ -97,7 +97,7 @@ export const ZodiacWheel: React.FC<{ chart: NatalChart; className?: string }> = 
               textAnchor="middle"
               dominantBaseline="central"
               fontSize={21}
-              fill={sign === chart.ascendantSign ? '#f9d976' : '#e9ecf8'}
+              fill={sign === chart.ascendantSign ? '#b97f1f' : '#43380f'}
             >
               {detail.symbol}
             </text>
@@ -126,7 +126,7 @@ export const ZodiacWheel: React.FC<{ chart: NatalChart; className?: string }> = 
               textAnchor="middle"
               dominantBaseline="central"
               fontSize={11}
-              fill="rgba(203,213,245,0.75)"
+              fill="rgba(90,80,40,0.8)"
               fontWeight={600}
             >
               {house.house}
@@ -146,14 +146,14 @@ export const ZodiacWheel: React.FC<{ chart: NatalChart; className?: string }> = 
             transition={{ delay: 0.35 + idx * 0.12, duration: 0.45, ease: EDITORIAL_EASE }}
             style={{ transformOrigin: `${p.x}px ${p.y}px` }}
           >
-            <circle cx={p.x} cy={p.y} r={13.5} fill="#0b1330" stroke="#f5c86b" strokeWidth={1.2} />
+            <circle cx={p.x} cy={p.y} r={13.5} fill="#fffdf6" stroke="#b97f1f" strokeWidth={1.2} />
             <text
               x={p.x}
               y={p.y + 1}
               textAnchor="middle"
               dominantBaseline="central"
               fontSize={15}
-              fill="#f9d976"
+              fill="#8a5f13"
             >
               {planet.glyph}
             </text>
@@ -163,21 +163,21 @@ export const ZodiacWheel: React.FC<{ chart: NatalChart; className?: string }> = 
       })}
 
       {/* Marqueurs ASC / MC */}
-      <text x={ascPoint.x - 8} y={ascPoint.y} textAnchor="end" dominantBaseline="central" fontSize={13} fontWeight={700} fill="#f9d976">
+      <text x={ascPoint.x - 8} y={ascPoint.y} textAnchor="end" dominantBaseline="central" fontSize={13} fontWeight={700} fill="#b97f1f">
         ASC
       </text>
-      <text x={mcPoint.x} y={mcPoint.y - 10} textAnchor="middle" dominantBaseline="central" fontSize={13} fontWeight={700} fill="#c7d2fe">
+      <text x={mcPoint.x} y={mcPoint.y - 10} textAnchor="middle" dominantBaseline="central" fontSize={13} fontWeight={700} fill="#55579e">
         MC
       </text>
 
       {/* Centre : trio Soleil / Lune / Ascendant */}
-      <text x={cx} y={cy - 14} textAnchor="middle" fontSize={17} fill="#f9d976">
+      <text x={cx} y={cy - 14} textAnchor="middle" fontSize={17} fill="#8a5f13">
         ☉ {chart.sunSign}
       </text>
-      <text x={cx} y={cy + 8} textAnchor="middle" fontSize={13.5} fill="#e9ecf8">
+      <text x={cx} y={cy + 8} textAnchor="middle" fontSize={13.5} fill="#333a4d">
         ☽ {chart.moonSign}
       </text>
-      <text x={cx} y={cy + 28} textAnchor="middle" fontSize={12} fill="rgba(203,213,245,0.85)">
+      <text x={cx} y={cy + 28} textAnchor="middle" fontSize={12} fill="rgba(70,76,96,0.9)">
         ASC {chart.ascendantSign}
       </text>
     </motion.svg>
