@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { User as SupabaseAuthUser } from '@supabase/supabase-js';
 import {
   AcademicResult,
@@ -29,6 +29,37 @@ import {
   getZodiacSign,
 } from '../utils/engines';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import {
+  blockRemoteMember,
+  createRemotePost,
+  ensureRemoteProfile,
+  fetchRemoteBlockedIds,
+  fetchRemoteCommunities,
+  fetchRemoteFriendships,
+  fetchRemoteHistories,
+  fetchRemoteMembers,
+  fetchRemoteMembershipIds,
+  fetchRemoteMessages,
+  fetchRemoteNotifications,
+  fetchRemotePosts,
+  insertRemoteAcademicResult,
+  insertRemoteAstroCheck,
+  insertRemoteCognitiveResult,
+  insertRemotePersonalityResult,
+  insertRemoteQuoteResult,
+  isUuid,
+  joinRemoteCommunity,
+  leaveRemoteCommunity,
+  markRemoteNotificationsRead,
+  reportRemoteMember,
+  reportRemotePost,
+  respondRemoteFriendRequest,
+  sendRemoteFriendRequest,
+  sendRemoteMessage,
+  syncRemoteGamification,
+  unblockRemoteMember,
+  updateRemoteProfile,
+} from '../lib/supabaseData';
 
 const STORAGE_KEY = 'mon_profil_interieur_state_v1';
 
@@ -236,7 +267,7 @@ interface AppContextValue extends PersistedState {
   signInWithSocialProvider: (provider: 'google' | 'facebook') => Promise<{ ok: boolean; message?: string }>;
   loginDemo: () => void;
   signOut: () => Promise<void>;
-  updateProfile: (updates: Partial<Pick<UserProfile, 'firstName' | 'birthDate' | 'city' | 'bio' | 'relationshipGoal' | 'interests'>>) => void;
+  updateProfile: (updates: Partial<Pick<UserProfile, 'firstName' | 'birthDate' | 'birthTime' | 'birthPlaceName' | 'birthLatitude' | 'birthLongitude' | 'birthUtcOffsetMinutes' | 'city' | 'bio' | 'relationshipGoal' | 'interests'>>) => void;
   updatePrivacy: (privacy: PrivacySettings) => void;
   savePersonalityResult: (result: PersonalityResult) => void;
   saveQuoteResult: (result: QuoteReflectionResult) => void;
@@ -250,6 +281,8 @@ interface AppContextValue extends PersistedState {
   reportPost: (postId: string, reason: string) => void;
   sendFriendRequest: (memberId: string, intent: 'friendship' | 'romance') => void;
   acceptFriendRequest: (memberId: string) => void;
+  declineFriendRequest: (memberId: string) => void;
+  reportMember: (memberId: string, reason: string) => void;
   sendPrivateMessage: (memberId: string, content: string) => { ok: boolean; error?: string };
   blockMember: (memberId: string) => void;
   unblockMember: (memberId: string) => void;
@@ -286,18 +319,116 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return 'accueil';
   });
 
+  /* ── Phase 2 : données réelles Supabase ────────────────────────────────
+     authUserIdRef : id du compte Supabase connecté (null en mode démo).
+     remoteMembers : vrais profils publics lus dans Supabase (null = repli
+     sur les membres de démonstration quand aucun compte n’est connecté). */
+  const authUserIdRef = useRef<string | null>(null);
+  const stateRef = useRef<PersistedState>(state);
+  stateRef.current = state;
+  const [remoteMembers, setRemoteMembers] = useState<CommunityMemberProfile[] | null>(null);
+
   useEffect(() => {
     if (!supabase) return;
+    let cancelled = false;
+
+    const loadRemoteData = async (authUser: SupabaseAuthUser) => {
+      const fallback = createAuthenticatedUser(authUser);
+      const profile = (await ensureRemoteProfile(authUser, fallback)) || fallback;
+      if (cancelled) return;
+
+      const [
+        histories,
+        remoteNotifications,
+        membershipIds,
+        blockedIds,
+        remoteFriendships,
+        remoteMessages,
+        members,
+        remoteCommunities,
+      ] = await Promise.all([
+        fetchRemoteHistories(authUser.id),
+        fetchRemoteNotifications(authUser.id),
+        fetchRemoteMembershipIds(authUser.id),
+        fetchRemoteBlockedIds(authUser.id),
+        fetchRemoteFriendships(authUser.id),
+        fetchRemoteMessages(authUser.id),
+        fetchRemoteMembers(authUser.id),
+        fetchRemoteCommunities(),
+      ]);
+      if (cancelled) return;
+
+      const useRemoteCommunities = Boolean(remoteCommunities && remoteCommunities.length > 0);
+      const remotePosts = useRemoteCommunities
+        ? await fetchRemotePosts((remoteCommunities || []).map((c) => c.id))
+        : null;
+      if (cancelled) return;
+
+      // Badges déjà débloqués côté base (best effort, fusionnés ensuite).
+      const gamifiedProfile = { ...profile };
+      await syncRemoteGamification(gamifiedProfile);
+      if (cancelled) return;
+
+      setRemoteMembers(members);
+      setState((prev) => {
+        // Ne jamais écraser une autre session déjà affichée.
+        if (prev.user && prev.user.id !== authUser.id && prev.user.id !== 'demo-user-camille') {
+          return prev;
+        }
+        return {
+          ...prev,
+          user: {
+            ...profile,
+            // Heure/lieu de naissance : conservés localement (pas de colonnes
+            // dédiées en base pour l’instant — voir le SQL Phase 2 fourni).
+            birthTime: prev.user?.birthTime,
+            birthPlaceName: prev.user?.birthPlaceName,
+            birthLatitude: prev.user?.birthLatitude,
+            birthLongitude: prev.user?.birthLongitude,
+            birthUtcOffsetMinutes: prev.user?.birthUtcOffsetMinutes,
+            unlockedBadgeCodes: Array.from(
+              new Set([...profile.unlockedBadgeCodes, ...gamifiedProfile.unlockedBadgeCodes])
+            ),
+            joinedCommunityIds: membershipIds ?? profile.joinedCommunityIds,
+            blockedUserIds: blockedIds ?? profile.blockedUserIds,
+          },
+          personalityHistory: histories?.personalityHistory ?? prev.personalityHistory,
+          quoteHistory: histories?.quoteHistory ?? prev.quoteHistory,
+          academicHistory: histories?.academicHistory ?? prev.academicHistory,
+          cognitiveHistory: histories?.cognitiveHistory ?? prev.cognitiveHistory,
+          astroChecks: histories?.astroChecks ?? prev.astroChecks,
+          notifications: remoteNotifications ?? prev.notifications,
+          communities: useRemoteCommunities ? remoteCommunities! : prev.communities,
+          posts: remotePosts ?? prev.posts,
+          friendships: remoteFriendships ?? prev.friendships,
+          messages: remoteMessages ?? prev.messages,
+        };
+      });
+    };
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session?.user) return;
-      setState((prev) => ({ ...prev, user: createAuthenticatedUser(session.user) }));
+      if (!session?.user) {
+        authUserIdRef.current = null;
+        setRemoteMembers(null);
+        return;
+      }
+      authUserIdRef.current = session.user.id;
+      // Affichage immédiat depuis les métadonnées, puis enrichissement distant.
+      setState((prev) =>
+        prev.user?.id === session.user.id
+          ? prev
+          : { ...prev, user: createAuthenticatedUser(session.user) }
+      );
       setRoute('dashboard');
+      void loadRemoteData(session.user);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      cancelled = true;
+      subscription.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
@@ -443,11 +574,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (isSupabaseConfigured && supabase) {
       await supabase.auth.signOut();
     }
+    authUserIdRef.current = null;
+    setRemoteMembers(null);
     setState((prev) => ({ ...prev, user: null }));
     navigate('accueil');
   };
 
   const updateProfile: AppContextValue['updateProfile'] = (updates) => {
+    const current = stateRef.current.user;
     setState((prev) => {
       if (!prev.user) return prev;
       const nextBirth = updates.birthDate || prev.user.birthDate;
@@ -464,9 +598,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         },
       };
     });
+    // Synchronisation distante (best effort) pour les comptes réels.
+    if (current && authUserIdRef.current === current.id) {
+      const nextBirth = updates.birthDate || current.birthDate;
+      void updateRemoteProfile({
+        ...current,
+        ...updates,
+        birthDate: nextBirth,
+        zodiacSign: getZodiacSign(nextBirth),
+        age: calculateAge(nextBirth),
+      });
+    }
   };
 
   const updatePrivacy: AppContextValue['updatePrivacy'] = (privacy) => {
+    const current = stateRef.current.user;
     setState((prev) => {
       if (!prev.user) return prev;
       return {
@@ -474,6 +620,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         user: { ...prev.user, privacy },
       };
     });
+    if (current && authUserIdRef.current === current.id) {
+      void updateRemoteProfile({ ...current, privacy });
+    }
+  };
+
+  /** Pousse XP + badges vers Supabase après une sauvegarde locale. */
+  const pushGamificationSoon = () => {
+    if (!authUserIdRef.current) return;
+    setTimeout(() => {
+      const latest = stateRef.current.user;
+      if (latest && latest.id === authUserIdRef.current) {
+        void syncRemoteGamification({ ...latest });
+      }
+    }, 0);
   };
 
   const savePersonalityResult = (result: PersonalityResult) => {
@@ -487,6 +647,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         personalityHistory: [result, ...prev.personalityHistory],
       };
     });
+    const uid = authUserIdRef.current;
+    if (uid) {
+      void insertRemotePersonalityResult(uid, result);
+      pushGamificationSoon();
+    }
   };
 
   const saveQuoteResult = (result: QuoteReflectionResult) => {
@@ -500,6 +665,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         quoteHistory: [result, ...prev.quoteHistory],
       };
     });
+    const uid = authUserIdRef.current;
+    if (uid) {
+      void insertRemoteQuoteResult(uid, result);
+      pushGamificationSoon();
+    }
   };
 
   const saveAcademicResult = (result: AcademicResult) => {
@@ -513,6 +683,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         academicHistory: [result, ...prev.academicHistory],
       };
     });
+    const uid = authUserIdRef.current;
+    if (uid) {
+      void insertRemoteAcademicResult(uid, result);
+      pushGamificationSoon();
+    }
   };
 
   const saveCognitiveResult = (result: CognitiveResult) => {
@@ -526,6 +701,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         cognitiveHistory: [result, ...prev.cognitiveHistory],
       };
     });
+    const uid = authUserIdRef.current;
+    if (uid) {
+      void insertRemoteCognitiveResult(uid, result);
+      pushGamificationSoon();
+    }
   };
 
   const saveAstroCheck = (check: AstroCompatibilityCheck) => {
@@ -534,6 +714,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       user: prev.user ? { ...prev.user, xp: prev.user.xp + 20 } : null,
       astroChecks: [check, ...prev.astroChecks],
     }));
+    const uid = authUserIdRef.current;
+    if (uid) {
+      void insertRemoteAstroCheck(uid, check);
+      pushGamificationSoon();
+    }
   };
 
   const joinCommunity = (community: Community) => {
@@ -560,6 +745,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         },
       };
     });
+    const uid = authUserIdRef.current;
+    if (uid && isUuid(community.id)) {
+      void joinRemoteCommunity(community.id, uid);
+      pushGamificationSoon();
+    }
   };
 
   const leaveCommunity = (communityId: string) => {
@@ -567,12 +757,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!prev.user) return prev;
       return {
         ...prev,
+        communities: prev.communities.map((c) =>
+          c.id === communityId ? { ...c, memberCount: Math.max(0, c.memberCount - 1) } : c
+        ),
         user: {
           ...prev.user,
           joinedCommunityIds: prev.user.joinedCommunityIds.filter((id) => id !== communityId),
         },
       };
     });
+    const uid = authUserIdRef.current;
+    if (uid && isUuid(communityId)) {
+      void leaveRemoteCommunity(communityId, uid);
+    }
   };
 
   const createCommunityPost: AppContextValue['createCommunityPost'] = (
@@ -582,11 +779,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     withImage
   ) => {
     if (!content.trim()) return;
+    const tempId = `post-${Date.now()}`;
+    const author = stateRef.current.user;
     setState((prev) => {
       const authorName = prev.user ? prev.user.firstName : 'Visiteur';
       const authorSign = prev.user ? prev.user.zodiacSign : 'Gémeaux';
       const newPost: CommunityPost = {
-        id: `post-${Date.now()}`,
+        id: tempId,
         communityId,
         authorId: prev.user?.id || 'guest',
         authorName,
@@ -609,6 +808,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         posts: [newPost, ...prev.posts],
       };
     });
+
+    // Publication réelle dans Supabase pour les communautés distantes,
+    // puis remplacement du post optimiste par la ligne renvoyée.
+    const uid = authUserIdRef.current;
+    if (uid && author && isUuid(communityId)) {
+      void createRemotePost(communityId, author, content.trim(), topicTag, withImage).then(
+        (remotePost) => {
+          if (remotePost) {
+            setState((prev) => ({
+              ...prev,
+              posts: prev.posts.map((p) => (p.id === tempId ? remotePost : p)),
+            }));
+          }
+          pushGamificationSoon();
+        }
+      );
+    }
   };
 
   const toggleLikePost = (postId: string) => {
@@ -626,22 +842,38 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }));
   };
 
-  const reportPost = (postId: string, _reason: string) => {
+  const reportPost = (postId: string, reason: string) => {
+    const post = stateRef.current.posts.find((p) => p.id === postId);
     setState((prev) => ({
       ...prev,
       posts: prev.posts.map((p) => (p.id === postId ? { ...p, isReported: true } : p)),
     }));
+    // Signalement réel : écrit dans moderation_reports pour les comptes connectés.
+    const uid = authUserIdRef.current;
+    if (uid && post) {
+      void reportRemotePost(uid, post, reason);
+    }
+  };
+
+  const reportMember = (memberId: string, reason: string) => {
+    const uid = authUserIdRef.current;
+    if (uid && isUuid(memberId)) {
+      void reportRemoteMember(uid, memberId, reason);
+    }
   };
 
   const sendFriendRequest: AppContextValue['sendFriendRequest'] = (memberId, intent) => {
+    const tempId = `fr-${Date.now()}`;
     setState((prev) => {
       const existing = prev.friendships.find((f) => f.memberId === memberId);
       if (existing) return prev;
       const created: Friendship = {
-        id: `fr-${Date.now()}`,
+        id: tempId,
         memberId,
         intent,
-        status: 'accepted', // Acceptation fluide pour démonstration immédiate de la messagerie privée
+        // Phase 2 : demande RÉELLE en attente (l’acceptation automatique de
+        // démonstration a été supprimée, comme demandé).
+        status: 'pending_sent',
         updatedAt: 'À l’instant',
       };
       return {
@@ -650,22 +882,51 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         friendships: [created, ...prev.friendships],
       };
     });
+    const uid = authUserIdRef.current;
+    if (uid && isUuid(memberId)) {
+      void sendRemoteFriendRequest(uid, memberId, intent).then((remote) => {
+        if (remote) {
+          setState((prev) => ({
+            ...prev,
+            friendships: prev.friendships.map((f) => (f.id === tempId ? remote : f)),
+          }));
+        }
+        pushGamificationSoon();
+      });
+    }
   };
 
   const acceptFriendRequest = (memberId: string) => {
+    const friendship = stateRef.current.friendships.find((f) => f.memberId === memberId);
     setState((prev) => ({
       ...prev,
       friendships: prev.friendships.map((f) =>
         f.memberId === memberId ? { ...f, status: 'accepted', updatedAt: 'À l’instant' } : f
       ),
     }));
+    if (friendship && isUuid(friendship.id)) {
+      void respondRemoteFriendRequest(friendship.id, true);
+    }
+  };
+
+  const declineFriendRequest = (memberId: string) => {
+    const friendship = stateRef.current.friendships.find((f) => f.memberId === memberId);
+    setState((prev) => ({
+      ...prev,
+      friendships: prev.friendships.filter((f) => f.memberId !== memberId),
+    }));
+    if (friendship && isUuid(friendship.id)) {
+      void respondRemoteFriendRequest(friendship.id, false);
+    }
   };
 
   const sendPrivateMessage: AppContextValue['sendPrivateMessage'] = (memberId, content) => {
     if (!content.trim()) {
       return { ok: false, error: 'Votre message ne peut pas être vide.' };
     }
-    const target = SEED_MEMBERS.find((m) => m.id === memberId);
+    const target =
+      SEED_MEMBERS.find((m) => m.id === memberId) ||
+      remoteMembers?.find((m) => m.id === memberId);
     const friendship = state.friendships.find((f) => f.memberId === memberId);
     const isBlocked = state.user?.blockedUserIds.includes(memberId);
 
@@ -682,8 +943,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
     }
 
+    const tempId = `msg-${Date.now()}`;
     const msg: PrivateMessage = {
-      id: `msg-${Date.now()}`,
+      id: tempId,
       memberId,
       sender: 'me',
       content: content.trim(),
@@ -694,6 +956,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ...prev,
       messages: [...prev.messages, msg],
     }));
+
+    // Envoi réel pour les membres distants ; en cas de refus RLS, le message
+    // optimiste est retiré et une notification prévient l’utilisateur.
+    const uid = authUserIdRef.current;
+    if (uid && isUuid(memberId)) {
+      void sendRemoteMessage(uid, memberId, content.trim()).then((remote) => {
+        if (remote) {
+          setState((prev) => ({
+            ...prev,
+            messages: prev.messages.map((m) => (m.id === tempId ? remote : m)),
+          }));
+        } else {
+          setState((prev) => ({
+            ...prev,
+            messages: prev.messages.filter((m) => m.id !== tempId),
+            notifications: [
+              {
+                id: `notif-msg-fail-${Date.now()}`,
+                title: 'Message non délivré',
+                body: 'Le message n’a pas pu être transmis (règles de confidentialité du destinataire).',
+                targetPage: 'rencontres' as AppRoute,
+                isRead: false,
+                createdAt: 'À l’instant',
+              },
+              ...prev.notifications,
+            ],
+          }));
+        }
+      });
+    }
 
     return { ok: true };
   };
@@ -710,6 +1002,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         },
       };
     });
+    const uid = authUserIdRef.current;
+    if (uid && isUuid(memberId)) {
+      void blockRemoteMember(uid, memberId);
+    }
   };
 
   const unblockMember = (memberId: string) => {
@@ -723,6 +1019,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         },
       };
     });
+    const uid = authUserIdRef.current;
+    if (uid && isUuid(memberId)) {
+      void unblockRemoteMember(uid, memberId);
+    }
   };
 
   const markNotificationsRead = () => {
@@ -730,6 +1030,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ...prev,
       notifications: prev.notifications.map((n) => ({ ...n, isRead: true })),
     }));
+    const uid = authUserIdRef.current;
+    if (uid) {
+      void markRemoteNotificationsRead(uid);
+    }
   };
 
   const submitContactForm: AppContextValue['submitContactForm'] = async (data) => {
@@ -757,7 +1061,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const latestTraits =
     state.personalityHistory.length > 0 ? state.personalityHistory[0].traits : DEFAULT_TRAITS;
 
-  const visibleMembers = SEED_MEMBERS.filter(
+  // Comptes réels connectés : vrais profils Supabase. Sinon (démo/invité) :
+  // membres de démonstration, comme avant.
+  const visibleMembers = (remoteMembers ?? SEED_MEMBERS).filter(
     (m) => !state.user?.blockedUserIds.includes(m.id)
   );
 
@@ -788,6 +1094,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         reportPost,
         sendFriendRequest,
         acceptFriendRequest,
+        declineFriendRequest,
+        reportMember,
         sendPrivateMessage,
         blockMember,
         unblockMember,
