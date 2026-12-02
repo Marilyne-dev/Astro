@@ -1,14 +1,8 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Copy, Database, Lock, Save, Shield, Unlock } from 'lucide-react';
+import { Check, Lock, Save, Shield, Unlock } from 'lucide-react';
 import { IMAGES, SEED_MEMBERS, ZODIAC_DETAILS } from '../data/catalog';
 import { BIRTH_PLACES } from '../data/natal';
-import {
-  NPM_INSTALL_COMMANDS,
-  SUPABASE_REACT_CLIENT_SNIPPET,
-  SUPABASE_RLS_POLICIES_ONLY,
-  SUPABASE_SQL_SCHEMA_ONLY,
-} from '../data/supabaseSqlDocs';
 import { useApp } from '../context/AppContext';
 import { SmartImage, ZodiacElementCrest } from '../components/VisualAssets';
 import {
@@ -440,125 +434,6 @@ export const ProfilePrivacyPage: React.FC = () => {
             })}
           </ul>
         )}
-      </motion.section>
-    </motion.div>
-  );
-};
-
-export const SupabaseSqlPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'schema' | 'rls' | 'react' | 'npm'>('schema');
-  const [copied, setCopied] = useState(false);
-
-  const codeByTab = {
-    schema: SUPABASE_SQL_SCHEMA_ONLY,
-    rls: SUPABASE_RLS_POLICIES_ONLY,
-    react: SUPABASE_REACT_CLIENT_SNIPPET,
-    npm: NPM_INSTALL_COMMANDS,
-  };
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(codeByTab[activeTab]);
-    } catch {
-      // Ignore clipboard restriction
-    }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  return (
-    <motion.div
-      variants={staggerContainerVariants}
-      initial="hidden"
-      animate="visible"
-      className="space-y-6"
-    >
-      <motion.section
-        variants={fadeUpItemVariants}
-        className="rounded-2xl border border-indigo-300/40 bg-night-800/85 p-5 backdrop-blur-xs sm:p-7"
-      >
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <p className="text-xs font-medium text-indigo-200">
-              Spécifications Techniques · React + Supabase (PostgreSQL &amp; Auth Native)
-            </p>
-            <h1 className="mt-1 font-editorial text-2xl font-semibold text-slate-50 sm:text-3xl">
-              Schéma SQL, Policies RLS &amp; Commandes d’Installation
-            </h1>
-            <p className="mt-1.5 max-w-2xl text-sm text-slate-300">
-              Retrouvez ici le script SQL complet prêt à coller dans l’éditeur SQL de votre
-              instance Supabase, les règles Row Level Security liées à{' '}
-              <code className="font-mono text-xs">auth.uid()</code> et les bibliothèques NPM
-              utilisées.
-            </p>
-          </div>
-          <Database className="hidden h-9 w-9 shrink-0 text-indigo-200 sm:block" aria-hidden="true" />
-        </div>
-
-        <div className="mt-6 flex flex-col gap-3 border-b border-white/10 pb-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-indigo-400/10 p-1">
-            {[
-              { id: 'schema', label: '1. Schéma SQL & Triggers' },
-              { id: 'rls', label: '2. Policies RLS' },
-              { id: 'react', label: '3. Client React' },
-              { id: 'npm', label: '4. NPM' },
-            ].map((t) => {
-              const active = activeTab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setActiveTab(t.id as 'schema' | 'rls' | 'react' | 'npm')}
-                  className={`relative min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                    active ? 'text-indigo-100' : 'text-slate-300 hover:text-slate-50'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="sql-active-tab"
-                      transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
-                      className="absolute inset-0 rounded-lg bg-night-800/85 shadow-xs"
-                    />
-                  )}
-                  <span className="relative z-10">{t.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={handleCopy}
-            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap sm:w-auto"
-          >
-            {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
-                <span>Code copié !</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Copier ce bloc</span>
-              </>
-            )}
-          </motion.button>
-        </div>
-
-        <AnimatePresence mode="wait">
-          <motion.pre
-            key={activeTab}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
-            className="mt-4 max-h-[540px] overflow-auto rounded-xl bg-slate-950 p-5 font-mono text-xs leading-relaxed text-slate-100"
-          >
-            <code>{codeByTab[activeTab]}</code>
-          </motion.pre>
-        </AnimatePresence>
       </motion.section>
     </motion.div>
   );

@@ -42,9 +42,6 @@ const MatchesAndMessagesPage = lazy(() =>
 const ProfilePrivacyPage = lazy(() =>
   import('./pages/ProfileAndSqlPage').then((m) => ({ default: m.ProfilePrivacyPage }))
 );
-const SupabaseSqlPage = lazy(() =>
-  import('./pages/ProfileAndSqlPage').then((m) => ({ default: m.SupabaseSqlPage }))
-);
 
 const PageLoadingFallback: React.FC = () => (
   <div
@@ -91,7 +88,6 @@ const AppRouter: React.FC = () => {
         {route === 'communautes' && <CommunitiesPage />}
         {route === 'rencontres' && <MatchesAndMessagesPage />}
         {route === 'profil' && <ProfilePrivacyPage />}
-        {route === 'supabase-sql' && <SupabaseSqlPage />}
       </Suspense>
     </WorkspaceLayout>
   );

@@ -5,7 +5,6 @@ import {
   BookOpen,
   Brain,
   Compass,
-  Database,
   GraduationCap,
   HeartHandshake,
   Home,
@@ -62,10 +61,9 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: 'Compte & Base SQL',
+    label: 'Compte',
     items: [
       { route: 'profil', title: 'Profil & Confidentialité', icon: Settings, iconColor: 'text-slate-200' },
-      { route: 'supabase-sql', title: 'Base de données Supabase', icon: Database, iconColor: 'text-indigo-300' },
     ],
   },
 ];
@@ -82,7 +80,6 @@ const ROUTE_TITLES: Record<AppRoute, string> = {
   communautes: 'Communautés & Cercles',
   rencontres: 'Affinités & Messagerie',
   profil: 'Profil & Confidentialité',
-  'supabase-sql': 'Base de données Supabase',
 };
 
 const MOBILE_BOTTOM_TABS: {

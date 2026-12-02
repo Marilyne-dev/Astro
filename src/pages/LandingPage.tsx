@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowRight,
-  BookOpen,
   CheckCircle2,
   Compass,
   HeartHandshake,
@@ -174,13 +173,6 @@ export const LandingPage: React.FC = () => {
               >
                 Contact
               </a>
-              <button
-                type="button"
-                onClick={() => navigate('supabase-sql')}
-                className="inline-flex min-h-[40px] items-center rounded-lg border border-indigo-300/80 bg-[#0B1330]/95 px-3 py-1.5 text-xs font-semibold text-indigo-100 whitespace-nowrap shrink-0"
-              >
-                SQL Supabase
-              </button>
             </div>
 
             <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-12 lg:items-stretch">
@@ -806,16 +798,6 @@ export const LandingPage: React.FC = () => {
                     <MapPin className="h-4 w-4 text-emerald-300 shrink-0" aria-hidden="true" />
                     <span>Atelier Éditorial · 14 rue des Célestins, 69002 Lyon</span>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <BookOpen className="h-4 w-4 text-indigo-300 shrink-0" aria-hidden="true" />
-                    <button
-                      type="button"
-                      onClick={() => navigate('supabase-sql')}
-                      className="text-left font-medium text-indigo-200 underline underline-offset-4 hover:text-rose-300"
-                    >
-                      Consulter le schéma SQL &amp; les policies RLS Supabase
-                    </button>
-                  </div>
                 </div>
               </RevealOnScroll>
 
@@ -977,13 +959,6 @@ export const LandingPage: React.FC = () => {
               className="hover:text-indigo-300"
             >
               Connexion &amp; Inscription
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('supabase-sql')}
-              className="font-semibold text-indigo-200 hover:underline"
-            >
-              Schéma SQL &amp; RLS Supabase
             </button>
           </div>
         </div>

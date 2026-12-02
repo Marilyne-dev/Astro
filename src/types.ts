@@ -232,8 +232,7 @@ export type AppRoute =
   | 'cognitif'
   | 'communautes'
   | 'rencontres'
-  | 'profil'
-  | 'supabase-sql';
+  | 'profil';
 
 /* ── Thème natal complet (Phase 2) ─────────────────────────────────────── */
 
