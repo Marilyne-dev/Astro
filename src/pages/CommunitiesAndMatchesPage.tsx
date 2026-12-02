@@ -874,7 +874,7 @@ export const MatchesAndMessagesPage: React.FC = () => {
                       <p>{m.content}</p>
                       <span
                         className={`mt-1 block text-[10px] ${
-                          m.sender === 'me' ? 'text-amber-700' : 'text-slate-500'
+                          m.sender === 'me' ? 'text-white/70' : 'text-slate-500'
                         }`}
                       >
                         {m.createdAt}
@@ -891,7 +891,7 @@ export const MatchesAndMessagesPage: React.FC = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="border-t border-red-100 bg-red-400/10 px-5 py-2.5 text-xs text-red-200"
+                  className="border-t border-red-100 bg-red-400/10 px-5 py-2.5 text-xs text-red-700"
                 >
                   {chatError}
                 </motion.div>

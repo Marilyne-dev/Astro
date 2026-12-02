@@ -57,7 +57,7 @@ export const ZodiacWheel: React.FC<{ chart: NatalChart; className?: string }> = 
 
   return (
     <motion.svg
-      viewBox="0 0 420 420"
+      viewBox="-10 -10 440 440"
       role="img"
       aria-label={`Roue du zodiaque du thème natal : ascendant ${chart.ascendantSign}, Soleil en ${chart.sunSign}, Lune en ${chart.moonSign}`}
       className={className}
