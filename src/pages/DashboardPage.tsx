@@ -329,6 +329,40 @@ export const DashboardPage: React.FC = () => {
         )}
       </AnimatePresence>
 
+      {/* Date de naissance jamais fournie (ex. inscription Google) : le signe
+          affiché repose sur la date par défaut et doit être corrigé par la
+          personne elle-même — cas réel « akoualeasowanou », 2026-12-04. */}
+      {user.birthDateProvided === false && (
+        <motion.section
+          variants={fadeUpItemVariants}
+          aria-label="Date de naissance à compléter"
+          className="rounded-2xl border border-rose-300/80 bg-rose-50/80 p-4 backdrop-blur-xs sm:p-5"
+        >
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-sm font-semibold text-rose-800">
+                Complétez votre date de naissance pour afficher votre vrai signe
+              </p>
+              <p className="mt-0.5 text-xs leading-relaxed text-slate-700">
+                Votre inscription ne contenait pas votre date de naissance : le signe affiché
+                pour le moment ({user.zodiacSign}) est provisoire. Indiquez votre vraie date dans
+                votre profil, et votre signe, votre communauté et vos calculs seront corrigés
+                partout, immédiatement.
+              </p>
+            </div>
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => navigate('profil')}
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-indigo-900 to-rose-800 px-4 py-2 text-xs font-semibold text-white hover:opacity-95 transition-opacity whitespace-nowrap"
+            >
+              Compléter ma date de naissance
+            </motion.button>
+          </div>
+        </motion.section>
+      )}
+
       {/* En-tête du profil illustré + Fresque des Éléments + Partage */}
       <motion.section
         variants={fadeUpItemVariants}

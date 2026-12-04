@@ -42,7 +42,7 @@ export function getZodiacSign(birthDate: string): ZodiacSignName {
   return 'Poissons';
 }
 
-export function calculateAge(birthDate: string, referenceDate: Date = new Date('2026-11-02')): number {
+export function calculateAge(birthDate: string, referenceDate: Date = new Date()): number {
   const parts = birthDate.split('-').map(Number);
   if (parts.length !== 3 || parts.some(Number.isNaN)) return 25;
   const [year, month, day] = parts;

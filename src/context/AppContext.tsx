@@ -33,6 +33,7 @@ import {
   blockRemoteMember,
   createRemotePost,
   ensureRemoteProfile,
+  fetchRemoteBadgeCodes,
   fetchRemoteBlockedIds,
   fetchRemoteCommunities,
   fetchRemoteFriendships,
@@ -51,6 +52,7 @@ import {
   joinRemoteCommunity,
   leaveRemoteCommunity,
   markRemoteNotificationsRead,
+  markRemoteProfileActivated,
   reportRemoteMember,
   reportRemotePost,
   respondRemoteFriendRequest,
@@ -60,8 +62,59 @@ import {
   unblockRemoteMember,
   updateRemoteProfile,
 } from '../lib/supabaseData';
+import { isEmailNotConfirmedError, translateAuthError } from '../lib/authErrors';
 
-const STORAGE_KEY = 'mon_profil_interieur_state_v1';
+/* ── Persistance ISOLÉE par identité (correctifs B1/B8, 2026-12-04) ──────
+   L’ancien cache unique « mon_profil_interieur_state_v1 » mélangeait le
+   mode démo, le mode visiteur et les comptes réels : les données d’un mode
+   (ou d’un autre compte) réapparaissaient dans le tableau de bord suivant.
+   Chaque identité a désormais SA clé de stockage, et un changement de
+   compte repart toujours des données de CE compte (cache propre, puis
+   vérité serveur Supabase). */
+const STORAGE_PREFIX = 'astrolia_state_v2';
+const LAST_IDENTITY_KEY = 'astrolia_last_identity_v2';
+const LEGACY_STORAGE_KEY = 'mon_profil_interieur_state_v1';
+
+/** Identité de session : 'guest' (visiteur), 'demo' (Camille) ou un UUID de compte réel. */
+type Identity = string;
+
+function storageKeyFor(identity: Identity): string {
+  return `${STORAGE_PREFIX}:${identity}`;
+}
+
+function loadCachedState(identity: Identity): PersistedState | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(storageKeyFor(identity));
+    return raw ? (JSON.parse(raw) as PersistedState) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Retire de l’URL les jetons de session après confirmation/récupération (B8). */
+function cleanAuthParamsFromUrl() {
+  if (typeof window === 'undefined') return;
+  try {
+    const url = new URL(window.location.href);
+    let changed = false;
+    if (url.hash && /access_token|refresh_token|token_type|expires_in/.test(url.hash)) {
+      url.hash = '';
+      changed = true;
+    }
+    for (const key of ['code', 'token', 'type', 'error', 'error_description']) {
+      if (url.searchParams.has(key)) {
+        url.searchParams.delete(key);
+        changed = true;
+      }
+    }
+    if (changed) {
+      window.history.replaceState({}, '', url.toString());
+    }
+  } catch {
+    // URL illisible : rien à nettoyer.
+  }
+}
 
 interface PersistedState {
   user: UserProfile | null;
@@ -92,10 +145,9 @@ function createAuthenticatedUser(authUser: SupabaseAuthUser): UserProfile {
   const metadata = authUser.user_metadata;
   const email = authUser.email ?? '';
   const metadataBirthDate = metadata.birth_date;
-  const birthDate =
-    typeof metadataBirthDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(metadataBirthDate)
-      ? metadataBirthDate
-      : '2000-01-01';
+  const birthDateProvided =
+    typeof metadataBirthDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(metadataBirthDate);
+  const birthDate = birthDateProvided ? (metadataBirthDate as string) : '2000-01-01';
   const metadataName = metadata.first_name ?? metadata.full_name ?? metadata.name;
   const firstName =
     typeof metadataName === 'string' && metadataName.trim()
@@ -112,6 +164,9 @@ function createAuthenticatedUser(authUser: SupabaseAuthUser): UserProfile {
     email,
     firstName,
     birthDate,
+    // Faux si la date vient de la valeur par défaut (inscription Google) :
+    // le signe affiché est alors provisoire et l’app invite à la compléter.
+    birthDateProvided,
     age: calculateAge(birthDate),
     zodiacSign: getZodiacSign(birthDate),
     city: typeof metadata.city === 'string' ? metadata.city : '',
@@ -142,6 +197,7 @@ function createDemoUser(): UserProfile {
     email: 'camille.laurent@exemple.fr',
     firstName: 'Camille',
     birthDate,
+    birthDateProvided: true,
     age: calculateAge(birthDate),
     zodiacSign: sign,
     city: 'Lyon',
@@ -263,8 +319,19 @@ interface AppContextValue extends PersistedState {
     city: string;
     relationshipGoal: 'friendship' | 'romance' | 'both';
   }) => Promise<{ ok: boolean; error?: string; message?: string }>;
-  signIn: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  signIn: (email: string, password: string) => Promise<{ ok: boolean; error?: string; needsConfirmation?: boolean }>;
   signInWithSocialProvider: (provider: 'google' | 'facebook') => Promise<{ ok: boolean; message?: string }>;
+  /** Vrai uniquement pour un compte réel connecté (ni visiteur, ni démo). */
+  isAuthenticated: boolean;
+  /** Parcours « Mot de passe oublié » (B4) : envoi de l’e-mail de réinitialisation. */
+  resetPassword: (email: string) => Promise<{ ok: boolean; error?: string; message?: string }>;
+  /** Renvoi de l’e-mail de confirmation d’inscription (B4). */
+  resendConfirmation: (email: string) => Promise<{ ok: boolean; error?: string; message?: string }>;
+  /** Vrai après un clic sur le lien de réinitialisation reçu par e-mail. */
+  passwordRecovery: boolean;
+  /** Définit un nouveau mot de passe pendant le parcours de récupération. */
+  updatePassword: (newPassword: string) => Promise<{ ok: boolean; error?: string }>;
+  clearPasswordRecovery: () => void;
   loginDemo: () => void;
   signOut: () => Promise<void>;
   updateProfile: (updates: Partial<Pick<UserProfile, 'firstName' | 'birthDate' | 'birthTime' | 'birthPlaceName' | 'birthLatitude' | 'birthLongitude' | 'birthUtcOffsetMinutes' | 'city' | 'bio' | 'relationshipGoal' | 'interests'>>) => void;
@@ -296,23 +363,39 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
   const autostart = params?.get('autostart') === '1';
 
-  const [state, setState] = useState<PersistedState>(() => {
+  /* Démarrage : on repart du cache de la DERNIÈRE identité connue (chaque
+     identité a son propre cache, voir plus haut). L’ancien cache partagé
+     est supprimé pour couper définitivement la fuite démo ↔ réel (B8). */
+  const bootRef = useRef<{ identity: Identity; state: PersistedState } | null>(null);
+  if (bootRef.current === null) {
+    let identity: Identity = 'guest';
+    let initial: PersistedState | null = null;
     if (typeof window !== 'undefined') {
       try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw) as PersistedState;
-          if (autostart && !parsed.user) {
-            return buildInitialState(true);
-          }
-          return parsed;
-        }
+        window.localStorage.removeItem(LEGACY_STORAGE_KEY);
       } catch {
-        // Fallback to clean initial state
+        // Nettoyage best effort.
+      }
+      if (autostart) {
+        identity = 'demo';
+      } else {
+        try {
+          const last = window.localStorage.getItem(LAST_IDENTITY_KEY);
+          if (last) identity = last;
+        } catch {
+          // Lecture best effort.
+        }
+        initial = loadCachedState(identity);
       }
     }
-    return buildInitialState(autostart);
-  });
+    bootRef.current = {
+      identity,
+      state: initial ?? buildInitialState(identity === 'demo'),
+    };
+  }
+
+  const [state, setState] = useState<PersistedState>(bootRef.current.state);
+  const identityRef = useRef<Identity>(bootRef.current.identity);
 
   const [route, setRoute] = useState<AppRoute>(() => {
     if (autostart) return 'dashboard';
@@ -321,12 +404,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   /* ── Phase 2 : données réelles Supabase ────────────────────────────────
      authUserIdRef : id du compte Supabase connecté (null en mode démo).
+     remoteReadyRef : id du compte dont le profil SERVEUR a été lu pendant
+     cette session. Tant qu’il n’est pas posé, aucune écriture de
+     gamification (XP/badges) n’est envoyée : c’est ce garde-fou qui empêche
+     l’écrasement de l’XP réel par la valeur provisoire d’affichage (le
+     rapport avait mesuré une chute de 465 à 60 XP — bloqueur B1).
      remoteMembers : vrais profils publics lus dans Supabase (null = repli
      sur les membres de démonstration quand aucun compte n’est connecté). */
   const authUserIdRef = useRef<string | null>(null);
+  const remoteReadyRef = useRef<string | null>(null);
   const stateRef = useRef<PersistedState>(state);
   stateRef.current = state;
   const [remoteMembers, setRemoteMembers] = useState<CommunityMemberProfile[] | null>(null);
+  const [authUid, setAuthUid] = useState<string | null>(null);
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
+
+  /** Bascule l’état courant vers une autre identité (cache propre à chacune). */
+  const switchIdentity = (next: Identity) => {
+    if (identityRef.current === next) return;
+    identityRef.current = next;
+    remoteReadyRef.current = null;
+    const cached = loadCachedState(next);
+    setState(cached ?? buildInitialState(next === 'demo'));
+  };
 
   useEffect(() => {
     if (!supabase) return;
@@ -334,7 +434,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const loadRemoteData = async (authUser: SupabaseAuthUser) => {
       const fallback = createAuthenticatedUser(authUser);
-      const profile = (await ensureRemoteProfile(authUser, fallback)) || fallback;
+      const metadataProvided = Boolean(fallback.birthDateProvided);
+      // Le profil SERVEUR est la source de vérité (B1). S’il est illisible,
+      // on conserve le cache PROPRE à ce compte — jamais celui d’un autre.
+      const remoteProfile = await ensureRemoteProfile(authUser, fallback);
       if (cancelled) return;
 
       const [
@@ -346,6 +449,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         remoteMessages,
         members,
         remoteCommunities,
+        badgeCodes,
       ] = await Promise.all([
         fetchRemoteHistories(authUser.id),
         fetchRemoteNotifications(authUser.id),
@@ -355,6 +459,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         fetchRemoteMessages(authUser.id),
         fetchRemoteMembers(authUser.id),
         fetchRemoteCommunities(),
+        fetchRemoteBadgeCodes(authUser.id),
       ]);
       if (cancelled) return;
 
@@ -364,33 +469,45 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         : null;
       if (cancelled) return;
 
-      // Badges déjà débloqués côté base (best effort, fusionnés ensuite).
-      const gamifiedProfile = { ...profile };
-      await syncRemoteGamification(gamifiedProfile);
-      if (cancelled) return;
+      // Le compte a prouvé son e-mail en se connectant : on le marque
+      // « activé » pour qu’il devienne visible des autres membres (B8).
+      void markRemoteProfileActivated(authUser.id);
+      // À partir d’ici seulement, les écritures de gamification sont sûres.
+      if (remoteProfile) {
+        remoteReadyRef.current = authUser.id;
+      }
 
       setRemoteMembers(members);
       setState((prev) => {
-        // Ne jamais écraser une autre session déjà affichée.
-        if (prev.user && prev.user.id !== authUser.id && prev.user.id !== 'demo-user-camille') {
-          return prev;
-        }
+        const ownCacheUser = prev.user && prev.user.id === authUser.id ? prev.user : null;
+        const baseUser = remoteProfile ?? ownCacheUser ?? fallback;
+        const birthDateProvided =
+          metadataProvided ||
+          baseUser.birthDate !== '2000-01-01' ||
+          Boolean(ownCacheUser?.birthDateProvided);
         return {
           ...prev,
           user: {
-            ...profile,
-            // Heure/lieu de naissance : conservés localement (pas de colonnes
-            // dédiées en base pour l’instant — voir le SQL Phase 2 fourni).
-            birthTime: prev.user?.birthTime,
-            birthPlaceName: prev.user?.birthPlaceName,
-            birthLatitude: prev.user?.birthLatitude,
-            birthLongitude: prev.user?.birthLongitude,
-            birthUtcOffsetMinutes: prev.user?.birthUtcOffsetMinutes,
+            ...baseUser,
+            // Heure/lieu de naissance : conservés localement, dans le cache
+            // propre à CE compte (aucune fuite depuis un autre mode).
+            birthTime: ownCacheUser?.birthTime,
+            birthPlaceName: ownCacheUser?.birthPlaceName,
+            birthLatitude: ownCacheUser?.birthLatitude,
+            birthLongitude: ownCacheUser?.birthLongitude,
+            birthUtcOffsetMinutes: ownCacheUser?.birthUtcOffsetMinutes,
+            birthDateProvided,
+            // Le signe est toujours recalculé depuis la date de naissance.
+            zodiacSign: getZodiacSign(baseUser.birthDate),
+            age: calculateAge(baseUser.birthDate),
             unlockedBadgeCodes: Array.from(
-              new Set([...profile.unlockedBadgeCodes, ...gamifiedProfile.unlockedBadgeCodes])
+              new Set([
+                ...baseUser.unlockedBadgeCodes,
+                ...(badgeCodes ?? ownCacheUser?.unlockedBadgeCodes ?? []),
+              ])
             ),
-            joinedCommunityIds: membershipIds ?? profile.joinedCommunityIds,
-            blockedUserIds: blockedIds ?? profile.blockedUserIds,
+            joinedCommunityIds: membershipIds ?? baseUser.joinedCommunityIds,
+            blockedUserIds: blockedIds ?? baseUser.blockedUserIds,
           },
           personalityHistory: histories?.personalityHistory ?? prev.personalityHistory,
           quoteHistory: histories?.quoteHistory ?? prev.quoteHistory,
@@ -408,21 +525,53 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      // La session est déjà extraite par supabase-js : on peut retirer les
+      // jetons visibles dans l’URL (confirmation d’e-mail, récupération).
+      cleanAuthParamsFromUrl();
+
+      if (event === 'PASSWORD_RECOVERY') {
+        setPasswordRecovery(true);
+        setRoute('auth');
+      }
+
       if (!session?.user) {
         authUserIdRef.current = null;
+        setAuthUid(null);
         setRemoteMembers(null);
+        // Une exploration visiteur/démo en cours n’est pas interrompue ;
+        // seule la fin d’une session RÉELLE ramène à l’état visiteur propre.
+        if (identityRef.current !== 'guest' && identityRef.current !== 'demo') {
+          switchIdentity('guest');
+          setRoute('accueil');
+        }
         return;
       }
-      authUserIdRef.current = session.user.id;
-      // Affichage immédiat depuis les métadonnées, puis enrichissement distant.
-      setState((prev) =>
-        prev.user?.id === session.user.id
-          ? prev
-          : { ...prev, user: createAuthenticatedUser(session.user) }
-      );
-      setRoute('dashboard');
-      void loadRemoteData(session.user);
+
+      const uid = session.user.id;
+      authUserIdRef.current = uid;
+      setAuthUid(uid);
+      if (identityRef.current !== uid) {
+        // Nouveau compte sur cet appareil : on repart de SON cache (ou d’un
+        // état vierge), jamais des données du mode ou du compte précédent.
+        switchIdentity(uid);
+        setState((prev) =>
+          prev.user?.id === uid
+            ? prev
+            : { ...prev, user: createAuthenticatedUser(session.user) }
+        );
+      }
+      if (event !== 'PASSWORD_RECOVERY') {
+        setRoute('dashboard');
+      }
+      if (
+        event === 'SIGNED_IN' ||
+        event === 'INITIAL_SESSION' ||
+        event === 'PASSWORD_RECOVERY' ||
+        event === 'USER_UPDATED'
+      ) {
+        void loadRemoteData(session.user);
+      }
     });
 
     return () => {
@@ -433,7 +582,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      window.localStorage.setItem(storageKeyFor(identityRef.current), JSON.stringify(state));
+      window.localStorage.setItem(LAST_IDENTITY_KEY, identityRef.current);
     } catch {
       // Ignore quota errors
     }
@@ -506,17 +656,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       },
     });
     if (error) {
-      return { ok: false, error: error.message };
+      return { ok: false, error: translateAuthError(error.message) };
     }
     if (!data.session || !data.user) {
       return {
         ok: true,
-        message: 'Compte créé. Consultez votre boîte e-mail pour confirmer votre inscription.',
+        message:
+          'Compte créé. Consultez votre boîte e-mail pour confirmer votre inscription, puis connectez-vous.',
       };
     }
 
-    const authenticatedUser = createAuthenticatedUser(data.user);
-    setState((prev) => ({ ...prev, user: authenticatedUser }));
+    // La session est ouverte : l’événement d’authentification bascule
+    // l’identité et charge les données serveur de ce nouveau compte.
     navigate('dashboard');
     return { ok: true };
   };
@@ -534,12 +685,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
     }
 
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { ok: false, error: error.message };
-    if (data.user) {
-      setState((prev) => ({ ...prev, user: createAuthenticatedUser(data.user) }));
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      return {
+        ok: false,
+        error: translateAuthError(error.message),
+        needsConfirmation: isEmailNotConfirmedError(error.message),
+      };
     }
 
+    // L’événement d’authentification bascule l’identité et charge les
+    // données serveur ; on navigue dès maintenant vers le tableau de bord.
     navigate('dashboard');
     return { ok: true };
   };
@@ -557,11 +713,69 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       provider,
       options: { redirectTo: window.location.origin },
     });
-    if (error) return { ok: false, message: error.message };
+    if (error) return { ok: false, message: translateAuthError(error.message) };
     return { ok: true };
   };
 
+  const resetPassword: AppContextValue['resetPassword'] = async (email) => {
+    if (!email.includes('@')) {
+      return { ok: false, error: 'Veuillez saisir une adresse e-mail valide.' };
+    }
+    if (!isSupabaseConfigured || !supabase) {
+      return { ok: false, error: 'Supabase n’est pas connecté. Réessayez plus tard.' };
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: window.location.origin,
+    });
+    if (error) {
+      return { ok: false, error: translateAuthError(error.message) };
+    }
+    return {
+      ok: true,
+      message:
+        'E-mail envoyé. Ouvrez le lien reçu pour choisir un nouveau mot de passe (pensez à vérifier vos courriers indésirables).',
+    };
+  };
+
+  const resendConfirmation: AppContextValue['resendConfirmation'] = async (email) => {
+    if (!email.includes('@')) {
+      return { ok: false, error: 'Veuillez saisir une adresse e-mail valide.' };
+    }
+    if (!isSupabaseConfigured || !supabase) {
+      return { ok: false, error: 'Supabase n’est pas connecté. Réessayez plus tard.' };
+    }
+    const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim() });
+    if (error) {
+      return { ok: false, error: translateAuthError(error.message) };
+    }
+    return {
+      ok: true,
+      message: 'E-mail de confirmation renvoyé. Consultez votre boîte e-mail.',
+    };
+  };
+
+  const updatePassword: AppContextValue['updatePassword'] = async (newPassword) => {
+    if (newPassword.length < 6) {
+      return { ok: false, error: 'Le mot de passe doit contenir au moins 6 caractères.' };
+    }
+    if (!isSupabaseConfigured || !supabase) {
+      return { ok: false, error: 'Supabase n’est pas connecté. Réessayez plus tard.' };
+    }
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) {
+      return { ok: false, error: translateAuthError(error.message) };
+    }
+    setPasswordRecovery(false);
+    return { ok: true };
+  };
+
+  const clearPasswordRecovery = () => setPasswordRecovery(false);
+
   const loginDemo = () => {
+    // Le mode démo a son identité et son cache propres : il ne touche
+    // jamais aux données d’un compte réel (et inversement).
+    identityRef.current = 'demo';
+    remoteReadyRef.current = null;
     const seeded = buildInitialState(true);
     setState((prev) => ({
       ...seeded,
@@ -575,8 +789,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       await supabase.auth.signOut();
     }
     authUserIdRef.current = null;
+    remoteReadyRef.current = null;
+    setAuthUid(null);
     setRemoteMembers(null);
-    setState((prev) => ({ ...prev, user: null }));
+    // Retour à un état visiteur PROPRE : rien du compte qui vient de se
+    // déconnecter ne reste affiché (les données restent dans son cache
+    // personnel et dans Supabase, retrouvées à sa prochaine connexion).
+    switchIdentity('guest');
+    setState(buildInitialState(false));
     navigate('accueil');
   };
 
@@ -593,6 +813,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           ...prev.user,
           ...updates,
           birthDate: nextBirth,
+          // Dès que la personne saisit elle-même sa date, elle devient la
+          // référence (fin du signe « provisoire » des inscriptions Google).
+          birthDateProvided: updates.birthDate ? true : prev.user.birthDateProvided,
           zodiacSign: nextSign,
           age: nextAge,
         },
@@ -625,15 +848,47 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
-  /** Pousse XP + badges vers Supabase après une sauvegarde locale. */
+  /**
+   * Pousse XP + badges vers Supabase après une sauvegarde locale.
+   * Garde-fou B1 : tant que le profil serveur du compte n’a pas été lu
+   * pendant cette session, on n’écrit RIEN — sinon la valeur provisoire
+   * d’affichage (60 XP) écraserait l’XP réel enregistré en base.
+   */
   const pushGamificationSoon = () => {
-    if (!authUserIdRef.current) return;
+    const uid = authUserIdRef.current;
+    if (!uid || remoteReadyRef.current !== uid) return;
     setTimeout(() => {
       const latest = stateRef.current.user;
-      if (latest && latest.id === authUserIdRef.current) {
+      if (latest && latest.id === uid && remoteReadyRef.current === uid) {
         void syncRemoteGamification({ ...latest });
       }
     }, 0);
+  };
+
+  /**
+   * Porte d’authentification (B7) : publier, écrire en privé, signaler ou
+   * demander en ami exige un compte réel identifié. En mode visiteur ou
+   * démo, la découverte reste libre en LECTURE, mais ces actions sont
+   * bloquées avec une explication — plus aucune action publique sous
+   * l’identité de démonstration « Camille ».
+   */
+  const requireRealAccount = (actionLabel: string): boolean => {
+    if (authUserIdRef.current) return true;
+    setState((prev) => ({
+      ...prev,
+      notifications: [
+        {
+          id: `notif-auth-required-${Date.now()}`,
+          title: 'Compte gratuit nécessaire',
+          body: `Créez un compte gratuit (ou connectez-vous) pour ${actionLabel}. En mode découverte, la consultation reste libre, mais les actions publiques sont réservées aux membres identifiés.`,
+          targetPage: 'dashboard' as AppRoute,
+          isRead: false,
+          createdAt: 'À l’instant',
+        },
+        ...prev.notifications,
+      ],
+    }));
+    return false;
   };
 
   const savePersonalityResult = (result: PersonalityResult) => {
@@ -779,6 +1034,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     withImage
   ) => {
     if (!content.trim()) return;
+    if (!requireRealAccount('publier dans les communautés')) return;
     const tempId = `post-${Date.now()}`;
     const author = stateRef.current.user;
     setState((prev) => {
@@ -843,6 +1099,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const reportPost = (postId: string, reason: string) => {
+    if (!requireRealAccount('signaler une publication')) return;
     const post = stateRef.current.posts.find((p) => p.id === postId);
     setState((prev) => ({
       ...prev,
@@ -856,6 +1113,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const reportMember = (memberId: string, reason: string) => {
+    if (!requireRealAccount('signaler un membre')) return;
     const uid = authUserIdRef.current;
     if (uid && isUuid(memberId)) {
       void reportRemoteMember(uid, memberId, reason);
@@ -863,6 +1121,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const sendFriendRequest: AppContextValue['sendFriendRequest'] = (memberId, intent) => {
+    if (!requireRealAccount('envoyer une demande d’ami')) return;
     const tempId = `fr-${Date.now()}`;
     setState((prev) => {
       const existing = prev.friendships.find((f) => f.memberId === memberId);
@@ -923,6 +1182,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const sendPrivateMessage: AppContextValue['sendPrivateMessage'] = (memberId, content) => {
     if (!content.trim()) {
       return { ok: false, error: 'Votre message ne peut pas être vide.' };
+    }
+    if (!authUserIdRef.current) {
+      return {
+        ok: false,
+        error:
+          'Créez un compte gratuit (ou connectez-vous) pour envoyer des messages privés : le mode découverte est en lecture seule.',
+      };
     }
     const target =
       SEED_MEMBERS.find((m) => m.id === memberId) ||
@@ -1085,6 +1351,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         signUp,
         signIn,
         signInWithSocialProvider,
+        isAuthenticated: authUid !== null,
+        resetPassword,
+        resendConfirmation,
+        passwordRecovery,
+        updatePassword,
+        clearPasswordRecovery,
         loginDemo,
         signOut,
         updateProfile,

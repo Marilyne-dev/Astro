@@ -28,6 +28,7 @@ import {
 export const CommunitiesPage: React.FC = () => {
   const {
     user,
+    isAuthenticated,
     communities,
     posts,
     latestTraits,
@@ -67,6 +68,14 @@ export const CommunitiesPage: React.FC = () => {
   const handlePublish = (e: React.FormEvent) => {
     e.preventDefault();
     if (!postContent.trim()) return;
+    // Porte d’authentification (B7) : la publication exige un compte réel.
+    if (!isAuthenticated) {
+      setModerationNotice(
+        'Créez un compte gratuit (ou connectez-vous) pour publier : en mode découverte, la consultation des communautés reste libre, en lecture seule.'
+      );
+      setTimeout(() => setModerationNotice(''), 5000);
+      return;
+    }
     if (user && !isMember) {
       joinCommunity(activeCommunity);
     }
@@ -81,6 +90,13 @@ export const CommunitiesPage: React.FC = () => {
   };
 
   const handleReportPost = (postId: string) => {
+    if (!isAuthenticated) {
+      setModerationNotice(
+        'Créez un compte gratuit (ou connectez-vous) pour signaler une publication.'
+      );
+      setTimeout(() => setModerationNotice(''), 5000);
+      return;
+    }
     reportPost(postId, 'Signalement communautaire');
     setModerationNotice(
       'Publication masquée de votre fil et transmise à l’équipe de modération bienveillante.'

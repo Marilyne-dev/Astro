@@ -15,7 +15,7 @@ import {
   evaluateAcademicGrades,
   getZodiacSign,
 } from '../utils/engines';
-import { computeNatalChart, formatDegree } from '../utils/natalChart';
+import { computeNatalChart, effectiveUtcOffsetMinutes, formatDegree } from '../utils/natalChart';
 import {
   CelestialCompassIllustration,
   SmartImage,
@@ -56,6 +56,15 @@ export const NatalChartSection: React.FC = () => {
   const [chart, setChart] = useState<NatalChart | null>(null);
   const [savedNotice, setSavedNotice] = useState(false);
 
+  /* Correctif M1 (2026-12-04) : le décalage réellement appliqué est celui
+     du fuseau IANA du lieu À LA DATE DE NAISSANCE (heure d’été comprise :
+     Paris en juillet = UTC+2, New York en septembre = UTC-4), et non plus
+     le décalage standard fixe qui faussait l’ascendant. */
+  const selectedPlace = BIRTH_PLACES.find((p) => p.name === placeName);
+  const effectiveOffset = selectedPlace
+    ? effectiveUtcOffsetMinutes(selectedPlace.timeZone, birthDate || '2000-01-01', birthTime || '12:00')
+    : Number(utcOffset) || 0;
+
   const handlePlaceChange = (name: string) => {
     setPlaceName(name);
     const place = BIRTH_PLACES.find((p) => p.name === name);
@@ -76,7 +85,8 @@ export const NatalChartSection: React.FC = () => {
         placeName,
         latitude: Number(latitude) || 0,
         longitude: Number(longitude) || 0,
-        utcOffsetMinutes: Number(utcOffset) || 0,
+        utcOffsetMinutes: effectiveOffset,
+        timeZone: selectedPlace?.timeZone,
       })
     );
   };
@@ -88,7 +98,7 @@ export const NatalChartSection: React.FC = () => {
       birthPlaceName: placeName,
       birthLatitude: Number(latitude) || 0,
       birthLongitude: Number(longitude) || 0,
-      birthUtcOffsetMinutes: Number(utcOffset) || 0,
+      birthUtcOffsetMinutes: effectiveOffset,
     });
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 3000);
@@ -225,8 +235,14 @@ export const NatalChartSection: React.FC = () => {
                 id="natal-offset"
                 type="number"
                 step="30"
-                value={utcOffset}
+                value={selectedPlace ? effectiveOffset : utcOffset}
+                readOnly={Boolean(selectedPlace)}
                 onChange={(e) => setUtcOffset(Number(e.target.value))}
+                title={
+                  selectedPlace
+                    ? 'Calculé automatiquement d’après le fuseau horaire du lieu et votre date de naissance (heure d’été comprise).'
+                    : undefined
+                }
                 className="field-indigo mt-1.5 w-full px-2.5 py-2.5 text-base font-medium tabular-nums sm:text-xs"
               />
             </div>
@@ -254,9 +270,9 @@ export const NatalChartSection: React.FC = () => {
               </motion.button>
             )}
             <p className="text-[11px] leading-relaxed text-slate-500">
-              Coordonnées et fuseau standard du lieu sont préremplis et ajustables (l’heure d’été
-              historique n’est pas prise en compte : une marge de quelques minutes est possible
-              pour l’ascendant).
+              Coordonnées et fuseau horaire du lieu sont préremplis : le décalage UTC est calculé
+              automatiquement pour votre date de naissance, heure d’été comprise (par exemple
+              Paris en juillet : UTC+2). Il n’est donc plus à corriger à la main.
             </p>
           </div>
         </form>

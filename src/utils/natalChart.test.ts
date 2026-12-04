@@ -4,6 +4,7 @@ import * as Astronomy from 'astronomy-engine';
 import {
   computeAscendantLongitude,
   computeNatalChart,
+  effectiveUtcOffsetMinutes,
   signFromLongitude,
 } from './natalChart';
 
@@ -100,6 +101,45 @@ test('Structure complète du thème : 7 planètes, 12 maisons égales, maisons c
   for (let i = 1; i < 12; i++) {
     assert.ok(angularDiff(chart.houses[i].longitude, chart.houses[0].longitude + i * 30) < 0.001);
   }
+});
+
+test('Heure d’été (M1) : Paris le 15/07/1990 à 14:30 → décalage +120 et Ascendant Balance', () => {
+  // Preuve exigée par le rapport de test du 2026-12-04 : avec le décalage
+  // standard (+60), l’ascendant sortait Scorpion à tort ; avec le fuseau
+  // IANA Europe/Paris (UTC+2 en juillet), il doit être Balance.
+  assert.equal(effectiveUtcOffsetMinutes('Europe/Paris', '1990-07-15', '14:30'), 120);
+  assert.equal(effectiveUtcOffsetMinutes('Europe/Paris', '1990-01-15', '14:30'), 60);
+
+  const chart = computeNatalChart({
+    birthDate: '1990-07-15',
+    birthTime: '14:30',
+    placeName: 'Paris',
+    latitude: 48.8566,
+    longitude: 2.3522,
+    utcOffsetMinutes: 60, // décalage standard volontairement faux en été
+    timeZone: 'Europe/Paris',
+  });
+  assert.equal(chart.utcOffsetMinutes, 120);
+  assert.equal(chart.ascendantSign, 'Balance');
+
+  // Sans fuseau (ancien comportement), le même calcul donnait Scorpion :
+  // c’est exactement le défaut corrigé.
+  const legacy = computeNatalChart({
+    birthDate: '1990-07-15',
+    birthTime: '14:30',
+    placeName: 'Paris',
+    latitude: 48.8566,
+    longitude: 2.3522,
+    utcOffsetMinutes: 60,
+  });
+  assert.equal(legacy.ascendantSign, 'Scorpion');
+});
+
+test('Heure d’été (M1) : New York en septembre → décalage -240', () => {
+  assert.equal(effectiveUtcOffsetMinutes('America/New_York', '1985-09-23', '06:15'), -240);
+  assert.equal(effectiveUtcOffsetMinutes('America/New_York', '1985-01-23', '06:15'), -300);
+  // Cotonou ne change jamais d’heure : toujours +60.
+  assert.equal(effectiveUtcOffsetMinutes('Africa/Porto-Novo', '1990-07-15', '14:30'), 60);
 });
 
 test('L’heure de naissance modifie réellement l’ascendant (matin vs soir)', () => {

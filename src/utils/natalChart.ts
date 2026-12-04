@@ -22,8 +22,11 @@ import {
  * de l’heure et des coordonnées du lieu de naissance.
  *
  * Conventions :
- * - L’heure saisie est l’heure locale du lieu de naissance ; elle est
- *   convertie en UTC grâce au décalage standard du lieu.
+ * - L’heure saisie est l’heure locale du lieu de naissance. Quand le fuseau
+ *   IANA du lieu est connu, elle est convertie en UTC avec le décalage RÉEL
+ *   à la date de naissance, heure d’été comprise (correctif M1, 2026-12-04 :
+ *   Paris en juillet = UTC+2, New York en septembre = UTC-4). À défaut de
+ *   fuseau, le décalage fixe fourni est utilisé (cas historiques, ex. 1879).
  * - Les maisons sont « égales » : 12 secteurs de 30° à partir de l’ascendant
  *   (système simplifié, indiqué comme tel dans l’interface).
  */
@@ -91,6 +94,12 @@ export interface NatalChartInput {
   latitude: number;
   longitude: number;
   utcOffsetMinutes: number;
+  /**
+   * Fuseau IANA du lieu de naissance (ex. « Europe/Paris »). Quand il est
+   * fourni, le décalage réellement appliqué est celui en vigueur à la date
+   * de naissance (heure d’été comprise) et `utcOffsetMinutes` est ignoré.
+   */
+  timeZone?: string;
 }
 
 /** Convertit date + heure locale + décalage UTC en instant UTC. */
@@ -101,6 +110,70 @@ export function birthInstantUtc(input: NatalChartInput): Date {
     Date.UTC(year, (month || 1) - 1, day || 1, hour || 0, minute || 0) -
     (input.utcOffsetMinutes || 0) * 60_000;
   return new Date(utcMs);
+}
+
+/**
+ * Décalage UTC (en minutes) d’un fuseau IANA à un instant donné, calculé
+ * avec l’API Intl du navigateur/Node (aucune dépendance ajoutée).
+ */
+export function utcOffsetMinutesAt(timeZone: string, utcDate: Date): number {
+  const dtf = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+  const parts: Record<string, string> = {};
+  for (const part of dtf.formatToParts(utcDate)) {
+    parts[part.type] = part.value;
+  }
+  const hour = Number(parts.hour) % 24;
+  const wallAsUtcMs = Date.UTC(
+    Number(parts.year),
+    Number(parts.month) - 1,
+    Number(parts.day),
+    hour,
+    Number(parts.minute),
+    Number(parts.second)
+  );
+  const utcWholeSecondsMs = Math.floor(utcDate.getTime() / 1000) * 1000;
+  return Math.round((wallAsUtcMs - utcWholeSecondsMs) / 60_000);
+}
+
+/**
+ * Décalage UTC réellement en vigueur pour une heure locale donnée dans un
+ * fuseau IANA (deux passes pour gérer les jours de bascule d’heure d’été).
+ */
+export function effectiveUtcOffsetMinutes(
+  timeZone: string,
+  birthDate: string,
+  birthTime: string
+): number {
+  const [year, month, day] = birthDate.split('-').map(Number);
+  const [hour, minute] = (birthTime || '12:00').split(':').map(Number);
+  const localAsUtcMs = Date.UTC(year, (month || 1) - 1, day || 1, hour || 0, minute || 0);
+  let offset = utcOffsetMinutesAt(timeZone, new Date(localAsUtcMs));
+  const utcMs = localAsUtcMs - offset * 60_000;
+  const refined = utcOffsetMinutesAt(timeZone, new Date(utcMs));
+  if (refined !== offset) offset = refined;
+  return offset;
+}
+
+/** Instant UTC d’une naissance, en tenant compte du fuseau IANA si fourni. */
+export function birthInstantUtcZoned(input: NatalChartInput): Date {
+  if (input.timeZone) {
+    const offset = effectiveUtcOffsetMinutes(input.timeZone, input.birthDate, input.birthTime);
+    const [year, month, day] = input.birthDate.split('-').map(Number);
+    const [hour, minute] = (input.birthTime || '12:00').split(':').map(Number);
+    return new Date(
+      Date.UTC(year, (month || 1) - 1, day || 1, hour || 0, minute || 0) - offset * 60_000
+    );
+  }
+  return birthInstantUtc(input);
 }
 
 /**
@@ -138,7 +211,11 @@ export function computeMidheavenLongitude(dateUtc: Date, longitudeEast: number):
 }
 
 export function computeNatalChart(input: NatalChartInput): NatalChart {
-  const dateUtc = birthInstantUtc(input);
+  const dateUtc = birthInstantUtcZoned(input);
+  // Décalage réellement appliqué (heure d’été comprise si fuseau fourni).
+  const appliedOffsetMinutes = input.timeZone
+    ? effectiveUtcOffsetMinutes(input.timeZone, input.birthDate, input.birthTime)
+    : input.utcOffsetMinutes;
   const ascendantLongitude = computeAscendantLongitude(
     dateUtc,
     input.latitude,
@@ -209,7 +286,7 @@ export function computeNatalChart(input: NatalChartInput): NatalChart {
     placeName: input.placeName,
     latitude: input.latitude,
     longitude: input.longitude,
-    utcOffsetMinutes: input.utcOffsetMinutes,
+    utcOffsetMinutes: appliedOffsetMinutes,
     sunSign,
     moonSign,
     ascendantSign,

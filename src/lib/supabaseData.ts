@@ -100,7 +100,10 @@ export function mapProfileRow(
     firstName: row.first_name,
     birthDate,
     age: calculateAge(birthDate),
-    zodiacSign: (row.zodiac_sign as ZodiacSignName) || getZodiacSign(birthDate),
+    // Source de vérité unique : le signe est TOUJOURS recalculé depuis la
+    // date de naissance (la colonne zodiac_sign peut être restée figée sur
+    // une valeur par défaut, ex. inscription Google sans date fournie).
+    zodiacSign: getZodiacSign(birthDate),
     city: row.city || '',
     bio: row.bio || '',
     relationshipGoal:
@@ -187,6 +190,21 @@ export async function ensureRemoteProfile(
 export async function updateRemoteProfile(user: UserProfile): Promise<boolean> {
   if (!supabase || !isUuid(user.id)) return false;
   try {
+    // Préserve les clés internes de privacy_settings que l’interface ne
+    // connaît pas (ex. account_activated) au lieu de les écraser.
+    let existingPrivacy: Record<string, unknown> = {};
+    try {
+      const { data } = await supabase
+        .from('profiles')
+        .select('privacy_settings')
+        .eq('id', user.id)
+        .maybeSingle();
+      if (data?.privacy_settings) {
+        existingPrivacy = data.privacy_settings as Record<string, unknown>;
+      }
+    } catch {
+      // Lecture optionnelle.
+    }
     const { error } = await supabase
       .from('profiles')
       .update({
@@ -197,7 +215,7 @@ export async function updateRemoteProfile(user: UserProfile): Promise<boolean> {
         bio: user.bio,
         relationship_goal: user.relationshipGoal,
         interests: user.interests,
-        privacy_settings: privacyToRow(user.privacy),
+        privacy_settings: { ...existingPrivacy, ...privacyToRow(user.privacy) },
       })
       .eq('id', user.id);
     if (error) throw error;
@@ -205,6 +223,48 @@ export async function updateRemoteProfile(user: UserProfile): Promise<boolean> {
   } catch (e) {
     warn('updateRemoteProfile', e);
     return false;
+  }
+}
+
+/**
+ * Marque le profil comme « compte activé » : la ligne profiles est créée
+ * par le trigger dès l’inscription, AVANT même la confirmation de l’e-mail.
+ * Ce marqueur (posé uniquement lors d’une vraie connexion réussie) permet
+ * de ne jamais afficher dans Rencontres/Communautés un compte dont
+ * l’e-mail n’a pas été confirmé (correctif B8 du 2026-12-04).
+ */
+export async function markRemoteProfileActivated(userId: string): Promise<void> {
+  if (!supabase || !isUuid(userId)) return;
+  try {
+    const { data } = await supabase
+      .from('profiles')
+      .select('privacy_settings')
+      .eq('id', userId)
+      .maybeSingle();
+    const current = (data?.privacy_settings as Record<string, unknown> | null) || {};
+    if (current.account_activated === true) return;
+    await supabase
+      .from('profiles')
+      .update({ privacy_settings: { ...current, account_activated: true } })
+      .eq('id', userId);
+  } catch (e) {
+    warn('markRemoteProfileActivated', e);
+  }
+}
+
+/** Lit uniquement les codes de badges enregistrés en base (aucune écriture). */
+export async function fetchRemoteBadgeCodes(userId: string): Promise<string[] | null> {
+  if (!supabase || !isUuid(userId)) return null;
+  try {
+    const { data, error } = await supabase
+      .from('user_badges')
+      .select('badge_code')
+      .eq('user_id', userId);
+    if (error) throw error;
+    return (data || []).map((r) => r.badge_code as string);
+  } catch (e) {
+    warn('fetchRemoteBadgeCodes', e);
+    return null;
   }
 }
 
@@ -757,7 +817,14 @@ export async function fetchRemoteMembers(currentUserId: string): Promise<Communi
       .neq('id', currentUserId)
       .limit(100);
     if (error) throw error;
-    const rows = (data || []) as ProfileRow[];
+    // B8 : seuls les comptes réellement activés (connexion réussie après
+    // confirmation de l’e-mail) sont proposés aux autres membres. Les
+    // lignes créées par le trigger pour des inscriptions jamais confirmées
+    // n’ont pas le marqueur account_activated et restent invisibles.
+    const rows = ((data || []) as ProfileRow[]).filter(
+      (r) =>
+        (r.privacy_settings as Record<string, unknown> | null)?.account_activated === true
+    );
 
     // Enrichissement : derniers traits de personnalité partagés (si RLS l’autorise).
     const traitsByUser = new Map<string, TraitScores>();

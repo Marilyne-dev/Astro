@@ -18,8 +18,22 @@ import {
 } from '../components/MotionPrimitives';
 
 export const AuthPage: React.FC = () => {
-  const { navigate, signIn, signUp, signInWithSocialProvider, loginDemo } = useApp();
+  const {
+    navigate,
+    signIn,
+    signUp,
+    signInWithSocialProvider,
+    loginDemo,
+    resetPassword,
+    resendConfirmation,
+    passwordRecovery,
+    updatePassword,
+  } = useApp();
   const [mode, setMode] = useState<'signup' | 'signin'>('signup');
+  const [view, setView] = useState<'form' | 'forgot'>('form');
+  const [showResend, setShowResend] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [newPasswordConfirm, setNewPasswordConfirm] = useState('');
 
   const [firstName, setFirstName] = useState('');
   const [email, setEmail] = useState('');
@@ -39,6 +53,7 @@ export const AuthPage: React.FC = () => {
     e.preventDefault();
     setError('');
     setNotice('');
+    setShowResend(false);
     setLoading(true);
     try {
       if (mode === 'signup') {
@@ -50,14 +65,74 @@ export const AuthPage: React.FC = () => {
           city,
           relationshipGoal,
         });
-        if (res.ok && res.message) setNotice(res.message);
+        if (res.ok && res.message) {
+          setNotice(res.message);
+          setShowResend(true);
+        }
         if (!res.ok && res.error) setError(res.error);
       } else {
         const res = await signIn(email, password);
-        if (!res.ok && res.error) setError(res.error);
+        if (!res.ok && res.error) {
+          setError(res.error);
+          if (res.needsConfirmation) setShowResend(true);
+        }
       }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Une erreur est survenue pendant la connexion.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleForgot = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+    setLoading(true);
+    try {
+      const res = await resetPassword(email);
+      if (res.ok && res.message) setNotice(res.message);
+      if (!res.ok && res.error) setError(res.error);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Une erreur est survenue.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResend = async () => {
+    setError('');
+    setNotice('');
+    setLoading(true);
+    try {
+      const res = await resendConfirmation(email);
+      if (res.ok && res.message) setNotice(res.message);
+      if (!res.ok && res.error) setError(res.error);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Une erreur est survenue.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRecovery = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+    if (newPassword !== newPasswordConfirm) {
+      setError('Les deux mots de passe ne correspondent pas.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await updatePassword(newPassword);
+      if (!res.ok && res.error) {
+        setError(res.error);
+      } else {
+        navigate('dashboard');
+      }
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Une erreur est survenue.');
     } finally {
       setLoading(false);
     }
@@ -76,6 +151,71 @@ export const AuthPage: React.FC = () => {
       setLoading(false);
     }
   };
+
+  /* Parcours de récupération (B4) : l’utilisatrice arrive ici après avoir
+     cliqué le lien « réinitialiser » reçu par e-mail. On lui demande un
+     nouveau mot de passe, rien d’autre. */
+  if (passwordRecovery) {
+    return (
+      <div className="relative min-h-screen overflow-x-hidden text-slate-900">
+        <AnimatedBackdrop variant="auth" />
+        <div className="relative z-10 mx-auto max-w-xl px-4 py-10 sm:px-6 sm:py-16">
+          <div className="rounded-2xl border border-amber-300/90 bg-white/95 p-6 shadow-sm sm:p-10">
+            <h1 className="font-editorial text-2xl font-semibold text-slate-900">
+              Choisissez un nouveau mot de passe
+            </h1>
+            <p className="mt-2 text-sm text-slate-700">
+              Vous avez demandé la réinitialisation de votre mot de passe. Choisissez-en un
+              nouveau pour retrouver l’accès à votre compte.
+            </p>
+            <form onSubmit={handleRecovery} className="mt-6 space-y-4">
+              <div>
+                <label htmlFor="recovery-password" className="block text-xs font-semibold text-indigo-700">
+                  Nouveau mot de passe *
+                </label>
+                <input
+                  id="recovery-password"
+                  type="password"
+                  required
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Minimum 6 caractères"
+                  className="field-indigo mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-indigo-700/45"
+                />
+              </div>
+              <div>
+                <label htmlFor="recovery-password-confirm" className="block text-xs font-semibold text-indigo-700">
+                  Confirmez le nouveau mot de passe *
+                </label>
+                <input
+                  id="recovery-password-confirm"
+                  type="password"
+                  required
+                  value={newPasswordConfirm}
+                  onChange={(e) => setNewPasswordConfirm(e.target.value)}
+                  placeholder="Répétez le mot de passe"
+                  className="field-indigo mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-indigo-700/45"
+                />
+              </div>
+              {notice && (
+                <p role="status" className="text-xs font-medium text-emerald-700">{notice}</p>
+              )}
+              {error && (
+                <p role="alert" className="text-xs font-medium text-red-700">{error}</p>
+              )}
+              <button
+                type="submit"
+                disabled={loading}
+                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-gradient-to-r from-indigo-900 via-indigo-800 to-rose-800 px-6 py-3 text-sm font-semibold text-white hover:opacity-95 transition-opacity"
+              >
+                Enregistrer mon nouveau mot de passe
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-h-screen overflow-x-hidden text-slate-900">
@@ -154,6 +294,78 @@ export const AuthPage: React.FC = () => {
                 : 'Connectez-vous avec vos identifiants Supabase Auth ou explorez directement un profil complet.'}
             </motion.p>
 
+            {view === 'forgot' ? (
+              <motion.form
+                variants={fadeUpItemVariants}
+                onSubmit={handleForgot}
+                noValidate
+                className="mt-5 space-y-4"
+              >
+                <p className="text-sm leading-relaxed text-slate-700">
+                  Indiquez l’adresse e-mail de votre compte : vous recevrez un lien pour choisir
+                  un nouveau mot de passe.
+                </p>
+                <div>
+                  <label htmlFor="auth-forgot-email" className="block text-xs font-semibold text-sky-700">
+                    Adresse e-mail *
+                  </label>
+                  <input
+                    id="auth-forgot-email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="camille@exemple.fr"
+                    className="field-sky mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-sky-700/45"
+                  />
+                </div>
+                <AnimatePresence>
+                  {notice && (
+                    <motion.p
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      role="status"
+                      className="text-xs font-medium text-emerald-700"
+                    >
+                      {notice}
+                    </motion.p>
+                  )}
+                  {error && (
+                    <motion.p
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      role="alert"
+                      className="text-xs font-medium text-red-700"
+                    >
+                      {error}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+                <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center">
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-gradient-to-r from-indigo-900 via-indigo-800 to-rose-800 px-6 py-3 text-sm font-semibold text-white hover:opacity-95 transition-opacity"
+                  >
+                    Envoyer le lien de réinitialisation
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setView('form');
+                      setError('');
+                      setNotice('');
+                    }}
+                    className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-amber-300 bg-amber-400/10 px-4 py-3 text-xs font-semibold text-amber-800 hover:bg-amber-400/15 transition-colors"
+                  >
+                    Retour à la connexion
+                  </button>
+                </div>
+              </motion.form>
+            ) : (
+              <>
             {/* Social Auth Buttons */}
             <motion.div variants={fadeUpItemVariants} className="mt-5 grid grid-cols-1 gap-3">
               <motion.button
@@ -253,6 +465,19 @@ export const AuthPage: React.FC = () => {
                   placeholder="Minimum 6 caractères"
                   className="field-indigo mt-1.5 w-full px-3.5 py-2.5 text-base sm:text-sm placeholder:text-indigo-700/45"
                 />
+                {mode === 'signin' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setView('forgot');
+                      setError('');
+                      setNotice('');
+                    }}
+                    className="mt-2 text-xs font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-900"
+                  >
+                    Mot de passe oublié ?
+                  </button>
+                )}
               </div>
 
               <AnimatePresence mode="popLayout" initial={false}>
@@ -364,6 +589,17 @@ export const AuthPage: React.FC = () => {
                 )}
               </AnimatePresence>
 
+              {showResend && email.includes('@') && (
+                <button
+                  type="button"
+                  onClick={handleResend}
+                  disabled={loading}
+                  className="text-xs font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-900"
+                >
+                  Renvoyer l’e-mail de confirmation
+                </button>
+              )}
+
               <div className="pt-2 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                 <motion.button
                   type="submit"
@@ -399,6 +635,8 @@ export const AuthPage: React.FC = () => {
                 </motion.button>
               </div>
             </motion.form>
+              </>
+            )}
           </motion.div>
 
           {/* Right Editorial Illustration Column */}
