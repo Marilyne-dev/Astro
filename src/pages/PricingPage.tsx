@@ -195,7 +195,7 @@ export const PricingPage: React.FC = () => {
           </div>
           <p className="mt-3">
             <span className="text-3xl font-bold text-slate-900">200 FCFA</span>
-            <span className="text-slate-500"> — paiement unique (≈ 0,30 €)</span>
+            <span className="text-slate-500"> — paiement unique (≈ 1 €)</span>
           </p>
           <ul className="mt-5 space-y-3 text-sm text-slate-600 flex-grow">
             {PREMIUM_FEATURES.map((f) => (
