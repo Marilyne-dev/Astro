@@ -63,6 +63,27 @@ export interface PersonalityResult {
   strengths: string[];
   growthAreas: string[];
   suggestedHobbies: string[];
+  /** Questionnaire par blocs : nombre de réponses ayant servi au calcul. */
+  answeredCount?: number;
+  /** Nombre total de questions du parcours (adaptatif) au moment du calcul. */
+  questionsTotal?: number;
+  /** Traits mesurés avec peu de réponses : pourcentage à confirmer. */
+  lowCoverageTraits?: (keyof TraitScores)[];
+  /** Traits qu’aucune réponse ne permettait de mesurer (valeur neutre affichée à titre interne uniquement). */
+  unmeasuredTraits?: (keyof TraitScores)[];
+}
+
+/**
+ * Brouillon du questionnaire de personnalité : réponses enregistrées au fur
+ * et à mesure pour pouvoir reprendre après une interruption (point 2 des
+ * retours utilisateurs du 2026-12-04). Stocké par identité (local) et, pour
+ * un compte connecté, synchronisé côté serveur.
+ */
+export interface QuestionnaireDraft {
+  answers: Record<string, string | string[] | number>;
+  /** Bloc (groupe de 5 questions) à reprendre : on repart au début du bloc en cours. */
+  blockIndex: number;
+  updatedAt: string;
 }
 
 export interface QuoteReflectionResult {

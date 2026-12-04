@@ -68,64 +68,118 @@ export function getActiveAdaptiveQuestions(
   });
 }
 
-function clampPercent(val: number): number {
-  return Math.max(35, Math.min(97, Math.round(val)));
-}
+const TRAIT_KEYS = [
+  'creativity',
+  'logic',
+  'empathy',
+  'leadership',
+  'pragmatism',
+  'organization',
+  'spontaneity',
+] as const;
 
+/**
+ * Évaluation du questionnaire de personnalité — REFONTE du 2026-12-04
+ * (retours utilisateurs + point N5 du rapport externe).
+ *
+ * Ancien défaut : base fixe ~48 pour tous les traits + plancher de
+ * saturation à 35 et plafond à 97 → presque tous les profils sortaient
+ * entre 90 et 97 % partout, même avec des réponses contraires.
+ *
+ * Nouveau principe, honnête et vérifiable :
+ * - chaque trait est noté UNIQUEMENT à partir des questions réellement
+ *   répondues (le questionnaire fonctionne par blocs : on peut s’arrêter
+ *   après un bloc et recevoir des résultats sur les réponses données) ;
+ * - le pourcentage est la position des réponses entre le minimum et le
+ *   maximum ATTEIGNABLES avec ces mêmes questions (échelles centrées :
+ *   répondre « 3 » est neutre, « 1 » tire vers le bas autant que « 5 »
+ *   tire vers le haut) → échelle réelle d’environ 6 à 94, jamais 97
+ *   partout ;
+ * - un trait touché par moins de 3 questions répondues est signalé
+ *   « à confirmer » ; un trait qu’aucune réponse ne touche est déclaré
+ *   NON MESURÉ plutôt que de recevoir un score inventé.
+ */
 export function evaluatePersonalityAssessment(
   answers: Record<string, string | string[] | number>
 ): PersonalityResult {
-  const raw: TraitScores = {
-    creativity: 48,
-    logic: 48,
-    empathy: 48,
-    leadership: 46,
-    pragmatism: 48,
-    organization: 46,
-    spontaneity: 48,
-  };
+  interface TraitAcc {
+    sum: number;
+    min: number;
+    max: number;
+    sources: number;
+  }
+  const acc = Object.fromEntries(
+    TRAIT_KEYS.map((t) => [t, { sum: 0, min: 0, max: 0, sources: 0 } as TraitAcc])
+  ) as Record<keyof TraitScores, TraitAcc>;
 
   const activeQuestions = getActiveAdaptiveQuestions(answers);
+  let answeredCount = 0;
 
   for (const q of activeQuestions) {
     const response = answers[q.id];
     if (response === undefined) continue;
+    if (Array.isArray(response) && response.length === 0) continue;
+    answeredCount += 1;
 
     if (q.format === 'scale' && q.scaleWeights && typeof response === 'number') {
-      // Scale 1..5 centered around 3
-      const factor = (response - 2) / 3; // ranges from -0.33 to +1.0
-      (Object.keys(q.scaleWeights) as (keyof TraitScores)[]).forEach((trait) => {
-        raw[trait] += (q.scaleWeights![trait] || 0) * factor;
+      // Échelle 1..5 centrée sur 3 (neutre) : contribution symétrique.
+      const centered = (response - 3) / 2; // -1 .. +1
+      (Object.entries(q.scaleWeights) as [keyof TraitScores, number][]).forEach(([trait, w]) => {
+        if (!w) return;
+        acc[trait].sum += w * centered;
+        acc[trait].min -= Math.abs(w);
+        acc[trait].max += Math.abs(w);
+        acc[trait].sources += 1;
       });
     } else if (q.options) {
       const selectedValues = Array.isArray(response) ? response : [String(response)];
-      for (const val of selectedValues) {
-        const opt = q.options.find((o) => o.value === val);
-        if (opt) {
-          (Object.keys(opt.weights) as (keyof TraitScores)[]).forEach((trait) => {
-            raw[trait] += opt.weights[trait] || 0;
-          });
-        }
+      const isMultiple = q.format === 'multiple';
+      for (const trait of TRAIT_KEYS) {
+        const optionWeights = (q.options || []).map((o) => o.weights[trait] || 0);
+        const chosen = selectedValues.reduce((total, val) => {
+          const opt = q.options!.find((o) => o.value === val);
+          return total + (opt?.weights[trait] || 0);
+        }, 0);
+        const maxPossible = isMultiple
+          ? optionWeights.reduce((t, w) => t + Math.max(0, w), 0)
+          : Math.max(0, ...optionWeights);
+        const minPossible = isMultiple
+          ? Math.min(0, ...optionWeights)
+          : Math.min(0, ...optionWeights);
+        if (maxPossible === minPossible) continue;
+        acc[trait].sum += chosen;
+        acc[trait].min += minPossible;
+        acc[trait].max += maxPossible;
+        acc[trait].sources += 1;
       }
     }
   }
 
-  const traits: TraitScores = {
-    creativity: clampPercent(raw.creativity),
-    logic: clampPercent(raw.logic),
-    empathy: clampPercent(raw.empathy),
-    leadership: clampPercent(raw.leadership),
-    pragmatism: clampPercent(raw.pragmatism),
-    organization: clampPercent(raw.organization),
-    spontaneity: clampPercent(raw.spontaneity),
-  };
+  const traits = {} as TraitScores;
+  const lowCoverageTraits: (keyof TraitScores)[] = [];
+  const unmeasuredTraits: (keyof TraitScores)[] = [];
 
-  const sortedTraits = (Object.entries(traits) as [keyof TraitScores, number][]).sort(
-    (a, b) => b[1] - a[1]
-  );
+  for (const trait of TRAIT_KEYS) {
+    const a = acc[trait];
+    if (a.max <= a.min) {
+      // Aucune réponse ne mesure ce trait : valeur neutre interne, mais
+      // le résultat le déclare explicitement non mesuré.
+      traits[trait] = 50;
+      unmeasuredTraits.push(trait);
+      continue;
+    }
+    const normalized = (a.sum - a.min) / (a.max - a.min);
+    traits[trait] = Math.round(6 + normalized * 88);
+    if (a.sources < 3) lowCoverageTraits.push(trait);
+  }
 
-  const top1 = sortedTraits[0][0];
-  const top2 = sortedTraits[1][0];
+  const measuredTraits = TRAIT_KEYS.filter((t) => !unmeasuredTraits.includes(t));
+  const sortedTraits = (measuredTraits
+    .map((t) => [t, traits[t]] as [keyof TraitScores, number])
+    .sort((a, b) => b[1] - a[1]));
+
+  const top1 = sortedTraits[0]?.[0] ?? 'creativity';
+  const top2 = sortedTraits[1]?.[0] ?? 'empathy';
 
   const traitNamesFr: Record<keyof TraitScores, string> = {
     creativity: 'Créativité',
@@ -159,52 +213,85 @@ export function evaluatePersonalityAssessment(
       'Orienté vers l’action juste, vous transformez rapidement une intention collective en résultats tangibles et fédérateurs.';
   }
 
+  const questionsTotal = activeQuestions.length;
+  const isPartial = answeredCount < questionsTotal;
+  if (isPartial) {
+    archetypeSummary += ` (Résultat établi sur ${answeredCount} réponses : il s’affinera si vous terminez le questionnaire.)`;
+  }
+
+  // Scores de carrières : moyennes pondérées des traits MESURÉS uniquement
+  // (poids renormalisés), sans plancher artificiel — ils héritent donc de
+  // l’écart réel entre les traits.
+  const careerScore = (parts: Partial<Record<keyof TraitScores, number>>): number => {
+    let totalWeight = 0;
+    let total = 0;
+    for (const [trait, weight] of Object.entries(parts) as [keyof TraitScores, number][]) {
+      if (unmeasuredTraits.includes(trait)) continue;
+      totalWeight += weight;
+      total += traits[trait] * weight;
+    }
+    if (totalWeight === 0) return 50;
+    return Math.max(8, Math.min(96, Math.round(total / totalWeight)));
+  };
+
   const careerCandidates: CareerMatch[] = [
     {
       domain: 'Communication, Édition & Direction Créative',
       roles: 'Auteur, Directeur artistique, Designer d’expérience, Médiateur culturel',
-      score: clampPercent(traits.creativity * 0.55 + traits.empathy * 0.3 + traits.spontaneity * 0.15),
+      score: careerScore({ creativity: 0.55, empathy: 0.3, spontaneity: 0.15 }),
       rationale: 'Valorise votre expressivité originale et votre compréhension fine des publics.',
     },
     {
       domain: 'Accompagnement Humain, Psychologie & Pédagogie',
       roles: 'Psychologue, Coach d’orientation, Formateur, Responsable RSE',
-      score: clampPercent(traits.empathy * 0.6 + traits.creativity * 0.2 + traits.leadership * 0.2),
+      score: careerScore({ empathy: 0.6, creativity: 0.2, leadership: 0.2 }),
       rationale: 'S’appuie sur votre écoute active et votre capacité naturelle à faire éclore les potentiels.',
     },
     {
       domain: 'Sciences, Ingénierie & Architecture de Systèmes',
       roles: 'Ingénieur R&D, Data Analyst, Architecte durable, Chercheur',
-      score: clampPercent(traits.logic * 0.55 + traits.organization * 0.25 + traits.pragmatism * 0.2),
+      score: careerScore({ logic: 0.55, organization: 0.25, pragmatism: 0.2 }),
       rationale: 'Correspond à votre rigueur analytique et à votre goût pour la résolution méthodique.',
     },
     {
       domain: 'Pilotage de Projets & Entrepreneuriat à Impact',
       roles: 'Chef de produit, Fondateur de projet social, Consultant stratégie',
-      score: clampPercent(traits.leadership * 0.45 + traits.pragmatism * 0.35 + traits.organization * 0.2),
+      score: careerScore({ leadership: 0.45, pragmatism: 0.35, organization: 0.2 }),
       rationale: 'Combine votre vision mobilisatrice et votre pragmatisme opérationnel.',
     },
   ].sort((a, b) => b.score - a.score);
 
+  // Forces : libellé honnête selon le niveau réel du trait.
   const strengths = sortedTraits.slice(0, 3).map(([key, score]) => {
-    return `${traitNamesFr[key]} affirmé (${score} %) — ressource clé dans vos choix quotidiens.`;
+    if (score >= 70) {
+      return `${traitNamesFr[key]} affirmé (${score} %) — un vrai point fort sur lequel vous pouvez vous appuyer.`;
+    }
+    if (score >= 55) {
+      return `${traitNamesFr[key]} bien présent (${score} %) — une ressource régulière dans vos choix quotidiens.`;
+    }
+    return `${traitNamesFr[key]} modéré (${score} %) — c’est votre trait le plus marqué, sans être dominant : votre profil est plutôt équilibré.`;
   });
 
+  // Axes de progression : on dit aussi ce qui demandera PLUS d’efforts,
+  // sans fard — c’est la nuance demandée par les utilisatrices.
+  const growthAdvice: Partial<Record<keyof TraitScores, string>> = {
+    organization: 'Structurer davantage vos priorités hebdomadaires pour protéger votre élan créatif.',
+    spontaneity: 'Laisser plus de place à l’imprévu et à l’expérimentation sans attendre que tout soit planifié.',
+    pragmatism: 'Ancrer vos inspirations dans de petites étapes concrètes dès les premières 48 heures.',
+    empathy: 'Prendre un temps d’écoute informel avant de passer directement à la résolution logique.',
+    leadership: 'Oser exprimer plus tôt votre vision personnelle au sein d’un collectif.',
+  };
   const growthAreas = sortedTraits
     .slice(-2)
     .reverse()
-    .map(([key]) => {
-      if (key === 'organization')
-        return 'Structurer davantage vos priorités hebdomadaires pour protéger votre élan créatif.';
-      if (key === 'spontaneity')
-        return 'Laisser plus de place à l’imprévu et à l’expérimentation sans attendre que tout soit planifié.';
-      if (key === 'pragmatism')
-        return 'Ancrer vos inspirations dans de petites étapes concrètes dès les premières 48 heures.';
-      if (key === 'empathy')
-        return 'Prendre un temps d’écoute informel avant de passer directement à la résolution logique.';
-      if (key === 'leadership')
-        return 'Oser exprimer plus tôt votre vision personnelle au sein d’un collectif.';
-      return `Cultiver progressivement votre ${traitNamesFr[key].toLowerCase()} par de petits défis réguliers.`;
+    .map(([key, score]) => {
+      const advice =
+        growthAdvice[key] ||
+        `Cultiver progressivement votre ${traitNamesFr[key].toLowerCase()} par de petits défis réguliers.`;
+      if (score < 40) {
+        return `${traitNamesFr[key]} n’est pas votre point fort pour le moment (${score} %) : les situations qui le demandent vous coûteront plus d’efforts qu’aux autres — c’est une piste de progression, pas un défaut. ${advice}`;
+      }
+      return `${traitNamesFr[key]} reste en retrait (${score} %) : il vous demandera un peu plus d’efforts que vos points forts. ${advice}`;
     });
 
   const hobbyMap: Record<keyof TraitScores, string[]> = {
@@ -231,6 +318,10 @@ export function evaluatePersonalityAssessment(
     strengths,
     growthAreas,
     suggestedHobbies,
+    answeredCount,
+    questionsTotal,
+    lowCoverageTraits,
+    unmeasuredTraits,
   };
 }
 
@@ -434,23 +525,27 @@ export function evaluateCognitiveQuiz(
   responses: Record<string, string>,
   elapsedSeconds: number
 ): CognitiveResult {
-  let logicCorrect = 0;
-  let verbalCorrect = 0;
-  let spatialCorrect = 0;
+  // REFONTE du barème (2026-12-04) : avant, 2/2 bonnes réponses donnaient
+  // 98/100 et 0 bonne réponse donnait déjà 12 — scores sans signification.
+  // Désormais chaque domaine vaut le pourcentage RÉEL de bonnes réponses
+  // et le score global est la moyenne des trois domaines. Le temps est
+  // conservé à titre d’information mais ne gonfle plus la note.
+  const domainTotals = { logic: 0, verbal: 0, spatial: 0 };
+  const domainCorrect = { logic: 0, verbal: 0, spatial: 0 };
 
   for (const q of COGNITIVE_QUESTIONS) {
+    domainTotals[q.domain] += 1;
     if (responses[q.id] === q.correctOptionId) {
-      if (q.domain === 'logic') logicCorrect += 1;
-      if (q.domain === 'verbal') verbalCorrect += 1;
-      if (q.domain === 'spatial') spatialCorrect += 1;
+      domainCorrect[q.domain] += 1;
     }
   }
 
-  const speedBonus = elapsedSeconds > 0 && elapsedSeconds <= 75 ? 8 : elapsedSeconds <= 140 ? 4 : 0;
+  const domainPercent = (d: 'logic' | 'verbal' | 'spatial'): number =>
+    domainTotals[d] > 0 ? Math.round((domainCorrect[d] / domainTotals[d]) * 100) : 0;
 
-  const logicScore = Math.min(98, Math.round((logicCorrect / 2) * 88 + speedBonus + 4));
-  const verbalScore = Math.min(98, Math.round((verbalCorrect / 2) * 88 + speedBonus + 4));
-  const spatialScore = Math.min(98, Math.round((spatialCorrect / 2) * 88 + speedBonus + 4));
+  const logicScore = domainPercent('logic');
+  const verbalScore = domainPercent('verbal');
+  const spatialScore = domainPercent('spatial');
   const overallScore = Math.round((logicScore + verbalScore + spatialScore) / 3);
 
   let profileLabel = 'Agilité Cognitive Polyvalente';

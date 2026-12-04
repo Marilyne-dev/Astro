@@ -103,6 +103,97 @@ test('evaluateCognitiveQuiz scores correct logic, verbal, and spatial answers', 
   assert.ok(perfect.overallScore >= 90);
 });
 
+test('evaluateCognitiveQuiz gives honest percentages (no inflated floor or 98 cap)', () => {
+  const allWrong = evaluateCognitiveQuiz(
+    { cog_1: 'x', cog_2: 'x', cog_3: 'x', cog_4: 'x', cog_5: 'x', cog_6: 'x' },
+    55
+  );
+  assert.equal(allWrong.overallScore, 0);
+  assert.equal(allWrong.logicScore, 0);
+
+  const perfect = evaluateCognitiveQuiz(
+    { cog_1: 'b', cog_2: 'a', cog_3: 'b', cog_4: 'c', cog_5: 'a', cog_6: 'b' },
+    55
+  );
+  assert.equal(perfect.overallScore, 100);
+
+  const logicOnly = evaluateCognitiveQuiz(
+    { cog_1: 'b', cog_2: 'a', cog_3: 'x', cog_4: 'x', cog_5: 'x', cog_6: 'x' },
+    55
+  );
+  assert.equal(logicOnly.logicScore, 100);
+  assert.equal(logicOnly.verbalScore, 0);
+  assert.equal(logicOnly.overallScore, 33);
+});
+
+test('evaluatePersonalityAssessment scores a single block honestly (partial results)', () => {
+  // Exactement le premier bloc de 5 questions du parcours (q1 + branche art).
+  const result = evaluatePersonalityAssessment({
+    q1_loisirs: ['art_ecriture'],
+    q2_adapt_art: 'intuition_libre',
+    q3_multimedia_visuel: 'cabane_etoiles',
+    q4_multimedia_audio: 'accord_ample',
+    q5_echelle_organisation: 5,
+  });
+  assert.equal(result.answeredCount, 5);
+  assert.ok((result.questionsTotal || 0) > 20, 'le parcours complet compte plus de 20 questions');
+  assert.ok(result.traits.creativity >= 70, 'réponses très créatives → créativité élevée');
+  assert.ok(result.traits.organization >= 50, 'échelle organisation au maximum → trait bien présent malgré des choix d’images artistiques');
+  for (const value of Object.values(result.traits)) {
+    assert.ok(value >= 6 && value <= 94, `aucun trait saturé à 97 (reçu ${value})`);
+  }
+  // Le leadership n’est touché que par 2 questions du premier bloc : le
+  // résultat doit le signaler « à confirmer » au lieu de présenter son
+  // faible score comme une mesure solide.
+  assert.ok(
+    result.lowCoverageTraits?.includes('leadership'),
+    'le leadership doit être signalé « à confirmer » après un seul bloc'
+  );
+});
+
+test('evaluatePersonalityAssessment differentiates opposite profiles', () => {
+  const creative = evaluatePersonalityAssessment({
+    q1_loisirs: ['art_ecriture'],
+    q2_adapt_art: 'intuition_libre',
+    q3_multimedia_visuel: 'cabane_etoiles',
+    q4_multimedia_audio: 'accord_ample',
+    q5_echelle_organisation: 3,
+    q6_echelle_empathie: 5,
+    q7_scenario_conflit: 'troisieme_voie',
+    q8_ambitions_valeurs: 'oeuvre_originale',
+  });
+  const analytical = evaluatePersonalityAssessment({
+    q1_loisirs: ['sciences_tech'],
+    q3_multimedia_visuel: 'cabane_etoiles',
+    q4_multimedia_audio: 'pulsation_claire',
+    q5_echelle_organisation: 5,
+    q6_echelle_empathie: 1,
+    q7_scenario_conflit: 'arbitrage_donnees',
+    q8_ambitions_valeurs: 'excellence_experte',
+  });
+  assert.ok(
+    analytical.traits.logic > creative.traits.logic + 15,
+    `logique : analytique ${analytical.traits.logic} vs créatif ${creative.traits.logic}`
+  );
+  assert.ok(
+    creative.traits.creativity > analytical.traits.creativity + 15,
+    `créativité : créatif ${creative.traits.creativity} vs analytique ${analytical.traits.creativity}`
+  );
+  assert.ok(
+    analytical.traits.empathy < creative.traits.empathy,
+    'échelle empathie à 1 → empathie plus faible qu’à 5'
+  );
+});
+
+test('evaluatePersonalityAssessment keeps neutral scale answers at the midpoint', () => {
+  const result = evaluatePersonalityAssessment({
+    q5_echelle_organisation: 3,
+    q6_echelle_empathie: 3,
+  });
+  assert.equal(result.traits.organization, 50);
+  assert.equal(result.traits.empathy, 50);
+});
+
 test('computeMemberCompatibility & computeGamificationLevel work deterministically', () => {
   const match = computeMemberCompatibility(
     'Gémeaux',

@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  PauseCircle,
+  PlayCircle,
   RotateCcw,
   Sparkles,
   Volume2,
@@ -19,7 +21,7 @@ import {
 } from 'recharts';
 import { useApp } from '../context/AppContext';
 import { IMAGES } from '../data/catalog';
-import { PersonalityResult } from '../types';
+import { PersonalityResult, TraitScores } from '../types';
 import {
   evaluatePersonalityAssessment,
   getActiveAdaptiveQuestions,
@@ -42,6 +44,19 @@ const TRAIT_BAR_COLORS = [
   '#ea580c',
 ];
 
+const TRAIT_LABELS: { key: keyof TraitScores; name: string }[] = [
+  { key: 'creativity', name: 'Créativité' },
+  { key: 'empathy', name: 'Empathie' },
+  { key: 'logic', name: 'Logique' },
+  { key: 'leadership', name: 'Leadership' },
+  { key: 'pragmatism', name: 'Pragmatisme' },
+  { key: 'organization', name: 'Organisation' },
+  { key: 'spontaneity', name: 'Spontanéité' },
+];
+
+/** Le questionnaire avance par petits blocs (demande de Marilyne, 2026-12-04). */
+const BLOCK_SIZE = 5;
+
 const SCALE_COLOR_STYLES: Record<number, { idle: string; active: string }> = {
   1: {
     idle: 'border-sky-300/40 bg-sky-400/10 text-sky-800 hover:bg-sky-400/15',
@@ -60,7 +75,7 @@ const SCALE_COLOR_STYLES: Record<number, { idle: string; active: string }> = {
     active: 'border-rose-700 bg-rose-700 text-white shadow-xs',
   },
   5: {
-    idle: 'border-indigo-300/40 bg-indigo-400/10 text-indigo-800 hover:bg-indigo-400/15',
+    idle: 'border-indigo-300/40 bg-indigo-900/10 text-indigo-800 hover:bg-indigo-400/15',
     active: 'border-indigo-900 bg-indigo-900 text-white shadow-xs',
   },
 };
@@ -109,22 +124,92 @@ function playSynthesizedAtmosphere(mode: 'contemplative' | 'crystalline') {
   }
 }
 
-export const QuestionnairePage: React.FC = () => {
-  const { savePersonalityResult, navigate } = useApp();
+type AnswerMap = Record<string, string | string[] | number>;
 
-  const [answers, setAnswers] = useState<Record<string, string | string[] | number>>({
-    q1_loisirs: ['art_ecriture'],
-    q5_echelle_organisation: 4,
-    q6_echelle_empathie: 4,
-  });
-  const [stepIndex, setStepIndex] = useState(0);
+function countAnswered(
+  questions: ReturnType<typeof getActiveAdaptiveQuestions>,
+  answers: AnswerMap
+): number {
+  return questions.reduce((total, q) => {
+    const val = answers[q.id];
+    if (val === undefined) return total;
+    if (Array.isArray(val)) return val.length > 0 ? total + 1 : total;
+    return String(val).length > 0 ? total + 1 : total;
+  }, 0);
+}
+
+export const QuestionnairePage: React.FC = () => {
+  const {
+    savePersonalityResult,
+    navigate,
+    questionnaireDraft,
+    saveQuestionnaireDraft,
+    clearQuestionnaireDraft,
+  } = useApp();
+
+  /* Reprise : si un brouillon existe (réponses enregistrées avant une
+     interruption — téléphone éteint, page fermée…), on repart du début du
+     bloc en cours, ou de l’écran « bloc terminé » si le bloc était fini. */
+  const [bootDraft] = useState(() => questionnaireDraft);
+  const bootAnswers: AnswerMap = bootDraft?.answers ?? {};
+  const bootQuestions = getActiveAdaptiveQuestions(bootAnswers);
+  const bootBlock = Math.min(
+    bootDraft?.blockIndex ?? 0,
+    Math.max(0, Math.ceil(bootQuestions.length / BLOCK_SIZE) - 1)
+  );
+  const bootBlockStart = bootBlock * BLOCK_SIZE;
+  const bootBlockQuestions = bootQuestions.slice(
+    bootBlockStart,
+    bootBlockStart + BLOCK_SIZE
+  );
+  const bootBlockDone =
+    bootBlockQuestions.length > 0 &&
+    bootBlockQuestions.every((q) => {
+      const val = bootAnswers[q.id];
+      if (val === undefined) return false;
+      return Array.isArray(val) ? val.length > 0 : String(val).length > 0;
+    });
+
+  const [answers, setAnswers] = useState<AnswerMap>(bootAnswers);
+  const [stepIndex, setStepIndex] = useState(bootBlockStart);
   const [direction, setDirection] = useState<1 | -1>(1);
+  const [phase, setPhase] = useState<'answering' | 'blockEnd' | 'results'>(
+    bootBlockDone && bootBlockStart + BLOCK_SIZE < bootQuestions.length
+      ? 'blockEnd'
+      : 'answering'
+  );
   const [completedResult, setCompletedResult] = useState<PersonalityResult | null>(null);
+  const [completedFull, setCompletedFull] = useState(false);
   const [playingMode, setPlayingMode] = useState<string | null>(null);
+  const [showResumeNotice, setShowResumeNotice] = useState(
+    Boolean(bootDraft && Object.keys(bootAnswers).length > 0)
+  );
+  const finishedRef = useRef(false);
 
   const activeQuestions = getActiveAdaptiveQuestions(answers);
   const safeIndex = Math.min(stepIndex, activeQuestions.length - 1);
   const currentQ = activeQuestions[safeIndex];
+  const answeredCount = countAnswered(activeQuestions, answers);
+
+  const blockIndex = Math.floor(safeIndex / BLOCK_SIZE);
+  const blockStart = blockIndex * BLOCK_SIZE;
+  const blockEnd = Math.min(blockStart + BLOCK_SIZE, activeQuestions.length) - 1;
+  const totalBlocks = Math.ceil(activeQuestions.length / BLOCK_SIZE);
+  const isLastQuestion = safeIndex === activeQuestions.length - 1;
+  const isBlockEndQuestion = safeIndex === blockEnd;
+
+  /* Enregistrement au fur et à mesure : chaque réponse part dans le
+     brouillon (local isolé par identité + serveur si compte connecté). */
+  useEffect(() => {
+    if (finishedRef.current) return;
+    if (Object.keys(answers).length === 0) return;
+    saveQuestionnaireDraft({
+      answers,
+      blockIndex: Math.floor(safeIndex / BLOCK_SIZE),
+      updatedAt: new Date().toISOString(),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answers, safeIndex]);
 
   const isCurrentAnswered = (() => {
     const val = answers[currentQ.id];
@@ -147,15 +232,32 @@ export const QuestionnairePage: React.FC = () => {
     setAnswers((prev) => ({ ...prev, [qId]: val }));
   };
 
+  const finishQuestionnaire = (full: boolean) => {
+    const result = evaluatePersonalityAssessment(answers);
+    savePersonalityResult(result);
+    setCompletedResult(result);
+    setCompletedFull(full);
+    setPhase('results');
+    if (full) {
+      finishedRef.current = true;
+      clearQuestionnaireDraft();
+    }
+    // En arrêt anticipé, le brouillon est CONSERVÉ : la personne pourra
+    // reprendre le questionnaire plus tard pour affiner ses résultats.
+  };
+
   const handleNext = () => {
-    if (safeIndex < activeQuestions.length - 1) {
+    if (!isBlockEndQuestion) {
       setDirection(1);
       setStepIndex(safeIndex + 1);
-    } else {
-      const result = evaluatePersonalityAssessment(answers);
-      savePersonalityResult(result);
-      setCompletedResult(result);
+      return;
     }
+    if (isLastQuestion) {
+      finishQuestionnaire(true);
+      return;
+    }
+    // Fin d’un bloc : on propose de continuer ou de s’arrêter là.
+    setPhase('blockEnd');
   };
 
   const handlePrev = () => {
@@ -163,22 +265,89 @@ export const QuestionnairePage: React.FC = () => {
     setStepIndex(Math.max(0, safeIndex - 1));
   };
 
-  const handleRestart = () => {
-    setCompletedResult(null);
+  const handleContinueNextBlock = () => {
     setDirection(1);
-    setStepIndex(0);
+    setCompletedResult(null);
+    setStepIndex(blockEnd + 1);
+    setPhase('answering');
   };
 
-  if (completedResult) {
-    const chartData = [
-      { name: 'Créativité', pct: completedResult.traits.creativity },
-      { name: 'Empathie', pct: completedResult.traits.empathy },
-      { name: 'Logique', pct: completedResult.traits.logic },
-      { name: 'Leadership', pct: completedResult.traits.leadership },
-      { name: 'Pragmatisme', pct: completedResult.traits.pragmatism },
-      { name: 'Organisation', pct: completedResult.traits.organization },
-      { name: 'Spontanéité', pct: completedResult.traits.spontaneity },
-    ];
+  const handleRestart = () => {
+    finishedRef.current = false;
+    clearQuestionnaireDraft();
+    setAnswers({});
+    setCompletedResult(null);
+    setCompletedFull(false);
+    setDirection(1);
+    setStepIndex(0);
+    setPhase('answering');
+    setShowResumeNotice(false);
+  };
+
+  /* ── Écran « bloc terminé » : continuer ou voir ses résultats ──────── */
+  if (phase === 'blockEnd') {
+    const remaining = activeQuestions.length - (blockEnd + 1);
+    return (
+      <div className="mx-auto max-w-3xl space-y-6">
+        <motion.section
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
+          className="overflow-hidden rounded-2xl border border-emerald-300/40 bg-night-800/85 p-6 shadow-xs backdrop-blur-xs sm:p-9"
+        >
+          <div className="flex items-start gap-3">
+            <CheckCircle2 className="mt-0.5 h-7 w-7 shrink-0 text-emerald-700" aria-hidden="true" />
+            <div>
+              <h1 className="font-editorial text-2xl font-semibold text-slate-900">
+                Bloc {blockIndex + 1} terminé — tu veux continuer ?
+              </h1>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700">
+                Vous avez répondu à {answeredCount} questions. Vos réponses sont
+                enregistrées automatiquement : même si vous fermez la page,
+                vous retrouverez votre progression à votre retour.
+              </p>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700">
+                Vous pouvez vous arrêter ici et découvrir vos résultats
+                calculés sur ces réponses, ou continuer avec le bloc suivant
+                ({remaining} questions restantes) pour un profil plus précis.
+              </p>
+            </div>
+          </div>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={handleContinueNextBlock}
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-900 via-indigo-800 to-rose-800 px-5 py-3 text-sm font-semibold text-white hover:opacity-95"
+            >
+              <PlayCircle className="h-4 w-4" aria-hidden="true" />
+              <span>Continuer — bloc {blockIndex + 2} sur {totalBlocks}</span>
+            </motion.button>
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => finishQuestionnaire(false)}
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-emerald-600/40 bg-emerald-400/10 px-5 py-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-400/15"
+            >
+              <PauseCircle className="h-4 w-4" aria-hidden="true" />
+              <span>Voir mes résultats maintenant</span>
+            </motion.button>
+          </div>
+        </motion.section>
+      </div>
+    );
+  }
+
+  /* ── Écran de résultats ─────────────────────────────────────────────── */
+  if (phase === 'results' && completedResult) {
+    const unmeasured = completedResult.unmeasuredTraits || [];
+    const lowCoverage = completedResult.lowCoverageTraits || [];
+    const chartData = TRAIT_LABELS.filter(
+      (t) => !unmeasured.includes(t.key)
+    ).map((t) => ({ name: t.name, pct: completedResult.traits[t.key] }));
+    const isPartial = !completedFull;
 
     return (
       <motion.div
@@ -205,6 +374,14 @@ export const QuestionnairePage: React.FC = () => {
                   <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-700">
                     {completedResult.archetypeSummary}
                   </p>
+                  {isPartial && (
+                    <p className="mt-3 max-w-2xl rounded-xl border border-amber-300/50 bg-amber-400/10 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-amber-900">
+                      Résultats partiels : calculés sur {completedResult.answeredCount ?? answeredCount}{' '}
+                      réponses sur {completedResult.questionsTotal ?? activeQuestions.length}. Ils
+                      reflètent déjà vos tendances, et vous pouvez continuer le questionnaire à tout
+                      moment pour les affiner — votre progression est conservée.
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -217,6 +394,18 @@ export const QuestionnairePage: React.FC = () => {
                 >
                   Ouvrir mon tableau de bord
                 </motion.button>
+                {isPartial && (
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={handleContinueNextBlock}
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-indigo-300/50 bg-indigo-400/10 px-3.5 py-2.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-400/15 whitespace-nowrap sm:w-auto"
+                  >
+                    <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Continuer le questionnaire</span>
+                  </motion.button>
+                )}
                 <motion.button
                   type="button"
                   whileHover={{ scale: 1.02 }}
@@ -280,6 +469,27 @@ export const QuestionnairePage: React.FC = () => {
                 </BarChart>
               </ResponsiveContainer>
             </div>
+            {unmeasured.length > 0 && (
+              <p className="mt-4 rounded-xl border border-slate-300/50 bg-slate-400/10 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-slate-700">
+                Pas encore assez de réponses pour mesurer honnêtement :{' '}
+                {unmeasured
+                  .map((k) => TRAIT_LABELS.find((t) => t.key === k)?.name)
+                  .filter(Boolean)
+                  .join(', ')}
+                . Plutôt que d’inventer un score, nous préférons vous le dire :
+                continuez le questionnaire pour révéler ces traits.
+              </p>
+            )}
+            {lowCoverage.length > 0 && (
+              <p className="mt-3 text-xs font-medium leading-relaxed text-slate-500">
+                Estimation à confirmer (peu de réponses pour l’instant) :{' '}
+                {lowCoverage
+                  .map((k) => TRAIT_LABELS.find((t) => t.key === k)?.name)
+                  .filter(Boolean)
+                  .join(', ')}
+                .
+              </p>
+            )}
           </section>
 
           <section className="rounded-2xl border border-rose-300/40 bg-night-800/85 p-5 backdrop-blur-xs sm:p-7 lg:col-span-6">
@@ -353,16 +563,51 @@ export const QuestionnairePage: React.FC = () => {
     );
   }
 
-  const progressPct = Math.round(((safeIndex + 1) / activeQuestions.length) * 100);
+  const progressPct =
+    activeQuestions.length > 0
+      ? Math.round((answeredCount / activeQuestions.length) * 100)
+      : 0;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
+      {/* Avis de reprise après interruption */}
+      {showResumeNotice && (
+        <div className="rounded-2xl border border-indigo-300/50 bg-indigo-400/10 p-4 sm:p-5">
+          <p className="text-sm font-semibold text-indigo-900">
+            Reprise de votre questionnaire
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-slate-700">
+            Vos réponses précédentes ont été retrouvées ({answeredCount} réponses
+            enregistrées). Vous reprenez au début du bloc {blockIndex + 1} — rien
+            n’est perdu.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setShowResumeNotice(false)}
+              className="inline-flex min-h-[36px] items-center rounded-lg bg-indigo-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-95"
+            >
+              Continuer là où je m’étais arrêté
+            </button>
+            <button
+              type="button"
+              onClick={handleRestart}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-amber-300/50 bg-amber-400/10 px-3.5 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-400/15"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              Recommencer à zéro
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Progress Header */}
       <div className="rounded-2xl border border-amber-300/40 bg-gradient-to-r from-night-800/85 via-night-800/80 to-night-900/90 p-4 backdrop-blur-xs sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-700">
           <span className="text-rose-700">{currentQ.category}</span>
           <span className="font-mono text-indigo-800 tabular-nums">
-            Question {safeIndex + 1} sur {activeQuestions.length}
+            Bloc {blockIndex + 1} sur {totalBlocks} · Question {safeIndex - blockStart + 1} sur{' '}
+            {blockEnd - blockStart + 1}
           </span>
         </div>
         <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-night-700/60">
@@ -371,6 +616,10 @@ export const QuestionnairePage: React.FC = () => {
             className="bg-gradient-to-r from-indigo-700 via-rose-500 to-night-900/900"
           />
         </div>
+        <p className="mt-2.5 text-xs font-medium text-slate-600">
+          {answeredCount} réponses enregistrées sur {activeQuestions.length} · progression
+          sauvegardée automatiquement, vous pouvez faire une pause à la fin de chaque bloc.
+        </p>
         <AnimatePresence>
           {currentQ.condition && (
             <motion.p
@@ -575,9 +824,11 @@ export const QuestionnairePage: React.FC = () => {
                 className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-900 via-indigo-800 to-rose-800 px-5 py-2.5 text-xs font-semibold text-white hover:opacity-95 disabled:opacity-40 transition-opacity whitespace-nowrap"
               >
                 <span>
-                  {safeIndex === activeQuestions.length - 1
+                  {isLastQuestion
                     ? 'Calculer mon diagnostic'
-                    : 'Question suivante'}
+                    : isBlockEndQuestion
+                      ? 'Terminer ce bloc'
+                      : 'Question suivante'}
                 </span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </motion.button>

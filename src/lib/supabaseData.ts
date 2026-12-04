@@ -13,6 +13,7 @@ import {
   PersonalityResult,
   PrivacySettings,
   PrivateMessage,
+  QuestionnaireDraft,
   QuoteReflectionResult,
   TraitScores,
   UserNotification,
@@ -252,9 +253,63 @@ export async function markRemoteProfileActivated(userId: string): Promise<void> 
   }
 }
 
-/** Lit uniquement les codes de badges enregistrés en base (aucune écriture). */
-export async function fetchRemoteBadgeCodes(userId: string): Promise<string[] | null> {
+const QUESTIONNAIRE_DRAFT_KEY = 'questionnaire_draft';
+
+async function readPrivacySettings(userId: string): Promise<Record<string, unknown>> {
+  if (!supabase || !isUuid(userId)) return {};
+  const { data } = await supabase
+    .from('profiles')
+    .select('privacy_settings')
+    .eq('id', userId)
+    .maybeSingle();
+  return (data?.privacy_settings as Record<string, unknown> | null) || {};
+}
+
+/**
+ * Brouillon du questionnaire (reprise après interruption) : conservé dans
+ * profiles.privacy_settings, que updateRemoteProfile fusionne déjà sans
+ * écraser les clés inconnues. Aucune table supplémentaire requise.
+ */
+export async function fetchRemoteQuestionnaireDraft(
+  userId: string
+): Promise<QuestionnaireDraft | null> {
   if (!supabase || !isUuid(userId)) return null;
+  try {
+    const settings = await readPrivacySettings(userId);
+    const draft = settings[QUESTIONNAIRE_DRAFT_KEY] as QuestionnaireDraft | undefined;
+    if (!draft || typeof draft !== 'object' || !draft.answers) return null;
+    return {
+      answers: draft.answers,
+      blockIndex: typeof draft.blockIndex === 'number' ? draft.blockIndex : 0,
+      updatedAt: typeof draft.updatedAt === 'string' ? draft.updatedAt : new Date(0).toISOString(),
+    };
+  } catch (e) {
+    warn('fetchRemoteQuestionnaireDraft', e);
+    return null;
+  }
+}
+
+export async function saveRemoteQuestionnaireDraft(
+  userId: string,
+  draft: QuestionnaireDraft | null
+): Promise<void> {
+  if (!supabase || !isUuid(userId)) return;
+  try {
+    const current = await readPrivacySettings(userId);
+    const next = { ...current };
+    if (draft) {
+      next[QUESTIONNAIRE_DRAFT_KEY] = draft;
+    } else {
+      delete next[QUESTIONNAIRE_DRAFT_KEY];
+    }
+    await supabase.from('profiles').update({ privacy_settings: next }).eq('id', userId);
+  } catch (e) {
+    warn('saveRemoteQuestionnaireDraft', e);
+  }
+}
+
+/** Lit uniquement les codes de badges enregistrés en base (aucune écriture). */
+export async function fetchRemoteBadgeCodes(userId: string): Promise<string[] | null> {  if (!supabase || !isUuid(userId)) return null;
   try {
     const { data, error } = await supabase
       .from('user_badges')
@@ -340,18 +395,30 @@ export async function fetchRemoteHistories(userId: string): Promise<RemoteHistor
     if (pers.error) throw pers.error;
 
     return {
-      personalityHistory: (pers.data || []).map((r) => ({
-        id: r.id,
-        createdAt: r.created_at,
-        traits: r.traits as TraitScores,
-        dominantArchetype: r.dominant_archetype,
-        archetypeSummary:
-          (r.raw_answers as { archetypeSummary?: string } | null)?.archetypeSummary || '',
-        careerMatches: (r.career_matches as PersonalityResult['careerMatches']) || [],
-        strengths: r.strengths || [],
-        growthAreas: r.growth_areas || [],
-        suggestedHobbies: r.suggested_hobbies || [],
-      })),
+      personalityHistory: (pers.data || []).map((r) => {
+        const raw = r.raw_answers as {
+          archetypeSummary?: string;
+          answeredCount?: number;
+          questionsTotal?: number;
+          lowCoverageTraits?: (keyof TraitScores)[];
+          unmeasuredTraits?: (keyof TraitScores)[];
+        } | null;
+        return {
+          id: r.id,
+          createdAt: r.created_at,
+          traits: r.traits as TraitScores,
+          dominantArchetype: r.dominant_archetype,
+          archetypeSummary: raw?.archetypeSummary || '',
+          careerMatches: (r.career_matches as PersonalityResult['careerMatches']) || [],
+          strengths: r.strengths || [],
+          growthAreas: r.growth_areas || [],
+          suggestedHobbies: r.suggested_hobbies || [],
+          answeredCount: raw?.answeredCount,
+          questionsTotal: raw?.questionsTotal,
+          lowCoverageTraits: raw?.lowCoverageTraits || [],
+          unmeasuredTraits: raw?.unmeasuredTraits || [],
+        };
+      }),
       quoteHistory: (quotes.data || []).map((r) => ({
         id: r.id,
         createdAt: r.created_at,
@@ -429,7 +496,13 @@ export async function insertRemotePersonalityResult(
       strengths: result.strengths,
       growth_areas: result.growthAreas,
       suggested_hobbies: result.suggestedHobbies,
-      raw_answers: { archetypeSummary: result.archetypeSummary },
+      raw_answers: {
+        archetypeSummary: result.archetypeSummary,
+        answeredCount: result.answeredCount,
+        questionsTotal: result.questionsTotal,
+        lowCoverageTraits: result.lowCoverageTraits || [],
+        unmeasuredTraits: result.unmeasuredTraits || [],
+      },
       dominant_archetype: result.dominantArchetype,
     });
     if (error) throw error;

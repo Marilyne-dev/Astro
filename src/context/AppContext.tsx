@@ -13,6 +13,7 @@ import {
   PersonalityResult,
   PrivacySettings,
   PrivateMessage,
+  QuestionnaireDraft,
   QuoteReflectionResult,
   TraitScores,
   UserNotification,
@@ -43,6 +44,7 @@ import {
   fetchRemoteMessages,
   fetchRemoteNotifications,
   fetchRemotePosts,
+  fetchRemoteQuestionnaireDraft,
   insertRemoteAcademicResult,
   insertRemoteAstroCheck,
   insertRemoteCognitiveResult,
@@ -56,6 +58,7 @@ import {
   reportRemoteMember,
   reportRemotePost,
   respondRemoteFriendRequest,
+  saveRemoteQuestionnaireDraft,
   sendRemoteFriendRequest,
   sendRemoteMessage,
   syncRemoteGamification,
@@ -86,7 +89,11 @@ function loadCachedState(identity: Identity): PersistedState | null {
   if (typeof window === 'undefined') return null;
   try {
     const raw = window.localStorage.getItem(storageKeyFor(identity));
-    return raw ? (JSON.parse(raw) as PersistedState) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as PersistedState;
+    // Caches créés avant l’ajout du brouillon : champ absent → null.
+    if (parsed.questionnaireDraft === undefined) parsed.questionnaireDraft = null;
+    return parsed;
   } catch {
     return null;
   }
@@ -129,6 +136,8 @@ interface PersistedState {
   messages: PrivateMessage[];
   notifications: UserNotification[];
   contactSubmissions: ContactSubmission[];
+  /** Brouillon du questionnaire en cours (reprise après interruption). */
+  questionnaireDraft: QuestionnaireDraft | null;
 }
 
 const DEFAULT_TRAITS: TraitScores = {
@@ -303,6 +312,7 @@ function buildInitialState(autostartDemo: boolean): PersistedState {
         ]
       : [],
     contactSubmissions: [],
+    questionnaireDraft: null,
   };
 }
 
@@ -337,6 +347,10 @@ interface AppContextValue extends PersistedState {
   updateProfile: (updates: Partial<Pick<UserProfile, 'firstName' | 'birthDate' | 'birthTime' | 'birthPlaceName' | 'birthLatitude' | 'birthLongitude' | 'birthUtcOffsetMinutes' | 'city' | 'bio' | 'relationshipGoal' | 'interests'>>) => void;
   updatePrivacy: (privacy: PrivacySettings) => void;
   savePersonalityResult: (result: PersonalityResult) => void;
+  /** Enregistre la progression du questionnaire (reprise possible après interruption). */
+  saveQuestionnaireDraft: (draft: QuestionnaireDraft) => void;
+  /** Efface le brouillon du questionnaire (terminé ou recommencé à zéro). */
+  clearQuestionnaireDraft: () => void;
   saveQuoteResult: (result: QuoteReflectionResult) => void;
   saveAcademicResult: (result: AcademicResult) => void;
   saveCognitiveResult: (result: CognitiveResult) => void;
@@ -450,6 +464,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         members,
         remoteCommunities,
         badgeCodes,
+        remoteDraft,
       ] = await Promise.all([
         fetchRemoteHistories(authUser.id),
         fetchRemoteNotifications(authUser.id),
@@ -460,6 +475,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         fetchRemoteMembers(authUser.id),
         fetchRemoteCommunities(),
         fetchRemoteBadgeCodes(authUser.id),
+        fetchRemoteQuestionnaireDraft(authUser.id),
       ]);
       if (cancelled) return;
 
@@ -519,6 +535,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           posts: remotePosts ?? prev.posts,
           friendships: remoteFriendships ?? prev.friendships,
           messages: remoteMessages ?? prev.messages,
+          // Brouillon du questionnaire : on garde la version la plus
+          // récente entre le serveur et le cache propre à ce compte —
+          // la reprise doit fonctionner même après un changement
+          // d’appareil, sans jamais importer le brouillon d’un autre mode.
+          questionnaireDraft: (() => {
+            const local = prev.questionnaireDraft;
+            if (!remoteDraft) return local;
+            if (!local) return remoteDraft;
+            return new Date(remoteDraft.updatedAt).getTime() >=
+              new Date(local.updatedAt).getTime()
+              ? remoteDraft
+              : local;
+          })(),
         };
       });
     };
@@ -892,6 +921,39 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ],
     }));
     return false;
+  };
+
+  /* ── Brouillon du questionnaire : reprise après interruption ──────────
+     Chaque réponse est enregistrée localement (cache isolé par identité)
+     et, pour un compte réel, synchronisée côté serveur avec un envoi
+     groupé (au plus un toutes les ~2,5 s) pour ne pas saturer le réseau. */
+  const draftPushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const draftPendingRef = useRef<QuestionnaireDraft | null | undefined>(undefined);
+
+  const flushDraftPush = () => {
+    draftPushTimerRef.current = null;
+    const pending = draftPendingRef.current;
+    draftPendingRef.current = undefined;
+    const uid = authUserIdRef.current;
+    if (uid && pending !== undefined) {
+      void saveRemoteQuestionnaireDraft(uid, pending);
+    }
+  };
+
+  const scheduleDraftPush = (draft: QuestionnaireDraft | null) => {
+    draftPendingRef.current = draft;
+    if (draftPushTimerRef.current) return;
+    draftPushTimerRef.current = setTimeout(flushDraftPush, 2500);
+  };
+
+  const saveQuestionnaireDraft = (draft: QuestionnaireDraft) => {
+    setState((prev) => ({ ...prev, questionnaireDraft: draft }));
+    if (authUserIdRef.current) scheduleDraftPush(draft);
+  };
+
+  const clearQuestionnaireDraft = () => {
+    setState((prev) => ({ ...prev, questionnaireDraft: null }));
+    if (authUserIdRef.current) scheduleDraftPush(null);
   };
 
   const savePersonalityResult = (result: PersonalityResult) => {
@@ -1365,6 +1427,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateProfile,
         updatePrivacy,
         savePersonalityResult,
+        saveQuestionnaireDraft,
+        clearQuestionnaireDraft,
         saveQuoteResult,
         saveAcademicResult,
         saveCognitiveResult,
