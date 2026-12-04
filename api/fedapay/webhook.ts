@@ -7,7 +7,7 @@ import {
   retrieveFedapayTransaction,
   supabaseRest,
   verifyWebhookSignature,
-} from './_lib';
+} from './_lib.js';
 
 // Corps brut indispensable pour vérifier la signature.
 export const config = { api: { bodyParser: false } };

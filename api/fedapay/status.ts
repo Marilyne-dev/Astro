@@ -8,7 +8,7 @@ import {
   getSupabaseUser,
   retrieveFedapayTransaction,
   supabaseRest,
-} from './_lib';
+} from './_lib.js';
 
 async function syncPayment(payment: any): Promise<any> {
   if (payment.status !== 'pending' || !payment.fedapay_transaction_id) return payment;

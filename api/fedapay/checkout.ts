@@ -10,7 +10,7 @@ import {
   fedapayKey,
   getSupabaseUser,
   supabaseRest,
-} from './_lib';
+} from './_lib.js';
 
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') {
