@@ -1,8 +1,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Astrolia — helpers SERVEUR pour le paiement FedaPay (déblocage « Premium »
-// à 200 FCFA). Ce fichier vit dans /api : il n'est JAMAIS envoyé au
-// navigateur. Les clés secrètes (FedaPay, Supabase service_role) ne sont
-// lues que depuis les variables d'environnement Vercel.
+// Astrolia — helpers SERVEUR pour la contribution de soutien FedaPay
+// (modèle décidé par Marilyne le 2026-12-04 : usage gratuit au début, puis
+// après un temps d'utilisation cumulé, contribution OBLIGATOIRE pour
+// continuer — montant libre choisi par l'utilisateur, minimum 50 FCFA,
+// demandée une seule fois par compte). Ce fichier vit dans /api : il n'est
+// JAMAIS envoyé au navigateur. Les clés secrètes (FedaPay, Supabase
+// service_role) ne sont lues que depuis les variables d'environnement
+// Vercel.
 //
 // MODE TEST (sandbox) tant que FEDAPAY_ENVIRONMENT vaut 'sandbox' et que la
 // clé est une clé sandbox (sk_sandbox_…) : aucun argent réel ne bouge.
@@ -14,12 +18,31 @@
 // retour ni du seul corps du webhook).
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const PREMIUM_OFFER = {
-  item_key: 'premium',
-  amount: 200, // FCFA — imposé côté serveur, jamais pris depuis le client
+export const SUPPORT_OFFER = {
+  item_key: 'soutien',
   currency: 'XOF',
-  description: 'Astrolia — Déblocage Premium (paiement unique)',
+  // Montant LIBRE choisi par l'utilisateur, borné côté serveur :
+  // jamais en dessous du minimum, jamais au-delà du plafond prudent.
+  minAmount: 50,
+  maxAmount: 100000,
+  description: 'Astrolia — Contribution de soutien au développement',
 };
+
+/** Ancien modèle (déblocage fixe « premium ») : ces paiements comptent aussi comme soutien. */
+export const LEGACY_PREMIUM_ITEM_KEY = 'premium';
+
+/**
+ * Valide un montant de contribution venu du client.
+ * Accepte un nombre ou une chaîne numérique ; exige un entier dans
+ * [minAmount, maxAmount]. Renvoie le montant entier, ou null si invalide.
+ */
+export function validateSupportAmount(raw: unknown): number | null {
+  const value = typeof raw === 'string' ? Number(raw.trim()) : raw;
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  if (!Number.isInteger(value)) return null;
+  if (value < SUPPORT_OFFER.minAmount || value > SUPPORT_OFFER.maxAmount) return null;
+  return value;
+}
 
 function env(name: string): string | undefined {
   const value = (globalThis as any).process?.env?.[name];
@@ -83,17 +106,20 @@ async function fedapayFetch(path: string, init?: RequestInit): Promise<any> {
 }
 
 /** Crée la transaction FedaPay et renvoie { id, url } du lien de paiement hébergé. */
-export async function createFedapayPaymentLink(customer: {
-  email: string;
-  firstname: string;
-  lastname: string;
-}): Promise<{ id: string; url: string }> {
+export async function createFedapayPaymentLink(
+  customer: {
+    email: string;
+    firstname: string;
+    lastname: string;
+  },
+  amount: number,
+): Promise<{ id: string; url: string }> {
   const created = await fedapayFetch('/transactions', {
     method: 'POST',
     body: JSON.stringify({
-      description: PREMIUM_OFFER.description,
-      amount: PREMIUM_OFFER.amount,
-      currency: { iso: PREMIUM_OFFER.currency },
+      description: SUPPORT_OFFER.description,
+      amount,
+      currency: { iso: SUPPORT_OFFER.currency },
       callback_url: `${siteUrl()}/`,
       customer,
     }),

@@ -1,10 +1,21 @@
-// GET /api/fedapay/status — état des déblocages du compte connecté.
+// GET /api/fedapay/status — état de soutien du compte connecté.
 // Resynchronise au passage les paiements encore « pending » en relisant
 // leur état réel chez FedaPay (filet de sécurité si un webhook a été
-// manqué). Le déblocage est en base : il se retrouve après reconnexion.
+// manqué). Le statut est en base : il se retrouve après reconnexion.
+//
+// Réponse :
+//  - enabled  : le paiement est-il réellement actif côté serveur (clé
+//    FedaPay présente) ? Le blocage « contribution » de l'interface ne
+//    doit s'activer QUE si enabled vaut true — sinon les utilisateurs
+//    seraient bloqués sans aucun moyen de payer.
+//  - supporter / premium : le compte a-t-il déjà contribué (paiement
+//    « soutien » confirmé, ou ancien paiement « premium ») ? Si oui, on
+//    ne lui redemande plus jamais de contribution.
 import {
-  PREMIUM_OFFER,
+  LEGACY_PREMIUM_ITEM_KEY,
+  SUPPORT_OFFER,
   bearerToken,
+  fedapayKey,
   getSupabaseUser,
   retrieveFedapayTransaction,
   supabaseRest,
@@ -51,10 +62,12 @@ export default async function handler(req: any, res: any) {
     for (const row of Array.isArray(rows) ? rows : []) {
       payments.push(await syncPayment(row));
     }
-    const premium = payments.some(
-      (p) => p.item_key === PREMIUM_OFFER.item_key && p.status === 'approved',
+    const supporter = payments.some(
+      (p) =>
+        (p.item_key === SUPPORT_OFFER.item_key || p.item_key === LEGACY_PREMIUM_ITEM_KEY) &&
+        p.status === 'approved',
     );
-    res.status(200).json({ premium, payments });
+    res.status(200).json({ premium: supporter, supporter, enabled: !!fedapayKey(), payments });
   } catch (error: any) {
     console.error('FedaPay status Astrolia :', error?.message || error);
     res.status(500).json({ message: 'État du paiement illisible pour le moment.' });

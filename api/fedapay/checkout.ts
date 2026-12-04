@@ -1,16 +1,33 @@
-// POST /api/fedapay/checkout — démarre le paiement du déblocage Premium
-// (200 FCFA, montant imposé côté serveur). Crée la transaction chez
-// FedaPay, enregistre le paiement (table public.payments, via service_role)
-// et renvoie l'URL de la page de paiement hébergée par FedaPay.
-// La clé secrète FedaPay ne quitte jamais le serveur.
+// POST /api/fedapay/checkout — démarre une contribution de soutien.
+// Le montant est choisi par l'utilisateur (montant libre), mais il est
+// VALIDÉ côté serveur : entier entre 50 et 100 000 FCFA, sinon refus.
+// La contribution est enregistrée (table public.payments, item_key
+// « soutien », via service_role) et le serveur renvoie l'URL de la page de
+// paiement hébergée par FedaPay. La clé secrète FedaPay ne quitte jamais
+// le serveur.
 import {
-  PREMIUM_OFFER,
+  SUPPORT_OFFER,
   bearerToken,
   createFedapayPaymentLink,
   fedapayKey,
   getSupabaseUser,
   supabaseRest,
+  validateSupportAmount,
 } from './_lib.js';
+
+/** Corps de requête : JSON déjà parsé par Vercel, ou chaîne à parser. */
+function readBody(req: any): any {
+  const body = req?.body;
+  if (!body) return {};
+  if (typeof body === 'string') {
+    try {
+      return JSON.parse(body);
+    } catch {
+      return {};
+    }
+  }
+  return body;
+}
 
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') {
@@ -21,34 +38,36 @@ export default async function handler(req: any, res: any) {
   const token = bearerToken(req);
   const user = token ? await getSupabaseUser(token) : null;
   if (!user) {
-    res.status(401).json({ message: 'Connectez-vous à votre compte pour débloquer le Premium.' });
+    res.status(401).json({ message: 'Connectez-vous à votre compte pour contribuer.' });
+    return;
+  }
+
+  // Montant libre, mais borné : c'est le serveur qui décide ce qui est
+  // acceptable — jamais de montant nul, négatif ou déraisonnable.
+  const amount = validateSupportAmount(readBody(req)?.amount);
+  if (amount === null) {
+    res.status(400).json({
+      message: `Le montant de la contribution doit être un nombre entier entre ${SUPPORT_OFFER.minAmount} et ${SUPPORT_OFFER.maxAmount.toLocaleString('fr-FR')} FCFA.`,
+    });
     return;
   }
 
   try {
-    // Déjà débloqué ?
-    const existing = await supabaseRest(
-      `payments?user_id=eq.${user.id}&item_key=eq.${PREMIUM_OFFER.item_key}&status=eq.approved&select=id&limit=1`,
-    );
-    if (Array.isArray(existing) && existing.length > 0) {
-      res.status(200).json({ already_unlocked: true, message: 'Le Premium est déjà débloqué sur votre compte.' });
-      return;
-    }
-
     if (!fedapayKey()) {
       res.status(503).json({ message: "Le paiement en ligne n'est pas encore activé. Réessayez plus tard." });
       return;
     }
 
-    // Paiement local en attente
+    // Contribution locale en attente (chaque contribution est un nouveau
+    // paiement : on peut contribuer plusieurs fois si on le souhaite).
     const rows = await supabaseRest('payments', {
       method: 'POST',
       headers: { Prefer: 'return=representation' },
       body: JSON.stringify({
         user_id: user.id,
-        item_key: PREMIUM_OFFER.item_key,
-        amount: PREMIUM_OFFER.amount,
-        currency: PREMIUM_OFFER.currency,
+        item_key: SUPPORT_OFFER.item_key,
+        amount,
+        currency: SUPPORT_OFFER.currency,
         status: 'pending',
       }),
     });
@@ -56,11 +75,14 @@ export default async function handler(req: any, res: any) {
     if (!payment?.id) throw new Error('Création du paiement local impossible');
 
     const parts = user.name.trim().split(/\s+/, 2);
-    const link = await createFedapayPaymentLink({
-      email: user.email,
-      firstname: parts[0] || 'Client',
-      lastname: parts[1] || parts[0] || 'Astrolia',
-    });
+    const link = await createFedapayPaymentLink(
+      {
+        email: user.email,
+        firstname: parts[0] || 'Client',
+        lastname: parts[1] || parts[0] || 'Astrolia',
+      },
+      amount,
+    );
 
     await supabaseRest(`payments?id=eq.${payment.id}`, {
       method: 'PATCH',

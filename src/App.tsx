@@ -7,6 +7,7 @@ import React, { Suspense, lazy, useEffect } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { AppProvider, useApp } from './context/AppContext';
 import { WorkspaceLayout } from './components/WorkspaceLayout';
+import { SupportGate } from './components/SupportGate';
 import { LandingPage } from './pages/LandingPage';
 import { AuthPage } from './pages/AuthPage';
 import { EDITORIAL_EASE } from './components/MotionPrimitives';
@@ -65,7 +66,7 @@ const AppRouter: React.FC = () => {
 
   // Retour depuis la page de paiement FedaPay : FedaPay redirige vers le
   // site avec ?id=<transaction>&status=<statut>. On mémorise le retour, on
-  // nettoie l'URL et on ouvre la page Tarifs, qui revérifie l'état réel
+  // nettoie l'URL et on ouvre la page Soutenir, qui revérifie l'état réel
   // côté serveur (le statut dans l'URL n'est jamais cru sur parole).
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -98,20 +99,23 @@ const AppRouter: React.FC = () => {
   }
 
   return (
-    <WorkspaceLayout>
-      <Suspense fallback={<PageLoadingFallback />}>
-        {route === 'dashboard' && <DashboardPage />}
-        {route === 'questionnaire' && <QuestionnairePage />}
-        {route === 'citations' && <QuotesPage />}
-        {route === 'astrologie' && <AstrologyPage />}
-        {route === 'scolaire' && <AcademicOrientationPage />}
-        {route === 'cognitif' && <CognitiveQuizPage />}
-        {route === 'communautes' && <CommunitiesPage />}
-        {route === 'rencontres' && <MatchesAndMessagesPage />}
-        {route === 'tarifs' && <PricingPage />}
-        {route === 'profil' && <ProfilePrivacyPage />}
-      </Suspense>
-    </WorkspaceLayout>
+    <>
+      <WorkspaceLayout>
+        <Suspense fallback={<PageLoadingFallback />}>
+          {route === 'dashboard' && <DashboardPage />}
+          {route === 'questionnaire' && <QuestionnairePage />}
+          {route === 'citations' && <QuotesPage />}
+          {route === 'astrologie' && <AstrologyPage />}
+          {route === 'scolaire' && <AcademicOrientationPage />}
+          {route === 'cognitif' && <CognitiveQuizPage />}
+          {route === 'communautes' && <CommunitiesPage />}
+          {route === 'rencontres' && <MatchesAndMessagesPage />}
+          {route === 'tarifs' && <PricingPage />}
+          {route === 'profil' && <ProfilePrivacyPage />}
+        </Suspense>
+      </WorkspaceLayout>
+      <SupportGate />
+    </>
   );
 };
 

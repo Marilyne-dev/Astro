@@ -1,9 +1,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Astrolia — paiements FedaPay côté client.
+// Astrolia — contributions de soutien FedaPay côté client.
 // Le navigateur ne connaît JAMAIS la clé FedaPay : il appelle les fonctions
 // serveur /api/fedapay/* avec le jeton de session Supabase de l'utilisateur.
-// Le serveur crée la transaction, FedaPay héberge le paiement, puis le
-// serveur confirme le déblocage (webhook + revérification via l'API).
+// Le montant est choisi par l'utilisateur (montant libre, minimum
+// 50 FCFA), validé côté serveur. Le serveur crée la transaction, FedaPay
+// héberge le paiement, puis le serveur confirme la contribution (webhook +
+// revérification via l'API).
 // ─────────────────────────────────────────────────────────────────────────────
 import { supabase } from './supabase';
 
@@ -18,7 +20,12 @@ export interface PaymentRecord {
 }
 
 export interface PaymentStatus {
+  /** Le compte a déjà contribué (à ne plus jamais bloquer). */
+  supporter: boolean;
+  /** Alias historique de supporter. */
   premium: boolean;
+  /** Le paiement est réellement actif côté serveur (clé FedaPay présente). */
+  enabled: boolean;
   payments: PaymentRecord[];
 }
 
@@ -30,7 +37,7 @@ async function authHeaders(): Promise<Record<string, string> | null> {
   return { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 }
 
-/** État des déblocages du compte connecté (relu depuis le serveur). */
+/** État de soutien du compte connecté (relu depuis le serveur). */
 export async function fetchPremiumStatus(): Promise<PaymentStatus | null> {
   const headers = await authHeaders();
   if (!headers) return null;
@@ -44,15 +51,21 @@ export async function fetchPremiumStatus(): Promise<PaymentStatus | null> {
 }
 
 /**
- * Démarre le paiement : renvoie l'URL de la page de paiement hébergée
- * par FedaPay vers laquelle rediriger l'utilisateur.
+ * Démarre une contribution du montant choisi : renvoie l'URL de la page
+ * de paiement hébergée par FedaPay vers laquelle rediriger l'utilisateur.
  */
-export async function startPremiumCheckout(): Promise<{ payment_url?: string; already_unlocked?: boolean }> {
+export async function startSupportCheckout(
+  amount: number,
+): Promise<{ payment_url?: string }> {
   const headers = await authHeaders();
   if (!headers) {
-    throw new Error('Connectez-vous à votre compte pour débloquer le Premium.');
+    throw new Error('Connectez-vous à votre compte pour contribuer.');
   }
-  const response = await fetch('/api/fedapay/checkout', { method: 'POST', headers, body: JSON.stringify({}) });
+  const response = await fetch('/api/fedapay/checkout', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ amount }),
+  });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     throw new Error(data?.message || "Le paiement n'a pas pu démarrer. Réessayez dans un instant.");
