@@ -140,12 +140,6 @@ export interface UserProfile {
   birthLongitude?: number;
   /** Décalage UTC du lieu de naissance, en minutes. */
   birthUtcOffsetMinutes?: number;
-  /**
-   * Faux quand la date de naissance n’a jamais été réellement fournie
-   * (ex. inscription via Google : la date affichée est alors la valeur
-   * par défaut 2000-01-01 et le signe correspondant est provisoire).
-   */
-  birthDateProvided?: boolean;
   age: number;
   zodiacSign: ZodiacSignName;
   city: string;
@@ -238,6 +232,7 @@ export type AppRoute =
   | 'cognitif'
   | 'communautes'
   | 'rencontres'
+  | 'tarifs'
   | 'profil';
 
 /* ── Thème natal complet (Phase 2) ─────────────────────────────────────── */

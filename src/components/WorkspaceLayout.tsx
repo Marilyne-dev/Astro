@@ -5,6 +5,7 @@ import {
   BookOpen,
   Brain,
   Compass,
+  Crown,
   GraduationCap,
   HeartHandshake,
   Home,
@@ -63,6 +64,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Compte',
     items: [
+      { route: 'tarifs', title: 'Tarifs & Premium', icon: Crown, iconColor: 'text-amber-700' },
       { route: 'profil', title: 'Profil & Confidentialité', icon: Settings, iconColor: 'text-slate-700' },
     ],
   },
@@ -79,6 +81,7 @@ const ROUTE_TITLES: Record<AppRoute, string> = {
   cognitif: 'Mini-tests cognitifs',
   communautes: 'Communautés & Cercles',
   rencontres: 'Affinités & Messagerie',
+  tarifs: 'Tarifs & Premium',
   profil: 'Profil & Confidentialité',
 };
 
