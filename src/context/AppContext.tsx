@@ -561,7 +561,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             : { ...prev, user: createAuthenticatedUser(session.user) }
         );
       }
-      if (event !== 'PASSWORD_RECOVERY') {
+      if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
+        // Uniquement à l’arrivée d’une session — surtout pas lors d’un
+        // simple rafraîchissement de jeton, qui ramènerait l’utilisatrice
+        // au tableau de bord en pleine navigation.
         setRoute('dashboard');
       }
       if (
