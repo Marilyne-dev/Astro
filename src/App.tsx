@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { AppProvider, useApp } from './context/AppContext';
 import { WorkspaceLayout } from './components/WorkspaceLayout';
@@ -42,6 +42,9 @@ const MatchesAndMessagesPage = lazy(() =>
 const ProfilePrivacyPage = lazy(() =>
   import('./pages/ProfileAndSqlPage').then((m) => ({ default: m.ProfilePrivacyPage }))
 );
+const PricingPage = lazy(() =>
+  import('./pages/PricingPage').then((m) => ({ default: m.PricingPage }))
+);
 
 const PageLoadingFallback: React.FC = () => (
   <div
@@ -58,7 +61,25 @@ const PageLoadingFallback: React.FC = () => (
 );
 
 const AppRouter: React.FC = () => {
-  const { route } = useApp();
+  const { route, navigate } = useApp();
+
+  // Retour depuis la page de paiement FedaPay : FedaPay redirige vers le
+  // site avec ?id=<transaction>&status=<statut>. On mémorise le retour, on
+  // nettoie l'URL et on ouvre la page Tarifs, qui revérifie l'état réel
+  // côté serveur (le statut dans l'URL n'est jamais cru sur parole).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const returnId = params.get('id');
+    const returnStatus = params.get('status');
+    if (returnId && returnStatus) {
+      try {
+        sessionStorage.setItem('astrolia_payment_return', JSON.stringify({ id: returnId, status: returnStatus }));
+      } catch { /* stockage indisponible */ }
+      window.history.replaceState({}, '', window.location.pathname);
+      navigate('tarifs');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (route === 'accueil' || route === 'auth') {
     return (
@@ -87,6 +108,7 @@ const AppRouter: React.FC = () => {
         {route === 'cognitif' && <CognitiveQuizPage />}
         {route === 'communautes' && <CommunitiesPage />}
         {route === 'rencontres' && <MatchesAndMessagesPage />}
+        {route === 'tarifs' && <PricingPage />}
         {route === 'profil' && <ProfilePrivacyPage />}
       </Suspense>
     </WorkspaceLayout>

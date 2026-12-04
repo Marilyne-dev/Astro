@@ -259,6 +259,7 @@ export type AppRoute =
   | 'cognitif'
   | 'communautes'
   | 'rencontres'
+  | 'tarifs'
   | 'profil';
 
 /* ── Thème natal complet (Phase 2) ─────────────────────────────────────── */
