@@ -98,8 +98,15 @@ const MOBILE_BOTTOM_TABS: {
 ];
 
 export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, route, navigate, signOut, loginDemo } = useApp();
+  const { user, route, navigate, signOut, loginDemo, friendships } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  // Badge « demandes d’amis reçues » sur l’entrée Rencontres : le
+  // destinataire voit enfin, depuis n’importe quelle page, qu’une
+  // demande l’attend (avec le nombre).
+  const pendingFriendRequests = friendships.filter(
+    (f) => f.status === 'pending_received'
+  ).length;
 
   const gamif = computeGamificationLevel(user?.xp || 50);
 
@@ -204,6 +211,14 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
                       >
                         <Icon className={`h-4 w-4 shrink-0 ${item.iconColor}`} aria-hidden="true" />
                         <span className="truncate">{item.title}</span>
+                        {item.route === 'rencontres' && pendingFriendRequests > 0 && (
+                          <span
+                            className="ml-auto inline-flex min-w-[22px] shrink-0 items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[11px] font-bold text-white tabular-nums"
+                            aria-label={`${pendingFriendRequests} demande(s) d’ami en attente`}
+                          >
+                            {pendingFriendRequests}
+                          </span>
+                        )}
                       </button>
                     </li>
                   );
@@ -355,6 +370,14 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
                               >
                                 <Icon className={`h-4 w-4 shrink-0 ${item.iconColor}`} aria-hidden="true" />
                                 <span className="truncate">{item.title}</span>
+                                {item.route === 'rencontres' && pendingFriendRequests > 0 && (
+                                  <span
+                                    className="ml-auto inline-flex min-w-[22px] shrink-0 items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[11px] font-bold text-white tabular-nums"
+                                    aria-label={`${pendingFriendRequests} demande(s) d’ami en attente`}
+                                  >
+                                    {pendingFriendRequests}
+                                  </span>
+                                )}
                               </button>
                             </li>
                           );

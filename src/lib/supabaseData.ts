@@ -744,6 +744,47 @@ function formatPostDate(iso: string): string {
   });
 }
 
+interface PostRow {
+  id: string;
+  community_id: string;
+  author_id: string;
+  content: string;
+  topic_tag: string | null;
+  image_url: string | null;
+  likes_count: number | null;
+  created_at: string;
+}
+
+async function mapPostRows(rows: PostRow[]): Promise<CommunityPost[]> {
+  const authorIds = Array.from(new Set(rows.map((r) => r.author_id as string)));
+  const authors = new Map<string, { name: string; sign: ZodiacSignName }>();
+  if (authorIds.length > 0 && supabase) {
+    const { data: profiles } = await supabase
+      .from('profiles')
+      .select('id, first_name, zodiac_sign')
+      .in('id', authorIds);
+    (profiles || []).forEach((p) =>
+      authors.set(p.id, {
+        name: p.first_name,
+        sign: (p.zodiac_sign as ZodiacSignName) || 'Gémeaux',
+      })
+    );
+  }
+  return rows.map((r) => ({
+    id: r.id,
+    communityId: r.community_id,
+    authorId: r.author_id,
+    authorName: authors.get(r.author_id)?.name || 'Membre ASTROLIA',
+    authorSign: authors.get(r.author_id)?.sign || 'Gémeaux',
+    content: r.content,
+    topicTag: r.topic_tag || 'Partage',
+    imageUrl: r.image_url || undefined,
+    likesCount: r.likes_count || 0,
+    likedByMe: false,
+    createdAt: formatPostDate(r.created_at),
+  }));
+}
+
 export async function fetchRemotePosts(communityIds: string[]): Promise<CommunityPost[] | null> {
   if (!supabase || communityIds.length === 0) return [];
   try {
@@ -754,36 +795,31 @@ export async function fetchRemotePosts(communityIds: string[]): Promise<Communit
       .order('created_at', { ascending: false })
       .limit(120);
     if (error) throw error;
-    const rows = data || [];
-    const authorIds = Array.from(new Set(rows.map((r) => r.author_id as string)));
-    const authors = new Map<string, { name: string; sign: ZodiacSignName }>();
-    if (authorIds.length > 0) {
-      const { data: profiles } = await supabase
-        .from('profiles')
-        .select('id, first_name, zodiac_sign')
-        .in('id', authorIds);
-      (profiles || []).forEach((p) =>
-        authors.set(p.id, {
-          name: p.first_name,
-          sign: (p.zodiac_sign as ZodiacSignName) || 'Gémeaux',
-        })
-      );
-    }
-    return rows.map((r) => ({
-      id: r.id,
-      communityId: r.community_id,
-      authorId: r.author_id,
-      authorName: authors.get(r.author_id)?.name || 'Membre ASTROLIA',
-      authorSign: authors.get(r.author_id)?.sign || 'Gémeaux',
-      content: r.content,
-      topicTag: r.topic_tag || 'Partage',
-      imageUrl: r.image_url || undefined,
-      likesCount: r.likes_count || 0,
-      likedByMe: false,
-      createdAt: formatPostDate(r.created_at),
-    }));
+    return mapPostRows((data || []) as PostRow[]);
   } catch (e) {
     warn('fetchRemotePosts', e);
+    return null;
+  }
+}
+
+/**
+ * Toutes les publications D’UN auteur, toutes communautés confondues —
+ * source de la section « Mes publications » du profil (comme sur
+ * Facebook : on retrouve sur son profil tout ce qu’on a posté).
+ */
+export async function fetchRemoteOwnPosts(userId: string): Promise<CommunityPost[] | null> {
+  if (!supabase || !isUuid(userId)) return null;
+  try {
+    const { data, error } = await supabase
+      .from('community_posts')
+      .select('*')
+      .eq('author_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (error) throw error;
+    return mapPostRows((data || []) as PostRow[]);
+  } catch (e) {
+    warn('fetchRemoteOwnPosts', e);
     return null;
   }
 }

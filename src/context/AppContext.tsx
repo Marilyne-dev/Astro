@@ -43,6 +43,7 @@ import {
   fetchRemoteMembershipIds,
   fetchRemoteMessages,
   fetchRemoteNotifications,
+  fetchRemoteOwnPosts,
   fetchRemotePosts,
   fetchRemoteQuestionnaireDraft,
   insertRemoteAcademicResult,
@@ -363,6 +364,10 @@ interface AppContextValue extends PersistedState {
   sendFriendRequest: (memberId: string, intent: 'friendship' | 'romance') => void;
   acceptFriendRequest: (memberId: string) => void;
   declineFriendRequest: (memberId: string) => void;
+  /** Recharge amitiés, messages, membres et notifications depuis le serveur (ouverture de la page Rencontres). */
+  refreshSocialData: () => Promise<void>;
+  /** Toutes les publications du compte connecté, toutes communautés confondues (section « Mes publications » du profil). */
+  fetchOwnPosts: () => Promise<CommunityPost[]>;
   reportMember: (memberId: string, reason: string) => void;
   sendPrivateMessage: (memberId: string, content: string) => { ok: boolean; error?: string };
   blockMember: (memberId: string) => void;
@@ -532,7 +537,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           astroChecks: histories?.astroChecks ?? prev.astroChecks,
           notifications: remoteNotifications ?? prev.notifications,
           communities: useRemoteCommunities ? remoteCommunities! : prev.communities,
-          posts: remotePosts ?? prev.posts,
+          // Le serveur fait foi pour les publications, MAIS une publication
+          // du compte courant pas encore confirmée côté serveur (envoi en
+          // cours ou échec d’insertion) ne doit JAMAIS disparaître en
+          // silence : on la conserve devant, en attendant sa confirmation.
+          posts: remotePosts
+            ? [
+                ...prev.posts.filter(
+                  (p) =>
+                    p.authorId === authUser.id &&
+                    !remotePosts.some(
+                      (rp) =>
+                        rp.id === p.id ||
+                        (rp.communityId === p.communityId && rp.content === p.content)
+                    )
+                ),
+                ...remotePosts.map((rp) => {
+                  const local = prev.posts.find((p) => p.id === rp.id);
+                  return local?.isReported ? { ...rp, isReported: true } : rp;
+                }),
+              ]
+            : prev.posts,
           friendships: remoteFriendships ?? prev.friendships,
           messages: remoteMessages ?? prev.messages,
           // Brouillon du questionnaire : on garde la version la plus
@@ -550,6 +575,42 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           })(),
         };
       });
+
+      // Resynchronisation des publications locales non confirmées : un
+      // post créé sur cet appareil mais jamais arrivé sur le serveur
+      // (échec d’insertion passé) est renvoyé maintenant, adhésion
+      // d’abord, puis remplacé par sa version serveur. C’est ce qui rend
+      // vraie la promesse « il réessaiera à la prochaine connexion ».
+      if (remoteProfile && remotePosts) {
+        const pendingLocalPosts = stateRef.current.posts.filter(
+          (p) =>
+            p.authorId === authUser.id &&
+            !isUuid(p.id) &&
+            isUuid(p.communityId) &&
+            !remotePosts.some(
+              (rp) =>
+                rp.id === p.id ||
+                (rp.communityId === p.communityId && rp.content === p.content)
+            )
+        );
+        for (const pending of pendingLocalPosts) {
+          if (cancelled) return;
+          await joinRemoteCommunity(pending.communityId, authUser.id);
+          const saved = await createRemotePost(
+            pending.communityId,
+            remoteProfile,
+            pending.content,
+            pending.topicTag,
+            pending.imageUrl
+          );
+          if (saved) {
+            setState((prev) => ({
+              ...prev,
+              posts: prev.posts.map((p) => (p.id === pending.id ? saved : p)),
+            }));
+          }
+        }
+      }
     };
 
     const {
@@ -1043,15 +1104,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const joinCommunity = (community: Community) => {
     setState((prev) => {
+      // Le compteur de membres ne bouge que lors d’une VRAIE nouvelle
+      // adhésion : avant, chaque clic sur « Ouvrir le mur » (qui appelle
+      // aussi joinCommunity) gonflait le compteur d’un membre fantôme.
+      const alreadyMember = prev.user
+        ? prev.user.joinedCommunityIds.includes(community.id)
+        : false;
       const existsInList = prev.communities.some((c) => c.id === community.id);
       const nextCommunities = existsInList
         ? prev.communities.map((c) =>
-            c.id === community.id ? { ...c, memberCount: c.memberCount + 1 } : c
+            c.id === community.id && !alreadyMember
+              ? { ...c, memberCount: c.memberCount + 1 }
+              : c
           )
-        : [{ ...community, memberCount: community.memberCount + 1 }, ...prev.communities];
+        : [{ ...community, memberCount: community.memberCount + (alreadyMember ? 0 : 1) }, ...prev.communities];
 
       if (!prev.user) return { ...prev, communities: nextCommunities };
-      if (prev.user.joinedCommunityIds.includes(community.id)) {
+      if (alreadyMember) {
         return { ...prev, communities: nextCommunities };
       }
 
@@ -1132,19 +1201,65 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     // Publication réelle dans Supabase pour les communautés distantes,
     // puis remplacement du post optimiste par la ligne renvoyée.
+    // ORDRE OBLIGATOIRE : la politique de sécurité de la table
+    // community_posts n’autorise l’insertion qu’aux MEMBRES inscrits de
+    // la communauté. Avant, l’adhésion distante partait en tâche de fond
+    // et la publication arrivait souvent AVANT elle : le serveur la
+    // refusait, le post restait local… puis disparaissait au rechargement
+    // suivant. On attend donc l’adhésion, PUIS on publie.
     const uid = authUserIdRef.current;
     if (uid && author && isUuid(communityId)) {
-      void createRemotePost(communityId, author, content.trim(), topicTag, withImage).then(
-        (remotePost) => {
-          if (remotePost) {
-            setState((prev) => ({
+      void (async () => {
+        const isMemberRemote =
+          stateRef.current.user?.joinedCommunityIds.includes(communityId) ?? false;
+        if (!isMemberRemote) {
+          await joinRemoteCommunity(communityId, uid);
+          setState((prev) => {
+            if (!prev.user || prev.user.joinedCommunityIds.includes(communityId)) {
+              return prev;
+            }
+            return {
               ...prev,
-              posts: prev.posts.map((p) => (p.id === tempId ? remotePost : p)),
-            }));
-          }
-          pushGamificationSoon();
+              user: {
+                ...prev.user,
+                joinedCommunityIds: [...prev.user.joinedCommunityIds, communityId],
+              },
+            };
+          });
         }
-      );
+        const remotePost = await createRemotePost(
+          communityId,
+          author,
+          content.trim(),
+          topicTag,
+          withImage
+        );
+        if (remotePost) {
+          setState((prev) => ({
+            ...prev,
+            posts: prev.posts.map((p) => (p.id === tempId ? remotePost : p)),
+          }));
+          pushGamificationSoon();
+        } else {
+          // Échec d’enregistrement serveur : le post reste visible dans
+          // l’application (il n’est pas supprimé en silence) et une
+          // notification explique honnêtement la situation.
+          setState((prev) => ({
+            ...prev,
+            notifications: [
+              {
+                id: `notif-post-fail-${Date.now()}`,
+                title: 'Publication gardée sur cet appareil',
+                body: 'Votre message est visible dans la communauté sur cet appareil, mais son enregistrement sur le serveur a échoué. Il réessaiera de se synchroniser à votre prochaine connexion.',
+                targetPage: 'communautes' as AppRoute,
+                isRead: false,
+                createdAt: 'À l’instant',
+              },
+              ...prev.notifications,
+            ],
+          }));
+        }
+      })();
     }
   };
 
@@ -1367,6 +1482,71 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  /**
+   * Recharge la vie sociale du compte depuis le serveur : amitiés (donc
+   * les demandes d’amis REÇUES), messages, membres et notifications.
+   * Avant, ces données n’étaient lues qu’à la connexion : une demande
+   * envoyée pendant que le destinataire était déjà connecté restait
+   * invisible jusqu’à sa reconnexion. La page Rencontres appelle ce
+   * rafraîchissement à chaque ouverture.
+   */
+  const refreshSocialData: AppContextValue['refreshSocialData'] = async () => {
+    const uid = authUserIdRef.current;
+    if (!uid) return;
+    const [remoteFriendships, remoteMessages, members, remoteNotifications] =
+      await Promise.all([
+        fetchRemoteFriendships(uid),
+        fetchRemoteMessages(uid),
+        fetchRemoteMembers(uid),
+        fetchRemoteNotifications(uid),
+      ]);
+    if (members) setRemoteMembers(members);
+    setState((prev) => ({
+      ...prev,
+      friendships: remoteFriendships
+        ? [
+            // Demandes locales pas encore confirmées par le serveur.
+            ...prev.friendships.filter(
+              (f) =>
+                !isUuid(f.id) &&
+                !remoteFriendships.some((rf) => rf.memberId === f.memberId)
+            ),
+            ...remoteFriendships,
+          ]
+        : prev.friendships,
+      messages: remoteMessages
+        ? [
+            ...remoteMessages,
+            // Messages optimistes pas encore confirmés par le serveur.
+            ...prev.messages.filter(
+              (m) =>
+                !isUuid(m.id) &&
+                !remoteMessages.some(
+                  (rm) => rm.memberId === m.memberId && rm.content === m.content
+                )
+            ),
+          ]
+        : prev.messages,
+      notifications: remoteNotifications ?? prev.notifications,
+    }));
+  };
+
+  /**
+   * Toutes les publications du compte connecté (section « Mes
+   * publications » du profil) : lecture serveur dédiée, toutes
+   * communautés confondues ; repli sur l’état local (démo/visiteur).
+   */
+  const fetchOwnPosts: AppContextValue['fetchOwnPosts'] = async () => {
+    const uid = authUserIdRef.current;
+    if (uid) {
+      const remote = await fetchRemoteOwnPosts(uid);
+      if (remote) return remote;
+    }
+    const me = stateRef.current.user;
+    if (!me) return [];
+    return stateRef.current.posts.filter((p) => p.authorId === me.id);
+  };
+
   const submitContactForm: AppContextValue['submitContactForm'] = async (data) => {
     if (isSupabaseConfigured && supabase) {
       await supabase.from('contact_messages').insert({
@@ -1441,6 +1621,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         sendFriendRequest,
         acceptFriendRequest,
         declineFriendRequest,
+        refreshSocialData,
+        fetchOwnPosts,
         reportMember,
         sendPrivateMessage,
         blockMember,

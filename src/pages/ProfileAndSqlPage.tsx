@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Lock, Save, Shield, Unlock } from 'lucide-react';
-import { IMAGES, SEED_MEMBERS, ZODIAC_DETAILS } from '../data/catalog';
+import { Check, Lock, MessageSquare, Save, Shield, ThumbsUp, Unlock } from 'lucide-react';
+import { IMAGES, INITIAL_COMMUNITIES, SEED_MEMBERS, ZODIAC_DETAILS } from '../data/catalog';
+import type { CommunityPost } from '../types';
 import { BIRTH_PLACES } from '../data/natal';
 import { useApp } from '../context/AppContext';
 import { SmartImage, ZodiacElementCrest } from '../components/VisualAssets';
@@ -13,8 +14,46 @@ import {
 } from '../components/MotionPrimitives';
 
 export const ProfilePrivacyPage: React.FC = () => {
-  const { user, updateProfile, updatePrivacy, unblockMember, loginDemo, navigate } = useApp();
+  const {
+    user,
+    communities,
+    updateProfile,
+    updatePrivacy,
+    unblockMember,
+    loginDemo,
+    navigate,
+    fetchOwnPosts,
+  } = useApp();
   const [savedNotice, setSavedNotice] = useState(false);
+
+  // « Mes publications » : toutes les publications du compte, toutes
+  // communautés confondues, relues depuis le serveur à l’ouverture de
+  // la page (comme sur Facebook, le profil garde la trace de tout ce
+  // qu’on a posté).
+  const [ownPosts, setOwnPosts] = useState<CommunityPost[] | null>(null);
+  const userId = user?.id;
+  useEffect(() => {
+    let cancelled = false;
+    if (!userId) {
+      setOwnPosts(null);
+      return;
+    }
+    void fetchOwnPosts().then((result) => {
+      if (!cancelled) setOwnPosts(result);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // Relecture à chaque ouverture de la page profil.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
+
+  const communityNameFor = (communityId: string): string => {
+    const fromState = communities.find((c) => c.id === communityId);
+    if (fromState) return fromState.name;
+    const fromCatalog = INITIAL_COMMUNITIES.find((c) => c.id === communityId);
+    return fromCatalog ? fromCatalog.name : 'Communauté';
+  };
 
   const [firstName, setFirstName] = useState(user?.firstName || '');
   const [birthDate, setBirthDate] = useState(user?.birthDate || '1997-05-29');
@@ -398,6 +437,52 @@ export const ProfilePrivacyPage: React.FC = () => {
             </select>
           </div>
         </div>
+      </motion.section>
+
+      {/* Mes publications : tout ce que le compte a posté, par communauté */}
+      <motion.section
+        variants={fadeUpItemVariants}
+        className="rounded-2xl border border-slate-900/10 bg-night-800/85 p-7"
+      >
+        <h2 className="font-editorial text-lg font-semibold text-slate-900">
+          Mes Publications ({ownPosts ? ownPosts.length : '…'})
+        </h2>
+        <p className="mt-1 text-xs text-slate-500">
+          Tout ce que vous avez partagé dans vos communautés reste ici, comme sur votre journal.
+        </p>
+        {ownPosts === null ? (
+          <p className="mt-4 text-xs text-slate-500">Chargement de vos publications…</p>
+        ) : ownPosts.length === 0 ? (
+          <p className="mt-4 text-xs text-slate-500">
+            Vous n’avez pas encore publié dans une communauté. Rejoignez un cercle et partagez
+            votre premier message !
+          </p>
+        ) : (
+          <ul className="mt-4 space-y-3">
+            {ownPosts.map((post) => (
+              <li
+                key={post.id}
+                className="rounded-xl border border-slate-900/10 bg-night-800/85 px-4 py-3"
+              >
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                  <span className="inline-flex items-center gap-1 font-semibold text-indigo-700">
+                    <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                    {communityNameFor(post.communityId)}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{post.topicTag}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{post.createdAt}</span>
+                  <span className="ml-auto inline-flex items-center gap-1 font-medium text-slate-600">
+                    <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="tabular-nums">{post.likesCount}</span>
+                  </span>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-slate-700">{post.content}</p>
+              </li>
+            ))}
+          </ul>
+        )}
       </motion.section>
 
       {/* Comptes bloqués */}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Ban,
@@ -13,6 +13,7 @@ import {
   Users,
 } from 'lucide-react';
 import { IMAGES } from '../data/catalog';
+import type { Community } from '../types';
 import { useApp } from '../context/AppContext';
 import {
   computeMemberCompatibility,
@@ -40,11 +41,67 @@ export const CommunitiesPage: React.FC = () => {
   } = useApp();
 
   const userSign = user?.zodiacSign || 'Gémeaux';
-  const { astroCommunity, thematicCommunities } = getSuggestedCommunities(userSign, latestTraits);
+  const suggestions = getSuggestedCommunities(userSign, latestTraits);
+
+  /* ── Résolution des suggestions vers les VRAIES communautés ──────────
+     getSuggestedCommunities renvoie les objets du catalogue local (ids
+     « comm-… »). La liste `communities` du contexte contient, pour un
+     compte connecté, les communautés SERVEUR (ids UUID) : ce sont elles
+     qui portent les adhésions et les publications persistées. Chaque
+     suggestion est donc retrouvée par son slug dans la vraie liste.
+     Avant ce correctif, les boutons des cartes pointaient sur les objets
+     catalogue, absents de la liste affichée : le mur cherché n’existait
+     pas, le clic semblait sans effet, et les publications écrites depuis
+     ces cartes n’atteignaient jamais le serveur. */
+  const resolveCommunity = (candidate?: Community): Community | undefined =>
+    candidate
+      ? (communities.find((c) => c.slug === candidate.slug) ?? candidate)
+      : undefined;
+
+  const astroCommunity = resolveCommunity(suggestions.astroCommunity);
+  const thematicCommunities = suggestions.thematicCommunities
+    .map((c) => resolveCommunity(c))
+    .filter((c): c is Community => Boolean(c));
 
   const [selectedCommunityId, setSelectedCommunityId] = useState<string>(
     astroCommunity?.id || communities[0]?.id || 'comm-gemeaux'
   );
+
+  // Quand les communautés serveur arrivent, la sélection par défaut
+  // (identifiant catalogue) migre vers l’équivalent serveur de même slug.
+  const catalogAstroId = suggestions.astroCommunity?.id;
+  const resolvedAstroId = astroCommunity?.id;
+  useEffect(() => {
+    if (
+      resolvedAstroId &&
+      catalogAstroId &&
+      selectedCommunityId === catalogAstroId &&
+      resolvedAstroId !== catalogAstroId
+    ) {
+      setSelectedCommunityId(resolvedAstroId);
+    }
+  }, [resolvedAstroId, catalogAstroId, selectedCommunityId]);
+
+  // Le mur vit SOUS les cartes de suggestion : ouvrir une communauté
+  // fait défiler jusqu’à lui, sinon le clic semble ne rien faire
+  // (surtout sur mobile, où le mur est hors écran).
+  const wallRef = useRef<HTMLDivElement | null>(null);
+  const scrollToWall = () => {
+    window.setTimeout(() => {
+      wallRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
+  const openCommunityWall = (community: Community) => {
+    joinCommunity(community);
+    setSelectedCommunityId(community.id);
+    scrollToWall();
+  };
+  const selectCommunity = (communityId: string) => {
+    setSelectedCommunityId(communityId);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      scrollToWall();
+    }
+  };
   const [postContent, setPostContent] = useState('');
   const [topicTag, setTopicTag] = useState('Expérience personnelle');
   const [attachPhoto, setAttachPhoto] = useState(false);
@@ -158,10 +215,7 @@ export const CommunitiesPage: React.FC = () => {
                   type="button"
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  onClick={() => {
-                    joinCommunity(astroCommunity);
-                    setSelectedCommunityId(astroCommunity.id);
-                  }}
+                  onClick={() => openCommunityWall(astroCommunity)}
                   className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-gradient-to-r from-indigo-900 to-rose-800 px-3.5 py-2 text-xs font-semibold text-white hover:opacity-95 whitespace-nowrap sm:w-auto"
                 >
                   Ouvrir le mur {userSign}
@@ -205,10 +259,7 @@ export const CommunitiesPage: React.FC = () => {
                   type="button"
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  onClick={() => {
-                    joinCommunity(comm);
-                    setSelectedCommunityId(comm.id);
-                  }}
+                  onClick={() => openCommunityWall(comm)}
                   className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-amber-300/40 bg-amber-400/10 px-3.5 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-400/15 whitespace-nowrap sm:w-auto"
                 >
                   Rejoindre &amp; lire
@@ -220,7 +271,11 @@ export const CommunitiesPage: React.FC = () => {
       </motion.section>
 
       {/* Sélecteur de communauté + Mur d'échange */}
-      <motion.div variants={fadeUpItemVariants} className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <motion.div
+        ref={wallRef}
+        variants={fadeUpItemVariants}
+        className="grid scroll-mt-20 grid-cols-1 gap-8 lg:grid-cols-12"
+      >
         <aside className="space-y-2.5 lg:col-span-4">
           <p className="px-1 text-xs font-semibold text-slate-600">Toutes les communautés</p>
           {allDisplayCommunities.map((comm) => {
@@ -233,7 +288,7 @@ export const CommunitiesPage: React.FC = () => {
                 whileHover={{ x: 2 }}
                 whileTap={{ scale: 0.99 }}
                 transition={{ duration: 0.14, ease: EDITORIAL_EASE }}
-                onClick={() => setSelectedCommunityId(comm.id)}
+                onClick={() => selectCommunity(comm.id)}
                 className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors ${
                   active
                     ? 'border-rose-400 bg-gradient-to-r from-night-800/85 via-rose-50/60 to-white font-semibold text-slate-900 shadow-xs'
@@ -481,7 +536,17 @@ export const MatchesAndMessagesPage: React.FC = () => {
     reportMember,
     sendPrivateMessage,
     blockMember,
+    refreshSocialData,
   } = useApp();
+
+  // À chaque ouverture de la page, on recharge amitiés et messages
+  // depuis le serveur : une demande d’ami reçue pendant que le compte
+  // était déjà connecté devient visible sans reconnexion.
+  useEffect(() => {
+    void refreshSocialData();
+    // Une seule fois à l’ouverture de la page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [modeFilter, setModeFilter] = useState<'all' | 'friendship' | 'romance'>('all');
   const [cityFilter, setCityFilter] = useState('');
@@ -523,6 +588,17 @@ export const MatchesAndMessagesPage: React.FC = () => {
 
   const selectedChatMember =
     members.find((m) => m.id === activeChatMemberId) || enrichedMembers[0]?.member;
+
+  // Demandes d’amis REÇUES, en attente de réponse : elles ont désormais
+  // leur propre section visible en haut de la page (avec compteur),
+  // au lieu d’être cachées dans la fiche de chaque membre, soumise aux
+  // filtres de recherche.
+  const pendingReceived = friendships
+    .filter((f) => f.status === 'pending_received')
+    .map((f) => ({
+      friendship: f,
+      member: members.find((m) => m.id === f.memberId),
+    }));
 
   const threadMessages = messages.filter(
     (msg) => msg.memberId === selectedChatMember?.id
@@ -665,6 +741,80 @@ export const MatchesAndMessagesPage: React.FC = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Demandes d’amis reçues : section dédiée, visible immédiatement */}
+      {pendingReceived.length > 0 && (
+        <motion.section
+          variants={fadeUpItemVariants}
+          className="rounded-2xl border border-emerald-300/50 bg-emerald-400/10 p-5 sm:p-6"
+          aria-label="Demandes d’amis reçues"
+        >
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white">
+              <UserPlus className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <h2 className="font-editorial text-lg font-semibold text-slate-900">
+              Demandes d’amis reçues
+              <span className="ml-2 inline-flex min-w-[24px] items-center justify-center rounded-full bg-emerald-600 px-1.5 py-0.5 align-middle text-xs font-bold text-white tabular-nums">
+                {pendingReceived.length}
+              </span>
+            </h2>
+          </div>
+          <p className="mt-1.5 text-xs text-slate-600">
+            Ces membres souhaitent se connecter avec vous. Une fois la demande acceptée, vous
+            pourrez vous écrire en privé.
+          </p>
+          <ul className="mt-4 space-y-3">
+            {pendingReceived.map(({ friendship, member }) => (
+              <li
+                key={friendship.id}
+                className="flex flex-col justify-between gap-3 rounded-xl border border-emerald-300/40 bg-night-800/85 p-4 sm:flex-row sm:items-center"
+              >
+                <div className="flex items-center gap-3">
+                  <MemberAvatar
+                    name={member?.firstName || 'Membre'}
+                    sign={member?.zodiacSign || 'Gémeaux'}
+                    size="sm"
+                  />
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">
+                      {member?.firstName || 'Un membre ASTROLIA'}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {member
+                        ? `${member.zodiacSign} · ${member.age} ans · ${member.city}`
+                        : 'Profil membre'}{' '}
+                      · demande {friendship.intent === 'romance' ? '« Amour »' : '« Amitié »'} ·{' '}
+                      {friendship.updatedAt}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => acceptFriendRequest(friendship.memberId)}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-700 to-teal-700 px-3.5 py-2 text-xs font-semibold text-white hover:opacity-95 whitespace-nowrap"
+                  >
+                    <Heart className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Accepter</span>
+                  </motion.button>
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => declineFriendRequest(friendship.memberId)}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-900/15 bg-slate-900/5 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-900/10 whitespace-nowrap"
+                  >
+                    <span>Refuser</span>
+                  </motion.button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </motion.section>
+      )}
 
       {/* Grille des membres compatibles + Messagerie privée textuelle */}
       <motion.div variants={fadeUpItemVariants} className="grid grid-cols-1 gap-8 lg:grid-cols-12">
