@@ -2,8 +2,10 @@
 // Astrolia — helpers SERVEUR pour la contribution de soutien FedaPay
 // (modèle décidé par Marilyne le 2026-12-04 : usage gratuit au début, puis
 // après un temps d'utilisation cumulé, contribution OBLIGATOIRE pour
-// continuer — montant libre choisi par l'utilisateur, minimum 50 FCFA,
-// demandée une seule fois par compte). Ce fichier vit dans /api : il n'est
+// continuer — montant écrit librement par l'utilisateur, sans aucun
+// prix affiché (décision du 2026-12-05), borné techniquement côté
+// serveur, demandée une seule fois par compte). Ce fichier vit dans
+// /api : il n'est
 // JAMAIS envoyé au navigateur. Les clés secrètes (FedaPay, Supabase
 // service_role) ne sont lues que depuis les variables d'environnement
 // Vercel.

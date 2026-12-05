@@ -6,12 +6,13 @@ import { fetchPremiumStatus } from '../lib/payments';
 import { SupportContributionForm } from '../components/SupportContribution';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Page « Soutenir Astrolia » — le principe (décision de Marilyne,
-// 2026-12-04) : Astrolia s'utilise librement et gratuitement au début.
-// Après un temps d'utilisation, une contribution de soutien (montant
-// libre, minimum 50 FCFA) est demandée pour continuer ; une fois payée,
-// elle n'est plus jamais redemandée. Cette page permet aussi de
-// contribuer volontairement à tout moment.
+// Page « Aider l'application » — le principe (décision de Marilyne,
+// 2026-12-04, affichage revu le 2026-12-05) : Astrolia s'utilise
+// librement et gratuitement au début. Après un temps d'utilisation,
+// une contribution est demandée pour continuer ; une fois payée, elle
+// n'est plus jamais redemandée. AUCUN montant n'est affiché (décision
+// du 2026-12-05) : chacun écrit lui-même le montant de son aide. Cette
+// page permet aussi d'aider volontairement à tout moment.
 //
 // Retour de FedaPay : l'utilisateur revient sur le site avec
 // ?id=<transaction>&status=<statut>. Le statut dans l'URL n'est JAMAIS
@@ -121,13 +122,14 @@ export const PricingPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6">
       <div className="text-center space-y-2">
-        <h2 className="text-3xl font-bold text-slate-900">Soutenir Astrolia</h2>
+        <h2 className="text-3xl font-bold text-slate-900">Aider l'application</h2>
         <p className="text-slate-500 max-w-xl mx-auto">
           Astrolia s'utilise librement et gratuitement pour découvrir.
           Après un moment d'utilisation, nous demandons une petite
-          contribution pour continuer — le montant est libre, à partir de
-          50 FCFA, et elle n'est demandée qu'une seule fois. Vous pouvez
-          aussi contribuer dès maintenant, si le cœur vous en dit.
+          contribution pour continuer — c'est vous qui choisissez le
+          montant de votre aide, sans aucun prix imposé, et elle n'est
+          demandée qu'une seule fois. Vous pouvez aussi aider dès
+          maintenant, si le cœur vous en dit.
         </p>
       </div>
 
@@ -158,7 +160,7 @@ export const PricingPage: React.FC = () => {
             <h3 className="text-xl font-bold">Tout est inclus</h3>
           </div>
           <p className="mt-3">
-            <span className="text-3xl font-bold text-slate-900">0 FCFA</span>
+            <span className="text-3xl font-bold text-slate-900">Gratuit</span>
             <span className="text-slate-500"> — pour commencer</span>
           </p>
           <p className="mt-3 text-sm text-slate-600">
@@ -179,11 +181,14 @@ export const PricingPage: React.FC = () => {
         <div className="rounded-2xl border border-amber-300 bg-gradient-to-br from-amber-400/10 via-white to-indigo-400/10 p-6 flex flex-col shadow-sm">
           <div className="flex items-center gap-2 text-slate-900">
             <Heart className="w-5 h-5 text-amber-700" />
-            <h3 className="text-xl font-bold">Contribuer</h3>
+            <h3 className="text-xl font-bold">Aider l'application</h3>
           </div>
           <p className="mt-3">
             <span className="text-3xl font-bold text-slate-900">Montant libre</span>
-            <span className="text-slate-500"> — dès 50 FCFA</span>
+          </p>
+          <p className="mt-2 text-sm text-slate-600">
+            Aucun prix imposé : vous écrivez vous-même le montant de
+            votre aide, selon votre cœur.
           </p>
           <ul className="mt-5 space-y-3 text-sm text-slate-600">
             {CONTRIBUTION_HELPS.map((f) => (
@@ -214,7 +219,7 @@ export const PricingPage: React.FC = () => {
             <div className="mt-6">
               {supporter && (
                 <div className="mb-4 flex items-center justify-center gap-2 rounded-lg bg-emerald-600 text-white font-semibold py-2.5 px-5">
-                  <ShieldCheck className="w-5 h-5" /> Vous soutenez déjà Astrolia — merci !
+                  <ShieldCheck className="w-5 h-5" /> Vous aidez déjà Astrolia — merci !
                 </div>
               )}
               <SupportContributionForm />

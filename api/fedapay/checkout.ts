@@ -1,6 +1,8 @@
 // POST /api/fedapay/checkout — démarre une contribution de soutien.
-// Le montant est choisi par l'utilisateur (montant libre), mais il est
-// VALIDÉ côté serveur : entier entre 50 et 100 000 FCFA, sinon refus.
+// Le montant est écrit librement par l'utilisateur (aucun prix affiché
+// côté interface), mais il est VALIDÉ côté serveur : entier dans les
+// bornes techniques, sinon refus — avec un message neutre qui ne montre
+// aucun chiffre (décision de Marilyne, 2026-12-05).
 // La contribution est enregistrée (table public.payments, item_key
 // « soutien », via service_role) et le serveur renvoie l'URL de la page de
 // paiement hébergée par FedaPay. La clé secrète FedaPay ne quitte jamais
@@ -42,12 +44,13 @@ export default async function handler(req: any, res: any) {
     return;
   }
 
-  // Montant libre, mais borné : c'est le serveur qui décide ce qui est
-  // acceptable — jamais de montant nul, négatif ou déraisonnable.
+  // Montant libre, mais borné techniquement : c'est le serveur qui
+  // décide ce qui est acceptable — jamais de montant nul, négatif ou
+  // déraisonnable. Le message de refus ne montre aucun chiffre.
   const amount = validateSupportAmount(readBody(req)?.amount);
   if (amount === null) {
     res.status(400).json({
-      message: `Le montant de la contribution doit être un nombre entier entre ${SUPPORT_OFFER.minAmount} et ${SUPPORT_OFFER.maxAmount.toLocaleString('fr-FR')} FCFA.`,
+      message: 'Ce montant ne peut pas être traité par le paiement Mobile Money. Essayez un autre montant.',
     });
     return;
   }

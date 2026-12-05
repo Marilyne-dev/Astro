@@ -2,8 +2,9 @@
 // Astrolia — contributions de soutien FedaPay côté client.
 // Le navigateur ne connaît JAMAIS la clé FedaPay : il appelle les fonctions
 // serveur /api/fedapay/* avec le jeton de session Supabase de l'utilisateur.
-// Le montant est choisi par l'utilisateur (montant libre, minimum
-// 50 FCFA), validé côté serveur. Le serveur crée la transaction, FedaPay
+// Le montant est écrit librement par l'utilisateur (aucun prix n'est
+// affiché — décision du 2026-12-05) et validé côté serveur. Le serveur
+// crée la transaction, FedaPay
 // héberge le paiement, puis le serveur confirme la contribution (webhook +
 // revérification via l'API).
 // ─────────────────────────────────────────────────────────────────────────────

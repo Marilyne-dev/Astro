@@ -21,8 +21,7 @@
 /** Seuil d'usage actif cumulé avant la demande de contribution : 20 minutes. */
 export const SUPPORT_THRESHOLD_SECONDS = 20 * 60;
 
-/** Montants rapides proposés (FCFA) et bornes du montant libre. */
-export const SUPPORT_QUICK_AMOUNTS = [50, 100, 200];
+/** Bornes techniques du montant libre (jamais affichées : depuis la décision du 2026-12-05, aucun prix n'est montré à l'utilisateur). */
 export const SUPPORT_MIN_AMOUNT = 50;
 export const SUPPORT_MAX_AMOUNT = 100000;
 
