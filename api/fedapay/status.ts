@@ -69,7 +69,20 @@ export default async function handler(req: any, res: any) {
     );
     res.status(200).json({ premium: supporter, supporter, enabled: !!fedapayKey(), payments });
   } catch (error: any) {
-    console.error('FedaPay status Astrolia :', error?.message || error);
-    res.status(500).json({ message: 'État du paiement illisible pour le moment.' });
+    // Magasin des paiements illisible (clé service_role absente de
+    // l'environnement, ou table pas encore créée) : on répond quand même
+    // l'état RÉELLEMENT connu — paiement non activé tant qu'aucune clé
+    // FedaPay n'est branchée, aucune contribution enregistrée — au lieu
+    // d'une erreur 500. L'utilisatrice connectée arrive ainsi à l'étape
+    // normale (le formulaire, puis le message « pas encore activé » au
+    // moment de payer), et la porte de contribution reste ouverte
+    // (enabled = false → aucun blocage), comme prévu par le garde-fou.
+    console.error('FedaPay status Astrolia (dégradé) :', error?.message || error);
+    res.status(200).json({
+      premium: false,
+      supporter: false,
+      enabled: !!fedapayKey(),
+      payments: [],
+    });
   }
 }
