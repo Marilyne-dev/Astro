@@ -245,8 +245,9 @@ export const LandingPage: React.FC = () => {
                       Illustrations animées &amp; Psychométrie multidimensionnelle
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                      Inspiré des modèles reconnus (Big Five, typologies cognitives) et protégé par
-                      l’authentification native et les règles RLS Supabase.
+                      Inspiré des modèles reconnus (Big Five, typologies cognitives), avec des
+                      comptes protégés par mot de passe et des réglages de confidentialité
+                      appliqués à chaque profil.
                     </p>
                   </div>
                 </motion.div>
@@ -384,8 +385,8 @@ export const LandingPage: React.FC = () => {
                   statClass: 'text-emerald-800',
                 },
                 {
-                  stat: '100 % RLS',
-                  desc: 'Confidentialité granulaire et messagerie texte sécurisée sur Supabase',
+                  stat: '100 % privé',
+                  desc: 'Confidentialité réglable en détail et messagerie texte protégée : seuls vos amis acceptés peuvent vous écrire si vous le choisissez',
                   element: 'Eau' as const,
                   cardClass:
                     'border-sky-200 bg-gradient-to-br from-sky-400/10 via-white/95 to-cyan-50/90',
@@ -776,9 +777,8 @@ export const LandingPage: React.FC = () => {
                   Une question sur nos tests psychométriques, la modération ou vos données ?
                 </h2>
                 <p className="mt-4 text-sm leading-relaxed text-slate-700">
-                  Notre équipe éditoriale et nos modérateurs communautaires vous répondent sous 24
-                  heures ouvrées. Vos messages sont enregistrés de manière sécurisée dans la table
-                  Supabase <code className="font-mono text-xs text-indigo-700">contact_messages</code>.
+                  Vos messages sont enregistrés de manière sécurisée et lus uniquement par
+                  l’équipe du site, qui vous répond par e-mail dès que possible.
                 </p>
 
                 <div className="mt-6 overflow-hidden rounded-2xl border border-amber-200">
@@ -959,6 +959,27 @@ export const LandingPage: React.FC = () => {
               className="hover:text-indigo-700"
             >
               Connexion &amp; Inscription
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('mentions-legales')}
+              className="hover:text-indigo-700"
+            >
+              Mentions légales
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('cgu')}
+              className="hover:text-indigo-700"
+            >
+              Conditions d’utilisation
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('confidentialite')}
+              className="hover:text-indigo-700"
+            >
+              Confidentialité
             </button>
           </div>
         </div>

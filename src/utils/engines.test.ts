@@ -5,6 +5,7 @@ import {
   computeAstroCompatibility,
   computeGamificationLevel,
   computeMemberCompatibility,
+  computeSignPairCompatibility,
   evaluateAcademicGrades,
   evaluateCognitiveQuiz,
   evaluatePersonalityAssessment,
@@ -12,7 +13,8 @@ import {
   getActiveAdaptiveQuestions,
   getZodiacSign,
 } from './engines';
-import { SEED_MEMBERS } from '../data/catalog';
+import { SEED_MEMBERS, ZODIAC_DETAILS } from '../data/catalog';
+import type { ZodiacSignName } from '../types';
 
 test('getZodiacSign accurately computes French zodiac signs across boundary dates', () => {
   assert.equal(getZodiacSign('1996-05-28'), 'Gémeaux');
@@ -215,4 +217,29 @@ test('computeMemberCompatibility & computeGamificationLevel work deterministical
   const gamif = computeGamificationLevel(180);
   assert.equal(gamif.level, 2);
   assert.equal(gamif.unlockedDeepInsights, true);
+});
+
+test('computeSignPairCompatibility est symétrique et stable pour les 144 paires (rapport v5, n°5)', () => {
+  const signs = Object.keys(ZODIAC_DETAILS) as ZodiacSignName[];
+  assert.equal(signs.length, 12);
+  for (const a of signs) {
+    for (const b of signs) {
+      const ab = computeSignPairCompatibility(a, b);
+      const ba = computeSignPairCompatibility(b, a);
+      assert.equal(ab.romanticScore, ba.romanticScore, `Amour asymétrique ${a}/${b}`);
+      assert.equal(ab.friendshipScore, ba.friendshipScore, `Amitié asymétrique ${a}/${b}`);
+      // Déterminisme : deux appels identiques donnent le même résultat.
+      assert.deepEqual(computeSignPairCompatibility(a, b), ab);
+    }
+  }
+});
+
+test('computeAstroCompatibility ne dépend plus des jours de naissance, seulement des signes', () => {
+  // Même paire de signes (Gémeaux/Balance), jours différents → mêmes scores.
+  const first = computeAstroCompatibility('1996-05-28', '1995-10-08', 'Thomas');
+  const second = computeAstroCompatibility('1990-06-15', '1992-10-20', 'Autre');
+  assert.equal(first.partnerSign, 'Balance');
+  assert.equal(second.partnerSign, 'Balance');
+  assert.equal(first.romanticScore, second.romanticScore);
+  assert.equal(first.friendshipScore, second.friendshipScore);
 });

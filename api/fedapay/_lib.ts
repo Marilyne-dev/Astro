@@ -63,6 +63,15 @@ export function supabaseServiceKey(): string | undefined {
   return env('SUPABASE_SERVICE_ROLE_KEY');
 }
 
+/**
+ * Clé anon (publique) du projet Supabase. Elle suffit comme « apikey » pour
+ * l'endpoint d'authentification : ce qui prouve l'identité, c'est le jeton
+ * d'accès de l'utilisateur passé en Bearer, pas la clé du projet.
+ */
+export function supabaseAnonKey(): string | undefined {
+  return env('SUPABASE_ANON_KEY') || env('VITE_SUPABASE_ANON_KEY');
+}
+
 export function fedapayKey(): string | undefined {
   return env('FEDAPAY_SECRET_KEY');
 }
@@ -150,10 +159,24 @@ export async function retrieveFedapayTransaction(
   }
 }
 
-/** Vérifie l'utilisateur Supabase à partir de son jeton d'accès (Authorization: Bearer …). */
+/**
+ * Vérifie l'utilisateur Supabase à partir de son jeton d'accès (Authorization: Bearer …).
+ *
+ * Correctif rapport v5, n°2 : cette fonction exigeait la clé service_role
+ * comme « apikey ». Or cette variable n'est pas présente dans
+ * l'environnement Vercel du projet → elle renvoyait null pour TOUT le
+ * monde, et des utilisatrices bien connectées recevaient « Connectez-vous
+ * à votre compte pour contribuer ». La vérification d'un jeton utilisateur
+ * n'a pas besoin de la clé service : la clé ANON (publique, déjà présente
+ * dans l'environnement pour le bundle client) suffit comme apikey,
+ * l'identité étant prouvée par le jeton Bearer de l'utilisateur, validé
+ * par le serveur d'authentification Supabase. La clé service reste
+ * utilisée quand elle existe (comportement inchangé) et reste requise
+ * pour les écritures PostgREST serveur (supabaseRest).
+ */
 export async function getSupabaseUser(accessToken: string): Promise<{ id: string; email: string; name: string } | null> {
   const url = supabaseUrl();
-  const key = supabaseServiceKey();
+  const key = supabaseServiceKey() || supabaseAnonKey();
   if (!url || !key || !accessToken) return null;
   try {
     const response = await fetch(`${url}/auth/v1/user`, {

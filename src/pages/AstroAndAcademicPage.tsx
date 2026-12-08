@@ -38,7 +38,7 @@ const ELEMENT_BANNER_PALETTE: Record<string, string> = {
 
 /* ── Thème Natal Complet (Phase 2) ───────────────────────────────────────
    Date + heure + lieu de naissance → positions planétaires RÉELLES
-   (astronomy-engine), ascendant, Lune, maisons égales, roue du zodiaque. */
+   (astronomy-engine), ascendant, Lune, maisons en signes entiers, roue du zodiaque. */
 export const NatalChartSection: React.FC = () => {
   const { user, updateProfile } = useApp();
 
@@ -55,12 +55,20 @@ export const NatalChartSection: React.FC = () => {
   );
   const [chart, setChart] = useState<NatalChart | null>(null);
   const [savedNotice, setSavedNotice] = useState(false);
+  // Confirmation avant écrasement (rapport v5, n°4) : si le profil contient
+  // déjà d'AUTRES données de naissance, le premier clic affiche ce qui va
+  // être remplacé ; l'enregistrement n'a lieu qu'au second clic explicite.
+  const [confirmOverwrite, setConfirmOverwrite] = useState(false);
 
   /* Correctif M1 (2026-12-04) : le décalage réellement appliqué est celui
      du fuseau IANA du lieu À LA DATE DE NAISSANCE (heure d’été comprise :
      Paris en juillet = UTC+2, New York en septembre = UTC-4), et non plus
      le décalage standard fixe qui faussait l’ascendant. */
   const selectedPlace = BIRTH_PLACES.find((p) => p.name === placeName);
+  // Toute modification des champs désarme la confirmation d'écrasement.
+  React.useEffect(() => {
+    setConfirmOverwrite(false);
+  }, [birthDate, birthTime, placeName]);
   const effectiveOffset = selectedPlace
     ? effectiveUtcOffsetMinutes(selectedPlace.timeZone, birthDate || '2000-01-01', birthTime || '12:00')
     : Number(utcOffset) || 0;
@@ -91,7 +99,7 @@ export const NatalChartSection: React.FC = () => {
     );
   };
 
-  const handleSaveToProfile = () => {
+  const doSaveToProfile = () => {
     updateProfile({
       birthDate,
       birthTime,
@@ -100,8 +108,26 @@ export const NatalChartSection: React.FC = () => {
       birthLongitude: Number(longitude) || 0,
       birthUtcOffsetMinutes: effectiveOffset,
     });
+    setConfirmOverwrite(false);
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 3000);
+  };
+
+  const handleSaveToProfile = () => {
+    if (!user) return;
+    // Des données DIFFÉRENTES sont-elles déjà dans le profil ? (Une date
+    // provisoire d'inscription Google ne compte pas : la remplacer est le
+    // but.) Si oui, on demande d'abord une confirmation explicite.
+    const differs =
+      user.birthDateProvided !== false &&
+      (user.birthDate !== birthDate ||
+        (user.birthTime || '') !== (birthTime || '') ||
+        (user.birthPlaceName || '') !== (placeName || ''));
+    if (differs && !confirmOverwrite) {
+      setConfirmOverwrite(true);
+      return;
+    }
+    doSaveToProfile();
   };
 
   const trioCards = useMemo(() => {
@@ -145,7 +171,7 @@ export const NatalChartSection: React.FC = () => {
           <strong className="text-slate-800">heure</strong> et votre{' '}
           <strong className="text-slate-800">lieu de naissance</strong> : ASTROLIA calcule les
           positions exactes du Soleil, de la Lune et des planètes à cet instant précis, ainsi que
-          votre ascendant et vos maisons (système simplifié de maisons égales).
+          votre ascendant et vos maisons (système des signes entiers : chaque maison est un signe complet, à partir du signe de votre ascendant).
         </p>
 
         <form
@@ -266,8 +292,24 @@ export const NatalChartSection: React.FC = () => {
                 onClick={handleSaveToProfile}
                 className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-amber-300/40 bg-amber-400/10 px-4 py-2.5 text-xs font-semibold text-amber-800 hover:bg-amber-400/20 whitespace-nowrap sm:w-auto"
               >
-                {savedNotice ? 'Enregistré dans mon profil ✓' : 'Enregistrer ces données dans mon profil'}
+                {savedNotice
+                  ? 'Enregistré dans mon profil ✓'
+                  : confirmOverwrite
+                    ? 'Confirmer le remplacement'
+                    : 'Enregistrer ces données dans mon profil'}
               </motion.button>
+            )}
+            {user && confirmOverwrite && (
+              <p role="alert" className="w-full text-xs font-medium leading-relaxed text-rose-700">
+                Attention : votre profil contient déjà d’autres données de naissance (
+                {user.birthDate}
+                {user.birthTime ? ` à ${user.birthTime}` : ''}
+                {user.birthPlaceName ? `, ${user.birthPlaceName}` : ''}). Elles seront
+                remplacées par celles-ci ({birthDate} à {birthTime}, {placeName}) — votre
+                signe, votre âge et vos compatibilités seront recalculés partout. Cliquez à
+                nouveau sur « Confirmer le remplacement » si c’est bien ce que vous voulez, ou
+                modifiez les champs pour annuler.
+              </p>
             )}
             <p className="text-[11px] leading-relaxed text-slate-500">
               Coordonnées et fuseau horaire du lieu sont préremplis : le décalage UTC est calculé
@@ -353,10 +395,10 @@ export const NatalChartSection: React.FC = () => {
               ))}
             </div>
 
-            {/* Maisons égales */}
+            {/* Maisons en signes entiers */}
             <div className="mt-6 rounded-xl border border-slate-900/10 bg-night-850/70 p-4">
               <p className="text-xs font-semibold text-gold-700">
-                Vos 12 maisons (système simplifié de maisons égales, à partir de l’ascendant)
+                Vos 12 maisons (signes entiers : la maison 1 est le signe de votre ascendant, la maison 2 le signe suivant, et ainsi de suite)
               </p>
               <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {chart.houses.map((house) => (

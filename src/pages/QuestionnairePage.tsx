@@ -194,7 +194,6 @@ export const QuestionnairePage: React.FC = () => {
   const blockIndex = Math.floor(safeIndex / BLOCK_SIZE);
   const blockStart = blockIndex * BLOCK_SIZE;
   const blockEnd = Math.min(blockStart + BLOCK_SIZE, activeQuestions.length) - 1;
-  const totalBlocks = Math.ceil(activeQuestions.length / BLOCK_SIZE);
   const isLastQuestion = safeIndex === activeQuestions.length - 1;
   const isBlockEndQuestion = safeIndex === blockEnd;
 
@@ -286,7 +285,6 @@ export const QuestionnairePage: React.FC = () => {
 
   /* ── Écran « bloc terminé » : continuer ou voir ses résultats ──────── */
   if (phase === 'blockEnd') {
-    const remaining = activeQuestions.length - (blockEnd + 1);
     return (
       <div className="mx-auto max-w-3xl space-y-6">
         <motion.section
@@ -309,7 +307,7 @@ export const QuestionnairePage: React.FC = () => {
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700">
                 Vous pouvez vous arrêter ici et découvrir vos résultats
                 calculés sur ces réponses, ou continuer avec le bloc suivant
-                ({remaining} questions restantes) pour un profil plus précis.
+                (d’autres questions vous attendent) pour un profil plus précis.
               </p>
             </div>
           </div>
@@ -322,7 +320,7 @@ export const QuestionnairePage: React.FC = () => {
               className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-900 via-indigo-800 to-rose-800 px-5 py-3 text-sm font-semibold text-white hover:opacity-95"
             >
               <PlayCircle className="h-4 w-4" aria-hidden="true" />
-              <span>Continuer — bloc {blockIndex + 2} sur {totalBlocks}</span>
+              <span>Continuer — bloc suivant</span>
             </motion.button>
             <motion.button
               type="button"
@@ -377,7 +375,7 @@ export const QuestionnairePage: React.FC = () => {
                   {isPartial && (
                     <p className="mt-3 max-w-2xl rounded-xl border border-amber-300/50 bg-amber-400/10 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-amber-900">
                       Résultats partiels : calculés sur {completedResult.answeredCount ?? answeredCount}{' '}
-                      réponses sur {completedResult.questionsTotal ?? activeQuestions.length}. Ils
+                      réponses. Ils
                       reflètent déjà vos tendances, et vous pouvez continuer le questionnaire à tout
                       moment pour les affiner — votre progression est conservée.
                     </p>
@@ -606,8 +604,7 @@ export const QuestionnairePage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-700">
           <span className="text-rose-700">{currentQ.category}</span>
           <span className="font-mono text-indigo-800 tabular-nums">
-            Bloc {blockIndex + 1} sur {totalBlocks} · Question {safeIndex - blockStart + 1} sur{' '}
-            {blockEnd - blockStart + 1}
+            Bloc {blockIndex + 1} · Question {safeIndex - blockStart + 1} du bloc
           </span>
         </div>
         <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-night-700/60">
@@ -617,7 +614,7 @@ export const QuestionnairePage: React.FC = () => {
           />
         </div>
         <p className="mt-2.5 text-xs font-medium text-slate-600">
-          {answeredCount} réponses enregistrées sur {activeQuestions.length} · progression
+          {answeredCount} réponses enregistrées · progression
           sauvegardée automatiquement, vous pouvez faire une pause à la fin de chaque bloc.
         </p>
         <AnimatePresence>

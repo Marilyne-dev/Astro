@@ -291,7 +291,7 @@ export const AuthPage: React.FC = () => {
             <motion.p variants={fadeUpItemVariants} className="mt-2.5 text-sm text-slate-700">
               {mode === 'signup'
                 ? 'Renseignez votre date de naissance complète : votre signe astrologique et votre communauté dédiée sont configurés automatiquement.'
-                : 'Connectez-vous avec vos identifiants Supabase Auth ou explorez directement un profil complet.'}
+                : 'Connectez-vous avec votre e-mail et votre mot de passe, ou explorez directement un profil complet.'}
             </motion.p>
 
             {view === 'forgot' ? (
@@ -619,8 +619,7 @@ export const AuthPage: React.FC = () => {
                   ) : (
                     'Se connecter'
                   )}
-                </motion.button>
-                <motion.button
+                </motion.button>                <motion.button
                   type="button"
                   whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.98 }}
@@ -634,6 +633,28 @@ export const AuthPage: React.FC = () => {
                   <span className="min-[410px]:hidden">Accès Démo (Camille)</span>
                 </motion.button>
               </div>
+
+              {mode === 'signup' && (
+                <p className="text-xs leading-relaxed text-slate-500">
+                  En créant votre compte, vous acceptez les{' '}
+                  <button
+                    type="button"
+                    onClick={() => navigate('cgu')}
+                    className="font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2"
+                  >
+                    conditions d’utilisation
+                  </button>{' '}
+                  et la{' '}
+                  <button
+                    type="button"
+                    onClick={() => navigate('confidentialite')}
+                    className="font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2"
+                  >
+                    politique de confidentialité
+                  </button>{' '}
+                  d’Astrolia.
+                </p>
+              )}
             </motion.form>
               </>
             )}
@@ -672,7 +693,7 @@ export const AuthPage: React.FC = () => {
             <div className="mt-6 sm:mt-8 border-t border-slate-900/15 pt-5 sm:pt-6">
               <ConstellationArcIllustration className="h-16 sm:h-20 w-full" />
               <p className="mt-2 text-xs text-amber-700/90">
-                Authentification native Supabase · Trigger PostgreSQL automatique · Protection RLS
+                Connexion sécurisée · Vos réglages de confidentialité sont appliqués à chaque page
               </p>
             </div>
           </div>

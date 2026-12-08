@@ -27,8 +27,13 @@ import {
  *   à la date de naissance, heure d’été comprise (correctif M1, 2026-12-04 :
  *   Paris en juillet = UTC+2, New York en septembre = UTC-4). À défaut de
  *   fuseau, le décalage fixe fourni est utilisé (cas historiques, ex. 1879).
- * - Les maisons sont « égales » : 12 secteurs de 30° à partir de l’ascendant
- *   (système simplifié, indiqué comme tel dans l’interface).
+ * - Les maisons sont en « signes entiers » (whole sign) : la maison 1 est le
+ *   signe ENTIER de l'ascendant, la maison 2 le signe suivant, etc.
+ *   (Correction rapport v5, point n°6 : avant, les maisons des planètes
+ *   étaient calculées en secteurs de 30° depuis le degré exact de
+ *   l'ascendant pendant que la liste « Vos 12 maisons » affichait les
+ *   signes — les deux se contredisaient sur la même page. Un seul système
+ *   désormais : le signe entier, pour la liste comme pour chaque planète.)
  */
 
 const SIGN_ORDER: ZodiacSignName[] = [
@@ -223,12 +228,16 @@ export function computeNatalChart(input: NatalChartInput): NatalChart {
   );
   const midheavenLongitude = computeMidheavenLongitude(dateUtc, input.longitude);
 
+  // Signes entiers : la maison 1 commence au DÉBUT du signe de l'ascendant.
+  const ascendantSignIndex = Math.floor(normalize360(ascendantLongitude) / 30) % 12;
+  const ascendantSignStart = ascendantSignIndex * 30;
+
   const houses: NatalHouse[] = Array.from({ length: 12 }, (_, i) => {
-    const lon = normalize360(ascendantLongitude + i * 30);
+    const lon = normalize360(ascendantSignStart + i * 30);
     return {
       house: i + 1,
       longitude: lon,
-      sign: signFromLongitude(lon),
+      sign: SIGN_ORDER[(ascendantSignIndex + i) % 12],
       theme: HOUSE_THEMES[i],
     };
   });
@@ -244,8 +253,11 @@ export function computeNatalChart(input: NatalChartInput): NatalChart {
     if (delta > 180) delta -= 360;
     if (delta < -180) delta += 360;
     const retrograde = info.key !== 'sun' && info.key !== 'moon' && delta < 0;
-    const house =
-      Math.floor(normalize360(longitude - ascendantLongitude) / 30) + 1;
+    // Maison en signes entiers : distance de SIGNES entre le signe de
+    // l'ascendant et le signe de la planète — toujours cohérente avec la
+    // liste « Vos 12 maisons » affichée sur la même page.
+    const planetSignIndex = Math.floor(normalize360(longitude) / 30) % 12;
+    const house = ((planetSignIndex - ascendantSignIndex) % 12 + 12) % 12 + 1;
     const detail = ZODIAC_DETAILS[sign];
 
     let interpretation: string;

@@ -45,6 +45,7 @@ import {
   fetchRemoteNotifications,
   fetchRemoteOwnPosts,
   fetchRemotePosts,
+  fetchRemotePrivacyExtras,
   fetchRemoteQuestionnaireDraft,
   insertRemoteAcademicResult,
   insertRemoteAstroCheck,
@@ -59,6 +60,8 @@ import {
   reportRemoteMember,
   reportRemotePost,
   respondRemoteFriendRequest,
+  saveRemoteBlockedSeedIds,
+  saveRemoteLikedPostIds,
   saveRemoteQuestionnaireDraft,
   sendRemoteFriendRequest,
   sendRemoteMessage,
@@ -183,7 +186,11 @@ function createAuthenticatedUser(authUser: SupabaseAuthUser): UserProfile {
     bio: '',
     relationshipGoal,
     interests: [],
-    xp: 60,
+    // XP de bienvenue : 50, comme la valeur par défaut de la base et la
+    // récompense du badge « profil_initie » (50). Avant, ce repli affichait
+    // 60 pendant que le serveur enregistrait 50 — l'écart systématique
+    // « 60 à la confirmation, 50 au tableau de bord » du rapport v5 (n°1).
+    xp: 50,
     unlockedBadgeCodes: ['profil_initie'],
     joinedCommunityIds: [],
     blockedUserIds: [],
@@ -432,6 +439,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
      sur les membres de démonstration quand aucun compte n’est connecté). */
   const authUserIdRef = useRef<string | null>(null);
   const remoteReadyRef = useRef<string | null>(null);
+  // Publications soutenues par le compte connecté, relues du serveur à la
+  // connexion (persistées dans son profil — voir supabaseData).
+  const likedPostIdsRef = useRef<Set<string>>(new Set());
   const stateRef = useRef<PersistedState>(state);
   stateRef.current = state;
   const [remoteMembers, setRemoteMembers] = useState<CommunityMemberProfile[] | null>(null);
@@ -443,6 +453,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (identityRef.current === next) return;
     identityRef.current = next;
     remoteReadyRef.current = null;
+    likedPostIdsRef.current = new Set();
     const cached = loadCachedState(next);
     setState(cached ?? buildInitialState(next === 'demo'));
   };
@@ -470,6 +481,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         remoteCommunities,
         badgeCodes,
         remoteDraft,
+        privacyExtras,
       ] = await Promise.all([
         fetchRemoteHistories(authUser.id),
         fetchRemoteNotifications(authUser.id),
@@ -481,12 +493,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         fetchRemoteCommunities(),
         fetchRemoteBadgeCodes(authUser.id),
         fetchRemoteQuestionnaireDraft(authUser.id),
+        fetchRemotePrivacyExtras(authUser.id),
       ]);
       if (cancelled) return;
 
+      // Soutiens persistés de CE compte (relus du serveur) : ils pilotent
+      // l'affichage « soutenu par moi » et le +1 de compteur des posts.
+      likedPostIdsRef.current = new Set(privacyExtras.likedPostIds);
+
       const useRemoteCommunities = Boolean(remoteCommunities && remoteCommunities.length > 0);
       const remotePosts = useRemoteCommunities
-        ? await fetchRemotePosts((remoteCommunities || []).map((c) => c.id))
+        ? await fetchRemotePosts(
+            (remoteCommunities || []).map((c) => c.id),
+            privacyExtras.likedPostIds
+          )
         : null;
       if (cancelled) return;
 
@@ -510,13 +530,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           ...prev,
           user: {
             ...baseUser,
-            // Heure/lieu de naissance : conservés localement, dans le cache
-            // propre à CE compte (aucune fuite depuis un autre mode).
-            birthTime: ownCacheUser?.birthTime,
-            birthPlaceName: ownCacheUser?.birthPlaceName,
-            birthLatitude: ownCacheUser?.birthLatitude,
-            birthLongitude: ownCacheUser?.birthLongitude,
-            birthUtcOffsetMinutes: ownCacheUser?.birthUtcOffsetMinutes,
+            // Heure/lieu de naissance : le SERVEUR d'abord (ils y sont
+            // conservés dans le profil depuis le correctif du rapport v5,
+            // n°4) ; le cache propre à ce compte ne sert que de repli si
+            // le serveur n'a encore rien.
+            birthTime: baseUser.birthTime ?? ownCacheUser?.birthTime,
+            birthPlaceName: baseUser.birthPlaceName ?? ownCacheUser?.birthPlaceName,
+            birthLatitude: baseUser.birthLatitude ?? ownCacheUser?.birthLatitude,
+            birthLongitude: baseUser.birthLongitude ?? ownCacheUser?.birthLongitude,
+            birthUtcOffsetMinutes:
+              baseUser.birthUtcOffsetMinutes ?? ownCacheUser?.birthUtcOffsetMinutes,
             birthDateProvided,
             // Le signe est toujours recalculé depuis la date de naissance.
             zodiacSign: getZodiacSign(baseUser.birthDate),
@@ -528,7 +551,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               ])
             ),
             joinedCommunityIds: membershipIds ?? baseUser.joinedCommunityIds,
-            blockedUserIds: blockedIds ?? baseUser.blockedUserIds,
+            // Blocages : union des blocages serveur (comptes réels), des
+            // blocages de membres de démonstration persistés dans le
+            // profil, et des blocages locaux de démonstration pas encore
+            // remontés — avant, le chargement REMPLAÇAIT la liste par la
+            // seule liste serveur et les blocages de démonstration
+            // disparaissaient à chaque reconnexion (rapport v5, n°1).
+            blockedUserIds: Array.from(
+              new Set([
+                ...(blockedIds ?? baseUser.blockedUserIds),
+                ...privacyExtras.blockedSeedIds,
+                ...(ownCacheUser?.blockedUserIds ?? []).filter((id) => !isUuid(id)),
+              ])
+            ),
           },
           personalityHistory: histories?.personalityHistory ?? prev.personalityHistory,
           quoteHistory: histories?.quoteHistory ?? prev.quoteHistory,
@@ -558,8 +593,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 }),
               ]
             : prev.posts,
-          friendships: remoteFriendships ?? prev.friendships,
-          messages: remoteMessages ?? prev.messages,
+          // Amitiés et messages : FUSION, pas remplacement (rapport v5,
+          // n°1) — le remplacement pur effaçait à la reconnexion les
+          // échanges avec les membres de démonstration (locaux par nature)
+          // et les éléments pas encore confirmés par le serveur. Même
+          // règle que refreshSocialData.
+          friendships: remoteFriendships
+            ? [
+                ...prev.friendships.filter(
+                  (f) =>
+                    !isUuid(f.id) &&
+                    !remoteFriendships.some((rf) => rf.memberId === f.memberId)
+                ),
+                ...remoteFriendships,
+              ]
+            : prev.friendships,
+          messages: remoteMessages
+            ? [
+                ...remoteMessages,
+                ...prev.messages.filter(
+                  (m) =>
+                    !isUuid(m.id) &&
+                    !remoteMessages.some(
+                      (rm) => rm.memberId === m.memberId && rm.content === m.content
+                    )
+                ),
+              ]
+            : prev.messages,
           // Brouillon du questionnaire : on garde la version la plus
           // récente entre le serveur et le cache propre à ce compte —
           // la reprise doit fonctionner même après un changement
@@ -953,7 +1013,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setTimeout(() => {
       const latest = stateRef.current.user;
       if (latest && latest.id === uid && remoteReadyRef.current === uid) {
-        void syncRemoteGamification({ ...latest });
+        void syncRemoteGamification({ ...latest }).then((mergedXp) => {
+          // La synchronisation relit le serveur et ne retient que le
+          // maximum : si l'état local était périmé (onglet ancien), on
+          // réaligne l'affichage sur la valeur serveur retenue.
+          if (mergedXp !== null) {
+            setState((prev) =>
+              prev.user && prev.user.id === uid && prev.user.xp !== mergedXp
+                ? { ...prev, user: { ...prev.user, xp: mergedXp } }
+                : prev
+            );
+          }
+        });
       }
     }, 0);
   };
@@ -1183,8 +1254,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         content: content.trim(),
         topicTag,
         imageUrl: withImage || undefined,
-        likesCount: 1,
-        likedByMe: true,
+        // Une publication naît à 0 soutien, non soutenue par son auteur
+        // (rapport v5, m18) : avant, le post optimiste affichait « 1
+        // Soutien » puis la ligne serveur le ramenait à 0 — d'où des
+        // compteurs différents d'un compte à l'autre. Le soutien est
+        // désormais un geste explicite, persisté (voir toggleLikePost).
+        likesCount: 0,
+        likedByMe: false,
         createdAt: 'À l’instant',
       };
 
@@ -1276,6 +1352,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         };
       }),
     }));
+    // Persistance du soutien (rapport v5, n°1) : la liste de MES soutiens
+    // est enregistrée dans mon profil serveur et relue à la connexion —
+    // le soutien survit donc à la déconnexion/reconnexion. Seules les
+    // publications distantes (UUID) sont concernées ; les publications de
+    // démonstration restent locales par nature.
+    const uid = authUserIdRef.current;
+    if (uid && isUuid(postId)) {
+      const currentPost = stateRef.current.posts.find((p) => p.id === postId);
+      const nowLiked = currentPost
+        ? !currentPost.likedByMe
+        : !likedPostIdsRef.current.has(postId);
+      if (nowLiked) {
+        likedPostIdsRef.current.add(postId);
+      } else {
+        likedPostIdsRef.current.delete(postId);
+      }
+      void saveRemoteLikedPostIds(uid, Array.from(likedPostIdsRef.current));
+    }
   };
 
   const reportPost = (postId: string, reason: string) => {
@@ -1451,6 +1545,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const uid = authUserIdRef.current;
     if (uid && isUuid(memberId)) {
       void blockRemoteMember(uid, memberId);
+    } else if (uid) {
+      // Membre de démonstration (identifiant non-UUID) : la table
+      // user_blocks ne peut pas le référencer — le blocage est persisté
+      // dans le profil serveur pour survivre à la reconnexion (v5, n°1).
+      // (stateRef reflète encore l'état d'avant ce blocage : on ajoute
+      // explicitement l'identifiant visé.)
+      const seedIds = (stateRef.current.user?.blockedUserIds || []).filter(
+        (id) => !isUuid(id)
+      );
+      void saveRemoteBlockedSeedIds(uid, [...seedIds, memberId]);
     }
   };
 
@@ -1468,6 +1572,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const uid = authUserIdRef.current;
     if (uid && isUuid(memberId)) {
       void unblockRemoteMember(uid, memberId);
+    } else if (uid) {
+      // Déblocage d'un membre de démonstration : même persistance que le
+      // blocage (stateRef reflète encore l'état d'avant ce déblocage : on
+      // retire explicitement l'identifiant visé).
+      const seedIds = (stateRef.current.user?.blockedUserIds || []).filter(
+        (id) => !isUuid(id) && id !== memberId
+      );
+      void saveRemoteBlockedSeedIds(uid, seedIds);
     }
   };
 
@@ -1539,7 +1651,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const fetchOwnPosts: AppContextValue['fetchOwnPosts'] = async () => {
     const uid = authUserIdRef.current;
     if (uid) {
-      const remote = await fetchRemoteOwnPosts(uid);
+      const remote = await fetchRemoteOwnPosts(uid, Array.from(likedPostIdsRef.current));
       if (remote) return remote;
     }
     const me = stateRef.current.user;

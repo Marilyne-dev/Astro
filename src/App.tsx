@@ -46,6 +46,15 @@ const ProfilePrivacyPage = lazy(() =>
 const PricingPage = lazy(() =>
   import('./pages/PricingPage').then((m) => ({ default: m.PricingPage }))
 );
+const MentionsLegalesPage = lazy(() =>
+  import('./pages/LegalPages').then((m) => ({ default: m.MentionsLegalesPage }))
+);
+const CguPage = lazy(() =>
+  import('./pages/LegalPages').then((m) => ({ default: m.CguPage }))
+);
+const ConfidentialitePage = lazy(() =>
+  import('./pages/LegalPages').then((m) => ({ default: m.ConfidentialitePage }))
+);
 
 const PageLoadingFallback: React.FC = () => (
   <div
@@ -78,7 +87,15 @@ const AppRouter: React.FC = () => {
       } catch { /* stockage indisponible */ }
       window.history.replaceState({}, '', window.location.pathname);
       navigate('tarifs');
+      return;
     }
+    // Pages légales accessibles par URL directe (liens externes, moteurs
+    // de recherche) : /mentions-legales, /cgu, /confidentialite servent
+    // l'application (réécriture Vercel) et ouvrent la bonne page.
+    const path = window.location.pathname.replace(/\/+$/, '');
+    if (path === '/mentions-legales') navigate('mentions-legales');
+    else if (path === '/cgu') navigate('cgu');
+    else if (path === '/confidentialite') navigate('confidentialite');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -112,6 +129,9 @@ const AppRouter: React.FC = () => {
           {route === 'rencontres' && <MatchesAndMessagesPage />}
           {route === 'tarifs' && <PricingPage />}
           {route === 'profil' && <ProfilePrivacyPage />}
+          {route === 'mentions-legales' && <MentionsLegalesPage />}
+          {route === 'cgu' && <CguPage />}
+          {route === 'confidentialite' && <ConfidentialitePage />}
         </Suspense>
       </WorkspaceLayout>
       <SupportGate />

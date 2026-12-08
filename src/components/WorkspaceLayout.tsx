@@ -83,6 +83,9 @@ const ROUTE_TITLES: Record<AppRoute, string> = {
   rencontres: 'Affinités & Messagerie',
   tarifs: 'Aider l\'application',
   profil: 'Profil & Confidentialité',
+  'mentions-legales': 'Mentions légales',
+  cgu: 'Conditions d’utilisation',
+  confidentialite: 'Politique de confidentialité',
 };
 
 const MOBILE_BOTTOM_TABS: {
@@ -441,6 +444,24 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
             </motion.div>
           </AnimatePresence>
         </main>
+
+        {/* Pied de page légal (liens aussi présents sur l'accueil et à l'inscription) */}
+        <footer className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-24 sm:px-6 lg:pb-8">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-amber-200/70 pt-4 text-xs font-medium text-slate-600">
+            <span>ASTROLIA — découverte de soi, astrologie &amp; communautés</span>
+            <span className="ml-auto flex flex-wrap gap-x-4 gap-y-1">
+              <button type="button" onClick={() => handleNav('mentions-legales')} className="hover:text-indigo-700">
+                Mentions légales
+              </button>
+              <button type="button" onClick={() => handleNav('cgu')} className="hover:text-indigo-700">
+                Conditions d’utilisation
+              </button>
+              <button type="button" onClick={() => handleNav('confidentialite')} className="hover:text-indigo-700">
+                Politique de confidentialité
+              </button>
+            </span>
+          </div>
+        </footer>
 
         {/* Mobile Thumb-Zone Bottom Tab Bar (56px height; 50px + 56px = 106px <= 15% of 812px/844px viewport) */}
         <nav

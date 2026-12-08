@@ -95,6 +95,19 @@ export function mapProfileRow(
   extras?: { joinedCommunityIds?: string[]; blockedUserIds?: string[] }
 ): UserProfile {
   const birthDate = row.birth_date || '2000-01-01';
+  // Détails de naissance (heure, lieu, coordonnées) : la base n'a pas de
+  // colonnes dédiées — ils sont conservés dans privacy_settings
+  // (clé « birth_details »), écrits par updateRemoteProfile et relus ici.
+  // Avant ce correctif (rapport v5, n°4), ils ne vivaient que dans le cache
+  // local du navigateur : perdus au moindre changement d'appareil/onglet,
+  // et jamais reportés dans le profil public.
+  const birthDetails = (row.privacy_settings?.birth_details || null) as {
+    time?: string;
+    place_name?: string;
+    latitude?: number;
+    longitude?: number;
+    utc_offset_minutes?: number;
+  } | null;
   return {
     id: row.id,
     email: row.email,
@@ -105,6 +118,16 @@ export function mapProfileRow(
     // date de naissance (la colonne zodiac_sign peut être restée figée sur
     // une valeur par défaut, ex. inscription Google sans date fournie).
     zodiacSign: getZodiacSign(birthDate),
+    birthTime: birthDetails?.time || undefined,
+    birthPlaceName: birthDetails?.place_name || undefined,
+    birthLatitude:
+      typeof birthDetails?.latitude === 'number' ? birthDetails.latitude : undefined,
+    birthLongitude:
+      typeof birthDetails?.longitude === 'number' ? birthDetails.longitude : undefined,
+    birthUtcOffsetMinutes:
+      typeof birthDetails?.utc_offset_minutes === 'number'
+        ? birthDetails.utc_offset_minutes
+        : undefined,
     city: row.city || '',
     bio: row.bio || '',
     relationshipGoal:
@@ -216,7 +239,25 @@ export async function updateRemoteProfile(user: UserProfile): Promise<boolean> {
         bio: user.bio,
         relationship_goal: user.relationshipGoal,
         interests: user.interests,
-        privacy_settings: { ...existingPrivacy, ...privacyToRow(user.privacy) },
+        privacy_settings: {
+          ...existingPrivacy,
+          ...privacyToRow(user.privacy),
+          // Heure et lieu de naissance : reportés dans le profil serveur
+          // (rapport v5, n°4). Sans colonnes dédiées en base, ils vivent
+          // dans privacy_settings — fusionnés ici sans écraser les autres
+          // clés internes, et relus par mapProfileRow à chaque chargement.
+          ...(user.birthTime || user.birthPlaceName
+            ? {
+                birth_details: {
+                  time: user.birthTime || '',
+                  place_name: user.birthPlaceName || '',
+                  latitude: user.birthLatitude ?? null,
+                  longitude: user.birthLongitude ?? null,
+                  utc_offset_minutes: user.birthUtcOffsetMinutes ?? null,
+                },
+              }
+            : {}),
+        },
       })
       .eq('id', user.id);
     if (error) throw error;
@@ -308,6 +349,71 @@ export async function saveRemoteQuestionnaireDraft(
   }
 }
 
+/* ── Soutiens (likes) et blocages de membres de démonstration ──────────────
+ * Correctif rapport v5, n°1 : les soutiens et certains blocages n'étaient
+ * conservés que dans l'état local du navigateur — perdus à la reconnexion.
+ * La base ne permet pas mieux sans nouvelle table ni policy (aucune policy
+ * UPDATE sur community_posts : likes_count n'est pas modifiable par les
+ * clients ; user_blocks.blocked_id est une clé étrangère UUID, donc les
+ * membres de démonstration, aux identifiants non-UUID, n'y tiennent pas).
+ * On conserve donc, dans profiles.privacy_settings (même mécanisme que le
+ * brouillon du questionnaire) :
+ * - « liked_post_ids » : les publications que CE compte soutient — le
+ *   compteur affiché = compteur serveur + mon soutien ;
+ * - « blocked_seed_ids » : les blocages visant des membres de démonstration.
+ * Le serveur reste la source de vérité : ces listes sont relues à chaque
+ * connexion et réécrites à chaque changement. */
+
+const LIKED_POST_IDS_KEY = 'liked_post_ids';
+const BLOCKED_SEED_IDS_KEY = 'blocked_seed_ids';
+
+function stringArray(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+}
+
+export async function fetchRemotePrivacyExtras(
+  userId: string
+): Promise<{ likedPostIds: string[]; blockedSeedIds: string[] }> {
+  if (!supabase || !isUuid(userId)) return { likedPostIds: [], blockedSeedIds: [] };
+  try {
+    const settings = await readPrivacySettings(userId);
+    return {
+      likedPostIds: stringArray(settings[LIKED_POST_IDS_KEY]),
+      blockedSeedIds: stringArray(settings[BLOCKED_SEED_IDS_KEY]),
+    };
+  } catch (e) {
+    warn('fetchRemotePrivacyExtras', e);
+    return { likedPostIds: [], blockedSeedIds: [] };
+  }
+}
+
+async function saveRemotePrivacyIdList(
+  userId: string,
+  key: string,
+  ids: string[]
+): Promise<void> {
+  if (!supabase || !isUuid(userId)) return;
+  try {
+    const current = await readPrivacySettings(userId);
+    const next = { ...current, [key]: Array.from(new Set(ids)) };
+    const { error } = await supabase
+      .from('profiles')
+      .update({ privacy_settings: next })
+      .eq('id', userId);
+    if (error) throw error;
+  } catch (e) {
+    warn(`saveRemotePrivacyIdList.${key}`, e);
+  }
+}
+
+export async function saveRemoteLikedPostIds(userId: string, ids: string[]): Promise<void> {
+  await saveRemotePrivacyIdList(userId, LIKED_POST_IDS_KEY, ids);
+}
+
+export async function saveRemoteBlockedSeedIds(userId: string, ids: string[]): Promise<void> {
+  await saveRemotePrivacyIdList(userId, BLOCKED_SEED_IDS_KEY, ids);
+}
+
 /** Lit uniquement les codes de badges enregistrés en base (aucune écriture). */
 export async function fetchRemoteBadgeCodes(userId: string): Promise<string[] | null> {  if (!supabase || !isUuid(userId)) return null;
   try {
@@ -323,15 +429,33 @@ export async function fetchRemoteBadgeCodes(userId: string): Promise<string[] | 
   }
 }
 
-/** Synchronise XP, niveau et badges (best effort — badges soumis au catalogue SQL). */
-export async function syncRemoteGamification(user: UserProfile): Promise<void> {
-  if (!supabase || !isUuid(user.id)) return;
+/**
+ * Synchronise XP, niveau et badges.
+ *
+ * XP MONOTONE (correctif rapport v5, n°1 : l'XP chutait de 670 à 60 après
+ * reconnexion) : avant d'écrire, on RELIT la valeur serveur et on écrit le
+ * maximum des deux. Un onglet ou un état local périmé ne peut donc plus
+ * jamais écraser une progression déjà enregistrée — le serveur reste la
+ * seule source de vérité, et l'XP ne peut que progresser. L'erreur de
+ * l'UPDATE est aussi vérifiée (avant, un échec passait en silence).
+ */
+export async function syncRemoteGamification(user: UserProfile): Promise<number | null> {
+  if (!supabase || !isUuid(user.id)) return null;
+  let mergedXp: number | null = null;
   try {
-    const { level } = computeGamificationLevel(user.xp);
-    await supabase
+    const { data: current } = await supabase
       .from('profiles')
-      .update({ xp_points: user.xp, level })
+      .select('xp_points')
+      .eq('id', user.id)
+      .maybeSingle();
+    const serverXp = (current?.xp_points as number | null) ?? 0;
+    mergedXp = Math.max(serverXp, user.xp);
+    const { level } = computeGamificationLevel(mergedXp);
+    const { error } = await supabase
+      .from('profiles')
+      .update({ xp_points: mergedXp, level })
       .eq('id', user.id);
+    if (error) throw error;
   } catch (e) {
     warn('syncRemoteGamification.xp', e);
   }
@@ -362,6 +486,7 @@ export async function syncRemoteGamification(user: UserProfile): Promise<void> {
   } catch {
     // Lecture des badges optionnelle.
   }
+  return mergedXp;
 }
 
 /* ── Historique des résultats ──────────────────────────────────────────── */
@@ -462,6 +587,16 @@ export async function fetchRemoteHistories(userId: string): Promise<RemoteHistor
       astroChecks: (astro.data || []).map((r) => {
         const summary = String(r.dynamic_summary || '');
         const [title, ...rest] = summary.split(' — ');
+        const explanationRaw = rest.join(' — ');
+        // Le score d'amitié est stocké dans le résumé (« (Amitié : N %) »,
+        // voir insertRemoteAstroCheck) : on le relit au lieu de recopier
+        // le score d'amour sur les deux lignes (rapport v5, n°5 — avant,
+        // l'historique affichait Amour = Amitié = harmony_score).
+        const friendshipMatch = explanationRaw.match(/\(Amitié\s*:\s*(\d+)\s*%\)/);
+        const friendshipScore = friendshipMatch
+          ? Number(friendshipMatch[1])
+          : (r.harmony_score as number);
+        const explanation = explanationRaw.replace(/\s*\(Amitié\s*:\s*\d+\s*%\)\s*$/, '');
         return {
           id: r.id,
           createdAt: r.created_at,
@@ -469,9 +604,9 @@ export async function fetchRemoteHistories(userId: string): Promise<RemoteHistor
           partnerBirthDate: r.partner_birth_date,
           partnerSign: r.partner_sign as ZodiacSignName,
           romanticScore: r.harmony_score,
-          friendshipScore: r.harmony_score,
+          friendshipScore,
           dynamicTitle: title || 'Dynamique astrale',
-          explanation: rest.join(' — '),
+          explanation,
           synergies: [],
           watchouts: [],
         };
@@ -755,37 +890,51 @@ interface PostRow {
   created_at: string;
 }
 
-async function mapPostRows(rows: PostRow[]): Promise<CommunityPost[]> {
+async function mapPostRows(
+  rows: PostRow[],
+  likedPostIds?: Set<string>
+): Promise<CommunityPost[]> {
   const authorIds = Array.from(new Set(rows.map((r) => r.author_id as string)));
   const authors = new Map<string, { name: string; sign: ZodiacSignName }>();
   if (authorIds.length > 0 && supabase) {
     const { data: profiles } = await supabase
       .from('profiles')
-      .select('id, first_name, zodiac_sign')
+      .select('id, first_name, birth_date')
       .in('id', authorIds);
     (profiles || []).forEach((p) =>
       authors.set(p.id, {
         name: p.first_name,
-        sign: (p.zodiac_sign as ZodiacSignName) || 'Gémeaux',
+        // Signe recalculé depuis la date de naissance (source de vérité),
+        // pas la colonne zodiac_sign qui peut être périmée.
+        sign: p.birth_date ? getZodiacSign(p.birth_date as string) : 'Gémeaux',
       })
     );
   }
-  return rows.map((r) => ({
-    id: r.id,
-    communityId: r.community_id,
-    authorId: r.author_id,
-    authorName: authors.get(r.author_id)?.name || 'Membre ASTROLIA',
-    authorSign: authors.get(r.author_id)?.sign || 'Gémeaux',
-    content: r.content,
-    topicTag: r.topic_tag || 'Partage',
-    imageUrl: r.image_url || undefined,
-    likesCount: r.likes_count || 0,
-    likedByMe: false,
-    createdAt: formatPostDate(r.created_at),
-  }));
+  return rows.map((r) => {
+    const likedByMe = likedPostIds?.has(r.id) ?? false;
+    return {
+      id: r.id,
+      communityId: r.community_id,
+      authorId: r.author_id,
+      authorName: authors.get(r.author_id)?.name || 'Membre ASTROLIA',
+      authorSign: authors.get(r.author_id)?.sign || 'Gémeaux',
+      content: r.content,
+      topicTag: r.topic_tag || 'Partage',
+      imageUrl: r.image_url || undefined,
+      // Le compteur serveur ne peut pas être incrémenté par les clients
+      // (aucune policy UPDATE) : on ajoute MON soutien, persisté dans mon
+      // profil, pour que le total affiché reste vrai et stable pour moi.
+      likesCount: (r.likes_count || 0) + (likedByMe ? 1 : 0),
+      likedByMe,
+      createdAt: formatPostDate(r.created_at),
+    };
+  });
 }
 
-export async function fetchRemotePosts(communityIds: string[]): Promise<CommunityPost[] | null> {
+export async function fetchRemotePosts(
+  communityIds: string[],
+  likedPostIds?: string[]
+): Promise<CommunityPost[] | null> {
   if (!supabase || communityIds.length === 0) return [];
   try {
     const { data, error } = await supabase
@@ -795,7 +944,7 @@ export async function fetchRemotePosts(communityIds: string[]): Promise<Communit
       .order('created_at', { ascending: false })
       .limit(120);
     if (error) throw error;
-    return mapPostRows((data || []) as PostRow[]);
+    return mapPostRows((data || []) as PostRow[], likedPostIds ? new Set(likedPostIds) : undefined);
   } catch (e) {
     warn('fetchRemotePosts', e);
     return null;
@@ -807,7 +956,10 @@ export async function fetchRemotePosts(communityIds: string[]): Promise<Communit
  * source de la section « Mes publications » du profil (comme sur
  * Facebook : on retrouve sur son profil tout ce qu’on a posté).
  */
-export async function fetchRemoteOwnPosts(userId: string): Promise<CommunityPost[] | null> {
+export async function fetchRemoteOwnPosts(
+  userId: string,
+  likedPostIds?: string[]
+): Promise<CommunityPost[] | null> {
   if (!supabase || !isUuid(userId)) return null;
   try {
     const { data, error } = await supabase
@@ -817,7 +969,7 @@ export async function fetchRemoteOwnPosts(userId: string): Promise<CommunityPost
       .order('created_at', { ascending: false })
       .limit(100);
     if (error) throw error;
-    return mapPostRows((data || []) as PostRow[]);
+    return mapPostRows((data || []) as PostRow[], likedPostIds ? new Set(likedPostIds) : undefined);
   } catch (e) {
     warn('fetchRemoteOwnPosts', e);
     return null;

@@ -342,7 +342,7 @@ export const ProfilePrivacyPage: React.FC = () => {
         <div className="flex items-center gap-2.5">
           <Shield className="h-5 w-5 shrink-0 text-indigo-700" aria-hidden="true" />
           <h2 className="font-editorial text-lg font-semibold text-slate-900 sm:text-xl">
-            Confidentialité &amp; Visibilité Publique / Privée (Synchronisé RLS Supabase)
+            Confidentialité &amp; Visibilité Publique / Privée (appliqués immédiatement)
           </h2>
         </div>
 
@@ -371,7 +371,7 @@ export const ProfilePrivacyPage: React.FC = () => {
             {
               key: 'showTestResults' as const,
               title: 'Partager mes pourcentages de traits de personnalité',
-              desc: 'Contrôle la policy RLS sur la table public.personality_assessments.',
+              desc: 'Si désactivé, les autres membres ne voient plus vos pourcentages de traits sur votre profil public.',
             },
           ].map((item) => {
             const active = user.privacy[item.key];
@@ -418,7 +418,7 @@ export const ProfilePrivacyPage: React.FC = () => {
                 Autorisation des messages privés
               </p>
               <p className="text-xs text-slate-500">
-                Appliqué côté base de données par la policy RLS sur public.private_messages.
+                Ce réglage est appliqué immédiatement à toutes vos conversations.
               </p>
             </div>
             <select

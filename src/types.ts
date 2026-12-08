@@ -260,7 +260,10 @@ export type AppRoute =
   | 'communautes'
   | 'rencontres'
   | 'tarifs'
-  | 'profil';
+  | 'profil'
+  | 'mentions-legales'
+  | 'cgu'
+  | 'confidentialite';
 
 /* ── Thème natal complet (Phase 2) ─────────────────────────────────────── */
 

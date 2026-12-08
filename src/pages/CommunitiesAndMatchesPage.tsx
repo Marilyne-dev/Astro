@@ -106,6 +106,10 @@ export const CommunitiesPage: React.FC = () => {
   const [topicTag, setTopicTag] = useState('Expérience personnelle');
   const [attachPhoto, setAttachPhoto] = useState(false);
   const [moderationNotice, setModerationNotice] = useState('');
+  // Panneau de signalement : publication visée + motif choisi (rien n'est
+  // envoyé tant que l'utilisatrice n'a pas confirmé).
+  const [reportTargetId, setReportTargetId] = useState<string | null>(null);
+  const [reportReason, setReportReason] = useState('Contenu inapproprié');
 
   const allDisplayCommunities = (() => {
     if (!astroCommunity) return communities;
@@ -118,9 +122,11 @@ export const CommunitiesPage: React.FC = () => {
 
   const isMember = user ? user.joinedCommunityIds.includes(activeCommunity.id) : false;
 
-  const filteredPosts = posts.filter(
-    (p) => p.communityId === activeCommunity.id && !p.isReported
-  );
+  // Signalement (correctif rapport v5, n°3) : un signalement NE supprime
+  // PLUS la publication et ne la masque plus — il est enregistré pour
+  // examen par la modération, après choix d'un motif et confirmation.
+  // La publication reste en place, visible de tous, pendant l'examen.
+  const filteredPosts = posts.filter((p) => p.communityId === activeCommunity.id);
 
   const handlePublish = (e: React.FormEvent) => {
     e.preventDefault();
@@ -154,11 +160,20 @@ export const CommunitiesPage: React.FC = () => {
       setTimeout(() => setModerationNotice(''), 5000);
       return;
     }
-    reportPost(postId, 'Signalement communautaire');
+    // Ouvre le panneau de confirmation (motif + validation explicite) :
+    // aucun signalement n'est envoyé à ce stade.
+    setReportReason('Contenu inapproprié');
+    setReportTargetId(postId);
+  };
+
+  const confirmReportPost = () => {
+    if (!reportTargetId) return;
+    reportPost(reportTargetId, reportReason);
+    setReportTargetId(null);
     setModerationNotice(
-      'Publication masquée de votre fil et transmise à l’équipe de modération bienveillante.'
+      'Signalement enregistré pour examen par l’équipe de modération. La publication reste en place pendant la vérification — elle n’est pas supprimée.'
     );
-    setTimeout(() => setModerationNotice(''), 4000);
+    setTimeout(() => setModerationNotice(''), 6000);
   };
 
   return (
@@ -200,7 +215,10 @@ export const CommunitiesPage: React.FC = () => {
                 </div>
                 <div className="p-5">
                   <p className="text-xs font-semibold text-rose-700">
-                    Votre Signe Natal · {astroCommunity.memberCount} membres
+                    Votre Signe Natal
+                    {astroCommunity.memberCount > 0
+                      ? ` · ${astroCommunity.memberCount} membres`
+                      : ''}
                   </p>
                   <h2 className="mt-1 font-editorial text-lg font-semibold text-slate-900">
                     {astroCommunity.name}
@@ -246,7 +264,13 @@ export const CommunitiesPage: React.FC = () => {
                       idx === 0 ? 'text-emerald-700' : 'text-indigo-700'
                     }`}
                   >
-                    Recommandé · <span className="tabular-nums">{comm.memberCount}</span> membres
+                    Recommandé
+                    {comm.memberCount > 0 ? (
+                      <>
+                        {' · '}
+                        <span className="tabular-nums">{comm.memberCount}</span> membres
+                      </>
+                    ) : null}
                   </p>
                   <h2 className="mt-1 font-editorial text-lg font-semibold text-slate-900">
                     {comm.name}
@@ -386,6 +410,69 @@ export const CommunitiesPage: React.FC = () => {
             )}
           </AnimatePresence>
 
+          {/* Panneau de signalement : motif + confirmation explicite.
+              La publication signalée RESTE en place pendant l'examen. */}
+          <AnimatePresence>
+            {reportTargetId && (
+              <motion.div
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                role="dialog"
+                aria-label="Signaler une publication"
+                className="rounded-xl border border-rose-300/60 bg-rose-400/10 px-4 py-4"
+              >
+                <p className="text-sm font-semibold text-slate-900">
+                  Signaler cette publication
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  Choisissez un motif, puis confirmez. Le signalement est transmis à
+                  l’équipe de modération pour examen : la publication reste visible
+                  pendant la vérification et n’est pas supprimée automatiquement.
+                </p>
+                <div className="mt-3 flex flex-col gap-2">
+                  {[
+                    'Contenu inapproprié',
+                    'Spam ou publicité',
+                    'Harcèlement ou propos haineux',
+                    'Autre motif',
+                  ].map((reason) => (
+                    <label
+                      key={reason}
+                      className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700"
+                    >
+                      <input
+                        type="radio"
+                        name="report-reason"
+                        value={reason}
+                        checked={reportReason === reason}
+                        onChange={() => setReportReason(reason)}
+                        className="h-4 w-4 accent-rose-700"
+                      />
+                      <span>{reason}</span>
+                    </label>
+                  ))}
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={confirmReportPost}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800"
+                  >
+                    Confirmer le signalement
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReportTargetId(null)}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-900/15 bg-white/80 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-white"
+                  >
+                    Annuler
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           {/* Formulaire de publication coloré */}
           <form
             onSubmit={handlePublish}
@@ -474,18 +561,32 @@ export const CommunitiesPage: React.FC = () => {
                         </div>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => handleReportPost(post.id)}
-                        aria-label={`Signaler le message de ${post.authorName}`}
-                        className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-red-300 transition-colors"
-                      >
-                        <Flag className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Signaler</span>
-                      </button>
+                      {user && post.authorId === user.id ? null : post.isReported ? (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-rose-700">
+                          <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Signalé · en cours d’examen</span>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleReportPost(post.id)}
+                          aria-label={`Signaler le message de ${post.authorName}`}
+                          className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-red-300 transition-colors"
+                        >
+                          <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Signaler</span>
+                        </button>
+                      )}
                     </div>
 
                     <p className="mt-4 text-sm leading-relaxed text-slate-700">{post.content}</p>
+
+                    {post.isReported && (
+                      <p className="mt-3 rounded-lg border border-rose-300/50 bg-rose-400/10 px-3 py-2 text-xs text-rose-800">
+                        Vous avez signalé cette publication : elle reste en place pendant
+                        son examen par l’équipe de modération.
+                      </p>
+                    )}
 
                     {post.imageUrl && (
                       <div className="mt-4 overflow-hidden rounded-xl border border-slate-900/10">

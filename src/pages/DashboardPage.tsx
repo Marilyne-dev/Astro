@@ -21,6 +21,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import type { Community } from '../types';
 import { IMAGES, ZODIAC_DETAILS } from '../data/catalog';
 import {
   BADGE_CATALOG,
@@ -95,6 +96,7 @@ export const DashboardPage: React.FC = () => {
     notifications,
     markNotificationsRead,
     joinCommunity,
+    communities,
   } = useApp();
 
   const [shareCopied, setShareCopied] = useState(false);
@@ -164,10 +166,25 @@ export const DashboardPage: React.FC = () => {
 
   const signDetail = ZODIAC_DETAILS[user.zodiacSign];
   const gamif = computeGamificationLevel(user.xp);
-  const { astroCommunity, thematicCommunities } = getSuggestedCommunities(
-    user.zodiacSign,
-    latestTraits
-  );
+  const suggestions = getSuggestedCommunities(user.zodiacSign, latestTraits);
+  // Compteurs réels (rapport v5, P1) : les suggestions du catalogue
+  // affichaient des nombres de membres inventés (240, 342, 512…) qui
+  // contredisaient la page Communautés. On résout chaque suggestion vers
+  // la vraie communauté (même slug) de la liste du contexte — pour un
+  // compte connecté, ce sont les communautés serveur et leurs VRAIS
+  // compteurs ; à défaut, aucun compteur n'est affiché.
+  const resolveReal = (candidate?: Community): Community | undefined =>
+    candidate
+      ? communities.find((c) => c.slug === candidate.slug) ?? candidate
+      : undefined;
+  const astroCommunity = resolveReal(suggestions.astroCommunity);
+  const thematicCommunities = suggestions.thematicCommunities.map((c) => {
+    const real = communities.find((rc) => rc.slug === c.slug);
+    return { suggestion: c, real };
+  });
+  const astroAlreadyMember = astroCommunity
+    ? user.joinedCommunityIds.includes(astroCommunity.id)
+    : false;
   const resources = getPersonalizedResourcesForTraits(latestTraits).slice(0, 4);
   const latestPersonality = personalityHistory[0];
 
@@ -306,13 +323,20 @@ export const DashboardPage: React.FC = () => {
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={() => {
-                      joinCommunity(astroCommunity);
+                      // Déjà membre : on ouvre simplement la communauté —
+                      // le bouton ne propose plus de « rejoindre » une
+                      // communauté déjà rejointe (rapport v5, M16), et on
+                      // rejoint la VRAIE communauté (résolue), pas l'objet
+                      // du catalogue.
+                      if (!astroAlreadyMember) joinCommunity(astroCommunity);
                       markNotificationsRead();
                       navigate('communautes');
                     }}
                     className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-gradient-to-r from-indigo-900 to-rose-800 px-4 py-2 text-xs font-semibold text-white hover:opacity-95 transition-opacity whitespace-nowrap sm:flex-none"
                   >
-                    Rejoindre ma communauté {user.zodiacSign}
+                    {astroAlreadyMember
+                      ? `Ouvrir ma communauté ${user.zodiacSign}`
+                      : `Rejoindre ma communauté ${user.zodiacSign}`}
                   </motion.button>
                 )}
                 <motion.button
@@ -765,7 +789,7 @@ export const DashboardPage: React.FC = () => {
                 </div>
               </motion.div>
             )}
-            {thematicCommunities.slice(0, 2).map((comm) => (
+            {thematicCommunities.slice(0, 2).map(({ suggestion: comm, real }) => (
               <motion.div
                 key={comm.id}
                 whileHover={{ y: -2, transition: { duration: 0.16, ease: EDITORIAL_EASE } }}
@@ -780,7 +804,14 @@ export const DashboardPage: React.FC = () => {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-[11px] text-slate-500">
-                    Affinité · <span className="tabular-nums">{comm.memberCount}</span> membres
+                    Affinité
+                    {real ? (
+                      <>
+                        {' · '}
+                        <span className="tabular-nums">{real.memberCount}</span> membre
+                        {real.memberCount > 1 ? 's' : ''}
+                      </>
+                    ) : null}
                   </p>
                   <p className="truncate text-sm font-semibold text-slate-900">{comm.name}</p>
                   <button

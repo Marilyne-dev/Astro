@@ -257,6 +257,7 @@ DECLARE
   v_first_name TEXT;
   v_sign TEXT;
   v_comm_id UUID;
+  v_comm_name TEXT;
 BEGIN
   v_first_name := COALESCE(NEW.raw_user_meta_data->>'first_name', split_part(NEW.email, '@', 1));
   v_birth_date := COALESCE((NEW.raw_user_meta_data->>'birth_date')::DATE, '2000-01-01'::DATE);
@@ -266,17 +267,33 @@ BEGIN
   VALUES (NEW.id, NEW.email, v_first_name, v_birth_date, v_sign);
 
   -- Recherche de la communauté dédiée au signe astrologique de l'utilisateur
-  SELECT id INTO v_comm_id
+  SELECT id, name INTO v_comm_id, v_comm_name
   FROM public.communities
   WHERE category = 'astrology' AND zodiac_filter = v_sign
   LIMIT 1;
 
-  -- Notification d'invitation automatique vers la communauté de son signe
+  -- Notification d'invitation automatique vers la communauté de son signe.
+  -- Le nom collectif est accordé correctement (« Communauté des Vierges »,
+  -- pas « des Vierge ») : on reprend le nom réel de la communauté quand
+  -- elle existe, sinon un pluriel explicite par signe.
   INSERT INTO public.notifications (user_id, title, body, action_link)
   VALUES (
     NEW.id,
     'Bienvenue dans la constellation ' || v_sign,
-    'Votre signe natal (' || v_sign || ') a été détecté. Rejoignez dès maintenant la Communauté des ' || v_sign || ' pour échanger avec vos pairs.',
+    'Votre signe natal (' || v_sign || ') a été détecté. Rejoignez dès maintenant la ' ||
+      COALESCE(v_comm_name, 'Communauté des ' || CASE v_sign
+        WHEN 'Bélier' THEN 'Béliers'
+        WHEN 'Taureau' THEN 'Taureaux'
+        WHEN 'Cancer' THEN 'Cancers'
+        WHEN 'Lion' THEN 'Lions'
+        WHEN 'Vierge' THEN 'Vierges'
+        WHEN 'Balance' THEN 'Balances'
+        WHEN 'Scorpion' THEN 'Scorpions'
+        WHEN 'Sagittaire' THEN 'Sagittaires'
+        WHEN 'Capricorne' THEN 'Capricornes'
+        WHEN 'Verseau' THEN 'Verseaux'
+        ELSE v_sign
+      END) || ' pour échanger avec vos pairs.',
     '/communautes'
   );
 

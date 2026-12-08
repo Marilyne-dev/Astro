@@ -384,6 +384,98 @@ export function evaluateQuoteChoices(selectedIds: string[]): QuoteReflectionResu
   };
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Compatibilité entre deux signes — fonction UNIQUE, PURE et SYMÉTRIQUE
+// (correction rapport v5, point n°5) : avant, la page Duo et la page
+// Rencontres utilisaient deux calculs différents ; celui des Rencontres
+// mélangeait les traits du dernier diagnostic (variables dans le temps) et
+// le Duo ajoutait une nuance tirée des JOURS de naissance — d'où des scores
+// différents selon la page, le compte et le moment, et asymétriques
+// (A voyait X %, B voyait Y %). Désormais les deux pages appellent cette
+// même fonction, qui ne dépend QUE de la paire de signes : mêmes entrées →
+// mêmes scores, dans les deux sens, à tout moment.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const SIGN_ORDER_LIST: ZodiacSignName[] = [
+  'Bélier',
+  'Taureau',
+  'Gémeaux',
+  'Cancer',
+  'Lion',
+  'Vierge',
+  'Balance',
+  'Scorpion',
+  'Sagittaire',
+  'Capricorne',
+  'Verseau',
+  'Poissons',
+];
+
+export function computeSignPairCompatibility(
+  signA: ZodiacSignName,
+  signB: ZodiacSignName
+): { romanticScore: number; friendshipScore: number; elementHarmony: string } {
+  const detailA = ZODIAC_DETAILS[signA];
+  const detailB = ZODIAC_DETAILS[signB];
+  const elementA = detailA.element;
+  const elementB = detailB.element;
+
+  let romanticBase: number;
+  let friendshipBase: number;
+  let elementHarmony: string;
+
+  // Affinité « naturelle » des fiches signes, prise dans les DEUX sens
+  // (fermeture symétrique) pour garantir l'égalité A→B = B→A.
+  const naturalMatch =
+    detailA.naturalMatches.includes(signB) || detailB.naturalMatches.includes(signA);
+
+  if (signA === signB) {
+    romanticBase = 88;
+    friendshipBase = 91;
+    elementHarmony = `Même signe (${signA}) : compréhension immédiate, valeurs et rythme de vie partagés — avec le risque de se renvoyer les mêmes angles morts.`;
+  } else if (naturalMatch) {
+    romanticBase = 90;
+    friendshipBase = 88;
+    elementHarmony = `Affinité naturelle reconnue entre ${signA} (${elementA}) et ${signB} (${elementB}) : les fiches des deux signes se désignent comme partenaires harmonieux.`;
+  } else if (elementA === elementB) {
+    romanticBase = 85;
+    friendshipBase = 87;
+    elementHarmony = `Même élément (${elementA}) : vous parlez la même langue intérieure, ce qui nourrit une complicité durable.`;
+  } else if (
+    (elementA === 'Feu' && elementB === 'Air') ||
+    (elementA === 'Air' && elementB === 'Feu')
+  ) {
+    romanticBase = 87;
+    friendshipBase = 84;
+    elementHarmony = `Duo Feu + Air : l'air attise le feu — enthousiasme, projets et conversations qui ne s'essoufflent pas.`;
+  } else if (
+    (elementA === 'Terre' && elementB === 'Eau') ||
+    (elementA === 'Eau' && elementB === 'Terre')
+  ) {
+    romanticBase = 86;
+    friendshipBase = 85;
+    elementHarmony = `Duo Terre + Eau : l'eau nourrit la terre — construction patiente, confiance et projets qui prennent racine.`;
+  } else {
+    romanticBase = 74;
+    friendshipBase = 77;
+    elementHarmony = `Éléments contrastés (${elementA} / ${elementB}) : une alliance qui demande des ajustements, mais qui peut devenir très complémentaire.`;
+  }
+
+  // Nuance déterministe calculée sur la PAIRE NON ORDONNÉE (somme des
+  // positions des deux signes) : identique dans les deux sens, stable dans
+  // le temps, et elle évite que toutes les paires d'une même catégorie
+  // affichent exactement le même score.
+  const idxA = SIGN_ORDER_LIST.indexOf(signA);
+  const idxB = SIGN_ORDER_LIST.indexOf(signB);
+  const nuance = (idxA + idxB) % 4; // 0 à 3
+
+  return {
+    romanticScore: Math.min(96, romanticBase + nuance),
+    friendshipScore: Math.min(97, friendshipBase + nuance),
+    elementHarmony,
+  };
+}
+
 export function computeAstroCompatibility(
   userBirthDate: string,
   partnerBirthDate: string,
@@ -394,26 +486,12 @@ export function computeAstroCompatibility(
   const uDetail = ZODIAC_DETAILS[userSign];
   const pDetail = ZODIAC_DETAILS[partnerSign];
 
-  let baseScore = 68;
-  if (uDetail.naturalMatches.includes(partnerSign)) {
-    baseScore = 89;
-  } else if (uDetail.element === pDetail.element) {
-    baseScore = 84;
-  } else if (
-    (uDetail.element === 'Feu' && pDetail.element === 'Air') ||
-    (uDetail.element === 'Air' && pDetail.element === 'Feu') ||
-    (uDetail.element === 'Terre' && pDetail.element === 'Eau') ||
-    (uDetail.element === 'Eau' && pDetail.element === 'Terre')
-  ) {
-    baseScore = 86;
-  } else {
-    baseScore = 73;
-  }
-
-  // Deterministic nuance from birth days
-  const dayOffset = ((Number(userBirthDate.slice(-2)) || 10) + (Number(partnerBirthDate.slice(-2)) || 12)) % 7;
-  const romanticScore = Math.min(97, baseScore + dayOffset);
-  const friendshipScore = Math.min(98, baseScore + ((dayOffset + 3) % 8));
+  // Scores : fonction unique de la paire de signes (voir ci-dessus) —
+  // déterministes, symétriques et identiques à ceux de la page Rencontres.
+  const { romanticScore, friendshipScore, elementHarmony } = computeSignPairCompatibility(
+    userSign,
+    partnerSign
+  );
 
   const elementPair = `${uDetail.element} & ${pDetail.element}`;
   const dynamicTitle =
@@ -423,8 +501,8 @@ export function computeAstroCompatibility(
 
   const explanation =
     romanticScore >= 85
-      ? `Entre ${userSign} (${uDetail.element}) et ${partnerSign} (${pDetail.element}), la circulation d’énergie est spontanée : vos rythmes se comprennent sans effort et nourrissent une complicité stimulante.`
-      : `L’alliance entre ${userSign} (${uDetail.element}) et ${partnerSign} (${pDetail.element}) repose sur l’enrichissement mutuel des différences : ce que l’un ne voit pas, l’autre l’éclaire avec justesse.`;
+      ? `Entre ${userSign} (${uDetail.element}) et ${partnerSign} (${pDetail.element}), la circulation d’énergie est spontanée : vos rythmes se comprennent sans effort et nourrissent une complicité stimulante. ${elementHarmony}`
+      : `L’alliance entre ${userSign} (${uDetail.element}) et ${partnerSign} (${pDetail.element}) repose sur l’enrichissement mutuel des différences : ce que l’un ne voit pas, l’autre l’éclaire avec justesse. ${elementHarmony}`;
 
   return {
     id: `astro-${Date.now()}`,
@@ -585,26 +663,22 @@ export function computeMemberCompatibility(
   const uDetail = ZODIAC_DETAILS[userSign];
   const cDetail = ZODIAC_DETAILS[candidate.zodiacSign];
 
-  let astroScore = 72;
-  if (uDetail.naturalMatches.includes(candidate.zodiacSign)) astroScore = 92;
-  else if (uDetail.element === cDetail.element) astroScore = 86;
-
-  const traitKeys = Object.keys(userTraits) as (keyof TraitScores)[];
-  const avgDiff =
-    traitKeys.reduce((acc, key) => acc + Math.abs(userTraits[key] - candidate.traits[key]), 0) /
-    traitKeys.length;
-  const traitHarmony = Math.max(60, Math.round(96 - avgDiff * 0.9));
+  // Scores : MÊME fonction que la page Duo (computeSignPairCompatibility) —
+  // ils ne dépendent que des deux signes. Les traits de personnalité ne
+  // modifient PLUS les scores : ils changeaient à chaque diagnostic et
+  // rendaient les pourcentages instables et asymétriques (rapport v5, n°5).
+  void userTraits;
+  const { romanticScore, friendshipScore } = computeSignPairCompatibility(
+    userSign,
+    candidate.zodiacSign
+  );
 
   const normalizedUserInterests = userInterests.map((i) => i.toLowerCase());
   const sharedInterests = candidate.interests.filter((ci) =>
     normalizedUserInterests.some((ui) => ci.toLowerCase().includes(ui) || ui.includes(ci.toLowerCase()))
   );
-  const interestBoost = Math.min(10, sharedInterests.length * 4);
 
-  const friendshipScore = Math.min(98, Math.round(traitHarmony * 0.55 + astroScore * 0.35 + 8 + interestBoost * 0.4));
-  const romanticScore = Math.min(98, Math.round(astroScore * 0.5 + traitHarmony * 0.4 + 8 + interestBoost * 0.4));
-
-  const reason = `Harmonie astrale ${userSign}–${candidate.zodiacSign} (${uDetail.element}/${cDetail.element}) renforcée par une proximité sur vos traits dominants et ${
+  const reason = `Harmonie astrale ${userSign}–${candidate.zodiacSign} (${uDetail.element}/${cDetail.element}), calculée à partir de vos deux signes — le même score des deux côtés — et ${
     sharedInterests.length > 0
       ? `un intérêt partagé pour ${sharedInterests.join(', ')}`
       : `une belle complémentarité avec son profil ${candidate.valueArchetype}`
@@ -618,6 +692,22 @@ export function computeMemberCompatibility(
   };
 }
 
+/** Nom collectif correct de chaque signe (« Communauté des Vierges », etc.). */
+export const SIGN_COMMUNITY_PLURALS: Record<ZodiacSignName, string> = {
+  Bélier: 'Béliers',
+  Taureau: 'Taureaux',
+  Gémeaux: 'Gémeaux',
+  Cancer: 'Cancers',
+  Lion: 'Lions',
+  Vierge: 'Vierges',
+  Balance: 'Balances',
+  Scorpion: 'Scorpions',
+  Sagittaire: 'Sagittaires',
+  Capricorne: 'Capricornes',
+  Verseau: 'Verseaux',
+  Poissons: 'Poissons',
+};
+
 export function getSuggestedCommunities(
   zodiacSign: ZodiacSignName,
   traits?: TraitScores
@@ -627,11 +717,14 @@ export function getSuggestedCommunities(
   ) || {
     id: `comm-astro-${zodiacSign.toLowerCase()}`,
     slug: `communaute-${zodiacSign.toLowerCase()}`,
-    name: `Communauté des ${zodiacSign}`,
+    name: `Communauté des ${SIGN_COMMUNITY_PLURALS[zodiacSign]}`,
     category: 'astrology',
     zodiacFilter: zodiacSign,
     description: `L’espace dédié aux natifs du signe ${zodiacSign} pour partager conseils, affinités et expériences.`,
-    memberCount: 240,
+    // Aucun compteur inventé (rapport v5, P1) : 0 = « pas encore de compteur
+    // réel » ; les pages résolvent la vraie communauté du serveur et son
+    // vrai nombre de membres quand elle existe.
+    memberCount: 0,
     coverImage: INITIAL_COMMUNITIES[0].coverImage,
   };
 

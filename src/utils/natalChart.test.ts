@@ -77,7 +77,7 @@ test('Lune du 20 juillet 1969 (alunissage d’Apollo 11) en Balance', () => {
   assert.equal(chart.moonSign, 'Balance');
 });
 
-test('Structure complète du thème : 7 planètes, 12 maisons égales, maisons cohérentes', () => {
+test('Structure complète du thème : 7 planètes, 12 maisons en signes entiers, maisons cohérentes', () => {
   const chart = computeNatalChart({
     birthDate: '2000-01-01',
     birthTime: '12:00',
@@ -97,10 +97,23 @@ test('Structure complète du thème : 7 planètes, 12 maisons égales, maisons c
     assert.equal(planet.sign, signFromLongitude(planet.longitude));
     assert.ok(planet.interpretation.length > 40, `Interprétation manquante pour ${planet.label}`);
   }
-  // Les maisons égales sont espacées de 30° exactement.
+  // Les pointes des maisons (débuts de signes) sont espacées de 30° exactement.
   for (let i = 1; i < 12; i++) {
     assert.ok(angularDiff(chart.houses[i].longitude, chart.houses[0].longitude + i * 30) < 0.001);
   }
+  // Cohérence signes entiers (rapport v5, n°6) : la maison annoncée pour
+  // chaque planète est exactement celle dont le SIGNE est le signe de la
+  // planète dans la liste des 12 maisons — aucune contradiction possible.
+  for (const planet of chart.planets) {
+    const houseEntry = chart.houses[planet.house - 1];
+    assert.equal(
+      houseEntry.sign,
+      planet.sign,
+      `${planet.label} : maison ${planet.house} affichée en ${houseEntry.sign} mais planète en ${planet.sign}`
+    );
+  }
+  // La maison 1 est le signe entier de l'ascendant.
+  assert.equal(chart.houses[0].longitude % 30, 0);
 });
 
 test('Heure d’été (M1) : Paris le 15/07/1990 à 14:30 → décalage +120 et Ascendant Balance', () => {
@@ -165,4 +178,29 @@ test('L’heure de naissance modifie réellement l’ascendant (matin vs soir)',
   );
   // Le Soleil, lui, reste dans le même signe pour une même date.
   assert.equal(morning.sunSign, evening.sunSign);
+});
+
+test('Cas du rapport v5 (n°6) : Londres 29/02/2000 20h00 — le Soleil est en maison 10, comme la liste des maisons', () => {
+  // Ascendant Balance : en signes entiers, M1 = Balance et chaque maison
+  // suivante est le signe suivant. Le Soleil (Poissons) doit donc tomber
+  // dans la maison du signe Poissons — la 6e — exactement comme la liste
+  // « Vos 12 maisons » l'affiche (avant le correctif, les secteurs de 30°
+  // depuis le degré de l'ascendant le plaçaient en maison 9).
+  const chart = computeNatalChart({
+    birthDate: '2000-02-29',
+    birthTime: '20:00',
+    placeName: 'Londres',
+    latitude: 51.5074,
+    longitude: -0.1278,
+    utcOffsetMinutes: 0,
+  });
+  assert.equal(chart.ascendantSign, 'Balance');
+  for (const planet of chart.planets) {
+    assert.equal(chart.houses[planet.house - 1].sign, planet.sign, `${planet.label} incohérent`);
+  }
+  const sun = chart.planets.find((p) => p.key === 'sun');
+  assert.ok(sun);
+  assert.equal(sun.sign, 'Poissons');
+  // Poissons est le 6e signe après Balance (M1) → maison 6.
+  assert.equal(sun.house, 6);
 });
