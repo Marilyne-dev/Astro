@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Award,
+  Bell,
   BookOpen,
   Brain,
   Compass,
@@ -12,9 +13,11 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquare,
   Quote,
   Settings,
   Sparkles,
+  UserPlus,
   Users,
   X,
 } from 'lucide-react';
@@ -41,6 +44,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'Navigation',
     items: [
       { route: 'dashboard', title: 'Tableau de bord', icon: LayoutDashboard, iconColor: 'text-indigo-700' },
+      { route: 'resultats', title: 'Mes résultats', icon: BookOpen, iconColor: 'text-teal-700' },
       { route: 'accueil', title: 'Page d’accueil', icon: Home, iconColor: 'text-amber-700' },
     ],
   },
@@ -74,6 +78,8 @@ const ROUTE_TITLES: Record<AppRoute, string> = {
   accueil: 'Accueil',
   auth: 'Connexion & Inscription',
   dashboard: 'Tableau de bord personnel',
+  resultats: 'Mes résultats',
+  introuvable: 'Page introuvable',
   questionnaire: 'Questionnaire adaptatif',
   citations: 'Citations & Valeurs',
   astrologie: 'Astrologie & Compatibilité',
@@ -101,8 +107,22 @@ const MOBILE_BOTTOM_TABS: {
 ];
 
 export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, route, navigate, signOut, loginDemo, friendships } = useApp();
+  const {
+    user,
+    route,
+    navigate,
+    signOut,
+    loginDemo,
+    friendships,
+    notifications,
+    messages,
+    members,
+    conversationReadAt,
+    markNotificationsRead,
+    markConversationRead,
+  } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
 
   // Badge « demandes d’amis reçues » sur l’entrée Rencontres : le
   // destinataire voit enfin, depuis n’importe quelle page, qu’une
@@ -110,6 +130,34 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
   const pendingFriendRequests = friendships.filter(
     (f) => f.status === 'pending_received'
   ).length;
+
+  /* ── Centre de notifications (rapport v5, M8) ────────────────────────
+     Avant : une seule bannière sur le tableau de bord affichait la
+     première notification non lue ; ni demandes d’amis ni messages non
+     lus n’avaient de vue d’ensemble. Le centre (cloche dans l’en-tête)
+     rassemble désormais : les notifications du compte (serveur), les
+     demandes d’amis en attente et les messages privés non lus, par
+     conversation. */
+  const unreadNotifications = notifications.filter((n) => !n.isRead);
+  const unreadByMember = new Map<string, number>();
+  for (const m of messages) {
+    if (m.sender !== 'them') continue;
+    if (m.isRead === true) continue;
+    const readAt = conversationReadAt[m.memberId];
+    if (m.createdAtIso && readAt && readAt >= m.createdAtIso) continue;
+    unreadByMember.set(m.memberId, (unreadByMember.get(m.memberId) || 0) + 1);
+  }
+  const unreadMessagesTotal = Array.from(unreadByMember.values()).reduce((a, b) => a + b, 0);
+  const notifBadge =
+    unreadNotifications.length + (pendingFriendRequests > 0 ? 1 : 0) + unreadMessagesTotal;
+
+  const memberName = (memberId: string): string =>
+    members.find((m) => m.id === memberId)?.firstName || 'Un membre';
+
+  const handleMarkAllRead = () => {
+    markNotificationsRead();
+    unreadByMember.forEach((_count, memberId) => markConversationRead(memberId));
+  };
 
   const gamif = computeGamificationLevel(user?.xp || 50);
 
@@ -274,6 +322,131 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {/* Centre de notifications (M8) */}
+            <div className="relative">
+              <button
+                type="button"
+                aria-label={`Centre de notifications${notifBadge > 0 ? ` (${notifBadge} non lue(s))` : ''}`}
+                aria-expanded={notifOpen}
+                onClick={() => setNotifOpen((v) => !v)}
+                className="relative inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg border border-amber-300 bg-white/95 text-slate-800 hover:bg-amber-400/10"
+              >
+                <Bell className="h-4 w-4 text-indigo-700" aria-hidden="true" />
+                {notifBadge > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 inline-flex min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1 py-0.5 text-[10px] font-bold text-white tabular-nums">
+                    {notifBadge}
+                  </span>
+                )}
+              </button>
+              <AnimatePresence>
+                {notifOpen && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-30"
+                      aria-hidden="true"
+                      onClick={() => setNotifOpen(false)}
+                    />
+                    <motion.div
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 4 }}
+                      transition={{ duration: 0.15, ease: EDITORIAL_EASE }}
+                      className="absolute right-0 z-40 mt-2 w-[min(92vw,380px)] overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-xl"
+                      role="dialog"
+                      aria-label="Centre de notifications"
+                    >
+                      <div className="flex items-center justify-between border-b border-amber-100 px-4 py-3">
+                        <p className="text-sm font-semibold text-slate-900">Notifications</p>
+                        {(unreadNotifications.length > 0 || unreadMessagesTotal > 0) && (
+                          <button
+                            type="button"
+                            onClick={handleMarkAllRead}
+                            className="text-xs font-semibold text-indigo-700 hover:underline"
+                          >
+                            Tout marquer comme lu
+                          </button>
+                        )}
+                      </div>
+                      <div className="max-h-[60vh] overflow-y-auto">
+                        {pendingFriendRequests > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setNotifOpen(false);
+                              handleNav('rencontres');
+                            }}
+                            className="flex w-full items-start gap-3 border-b border-slate-100 px-4 py-3 text-left hover:bg-amber-400/10"
+                          >
+                            <UserPlus className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                            <span>
+                              <span className="block text-xs font-semibold text-slate-900">
+                                {pendingFriendRequests} demande(s) d’ami en attente
+                              </span>
+                              <span className="block text-xs text-slate-600">
+                                Répondez depuis la page Compatibilités &amp; Messages.
+                              </span>
+                            </span>
+                          </button>
+                        )}
+                        {Array.from(unreadByMember.entries()).map(([memberId, count]) => (
+                          <button
+                            key={memberId}
+                            type="button"
+                            onClick={() => {
+                              setNotifOpen(false);
+                              handleNav('rencontres');
+                            }}
+                            className="flex w-full items-start gap-3 border-b border-slate-100 px-4 py-3 text-left hover:bg-amber-400/10"
+                          >
+                            <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-indigo-700" aria-hidden="true" />
+                            <span>
+                              <span className="block text-xs font-semibold text-slate-900">
+                                {count} message(s) non lu(s) de {memberName(memberId)}
+                              </span>
+                              <span className="block text-xs text-slate-600">
+                                Ouvrez la conversation pour répondre.
+                              </span>
+                            </span>
+                          </button>
+                        ))}
+                        {notifications.length === 0 &&
+                        pendingFriendRequests === 0 &&
+                        unreadMessagesTotal === 0 ? (
+                          <p className="px-4 py-6 text-center text-xs text-slate-500">
+                            Aucune notification pour le moment.
+                          </p>
+                        ) : (
+                          notifications.slice(0, 12).map((n) => (
+                            <button
+                              key={n.id}
+                              type="button"
+                              onClick={() => {
+                                setNotifOpen(false);
+                                handleNav(n.targetPage);
+                              }}
+                              className={`block w-full border-b border-slate-100 px-4 py-3 text-left hover:bg-amber-400/10 ${
+                                n.isRead ? 'opacity-70' : ''
+                              }`}
+                            >
+                              <span className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-semibold text-slate-900">{n.title}</span>
+                                {!n.isRead && (
+                                  <span className="h-2 w-2 shrink-0 rounded-full bg-rose-600" aria-label="Non lue" />
+                                )}
+                              </span>
+                              <span className="mt-0.5 block text-xs leading-relaxed text-slate-600">
+                                {n.body}
+                              </span>
+                              <span className="mt-0.5 block text-[11px] text-slate-400">{n.createdAt}</span>
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
+            </div>
             {route !== 'questionnaire' ? (
               <motion.button
                 type="button"
@@ -291,7 +464,7 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
                 type="button"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                onClick={() => handleNav('dashboard')}
+                onClick={() => handleNav('resultats')}
                 className="inline-flex h-9 sm:h-10 items-center gap-1.5 rounded-lg border border-amber-300 bg-white/95 px-3 sm:px-3.5 text-xs font-semibold text-slate-900 hover:bg-amber-400/10 transition-colors whitespace-nowrap shrink-0"
               >
                 <BookOpen className="h-3.5 w-3.5 text-indigo-700 shrink-0" aria-hidden="true" />
@@ -435,10 +608,10 @@ export const WorkspaceLayout: React.FC<{ children: React.ReactNode }> = ({ child
           <AnimatePresence mode="wait">
             <motion.div
               key={route}
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.15, ease: EDITORIAL_EASE }}
             >
               {children}
             </motion.div>

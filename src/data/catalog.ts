@@ -95,7 +95,7 @@ export const ZODIAC_DETAILS: Record<ZodiacSignName, ZodiacSignDetail> = {
     strengths: ['Sens de l’organisation', 'Discernement analytique', 'Dévouement discret et concret'],
     challenges: ['Auto-critique exigeante', 'Perfectionnisme ralentissant le passage à l’action'],
     personalizedAdvice:
-      'En tant que Vierge, célébrez le progrès accompli à 85 % autant que la perfection finale : votre exigence gagnera en sérénité.',
+      'En tant que Vierge, célébrez le progrès accompli, même imparfait, autant que la perfection finale : votre exigence gagnera en sérénité.',
     naturalMatches: ['Taureau', 'Capricorne', 'Cancer', 'Scorpion'],
   },
   Balance: {
@@ -1147,6 +1147,14 @@ export interface PersonalizedResource {
   targetTrait: keyof TraitScores;
   duration: string;
   summary: string;
+  /**
+   * Contenu RÉELLEMENT lisible dans l’application (correctif rapport v5,
+   * M10) : avant, les ressources de la « Bibliothèque Personnalisée »
+   * n’étaient que des titres non cliquables. Chaque ressource contient
+   * désormais un vrai texte complet, ouvrable dans le lecteur intégré.
+   * Pour les podcasts, ce sont les notes d’épisode détaillées.
+   */
+  content: string[];
 }
 
 export const PERSONALIZED_RESOURCES: PersonalizedResource[] = [
@@ -1157,6 +1165,12 @@ export const PERSONALIZED_RESOURCES: PersonalizedResource[] = [
     targetTrait: 'creativity',
     duration: 'Lecture 6 min',
     summary: 'Comment structurer un carnet d’idées quotidien pour transformer vos intuitions en projets concrets.',
+    content: [
+      'L’inspiration n’est pas un rendez-vous que l’on attend : c’est un terrain que l’on prépare. Les créateurs qui produisent régulièrement — écrivains, illustrateurs, designers — partagent presque tous le même secret, sans glamour : un rituel quotidien, court et non négociable, qui met l’esprit en état de recevoir les idées au lieu de les poursuivre.',
+      'Le premier outil est le carnet d’idées, papier ou numérique. Dix minutes chaque matin, avant les écrans : notez trois choses — un fragment de rêve ou d’image de la nuit, une observation de la veille, une question qui vous trotte dans la tête. Ne jugez rien, ne relisez pas. Ce dépôt quotidien crée un stock de matière première dans lequel vos projets futurs viendront puiser, souvent des semaines plus tard.',
+      'Le deuxième rituel est la contrainte choisie. Une page par jour, un croquis par jour, une photo par jour : la régularité bat l’intensité. Les jours « sans inspiration » sont précisément ceux où le rituel sert le plus : il prouve à votre cerveau que créer est une habitude, pas une performance. Autorisez-vous des productions médiocres ; elles sont le prix des bonnes.',
+      'Enfin, prévoyez un moment hebdomadaire de récolte : relisez votre carnet, surlignez ce qui vous émeut encore, et choisissez UNE piste à transformer en petit projet concret sous 14 jours. La créativité ne manque presque jamais d’idées ; elle manque de passages à l’acte. Ce rituel simple — déposer, contraindre, récolter — suffit à inverser la situation en un mois.',
+    ],
   },
   {
     id: 'res_crea_2',
@@ -1165,6 +1179,12 @@ export const PERSONALIZED_RESOURCES: PersonalizedResource[] = [
     targetTrait: 'creativity',
     duration: 'Écoute 28 min',
     summary: 'Rencontres avec des auteurs, illustrateurs et designers qui ont apprivoisé le doute créatif.',
+    content: [
+      'Notes d’épisode — Dans ce quatorzième épisode, trois créateurs racontent le moment où ils ont cessé d’attendre d’être « prêts » : une autrice qui a envoyé son manuscrit après sept ans de tiroir, un illustrateur qui expose pour la première fois à 40 ans, une designer qui a quitté un poste stable pour ouvrir son atelier.',
+      'Fil conducteur de leurs récits : le doute n’a jamais disparu. Ce qui a changé, c’est la relation au doute. Tous décrivent la même bascule — traiter le doute comme une information (« ce projet compte pour moi ») plutôt que comme un verdict (« je ne suis pas légitime »).',
+      'Points clés à retenir : 1) L’audace artistique est rarement un grand saut : c’est une suite de micro-actes publics (montrer un brouillon, demander un avis, postuler à un appel). 2) L’entourage compte plus que le talent au départ : un cercle de pairs bienveillants multiplie les passages à l’acte. 3) Le refus et la critique font partie du parcours de tous les invités ; aucun ne les décrit comme un échec, mais comme des données pour ajuster.',
+      'Exercice proposé en fin d’épisode : choisissez une œuvre terminée mais jamais montrée, et envoyez-la cette semaine à une personne de confiance, avec une seule question : « Qu’est-ce qui te touche le plus là-dedans ? » Puis écoutez la réponse sans vous justifier.',
+    ],
   },
   {
     id: 'res_emp_1',
@@ -1173,6 +1193,12 @@ export const PERSONALIZED_RESOURCES: PersonalizedResource[] = [
     targetTrait: 'empathy',
     duration: 'Synthèse 8 min',
     summary: 'Les clés psychologiques pour préserver son énergie tout en cultivant des liens authentiques.',
+    content: [
+      'Synthèse de lecture — Les personnes très empathiques décrivent souvent le même paradoxe : leur qualité d’écoute attire les confidences, mais cette disponibilité permanente finit par les épuiser. Ce livre propose une distinction essentielle entre l’empathie « éponge », qui absorbe tout, et l’empathie « témoin », qui accueille sans porter à la place de l’autre.',
+      'Premier principe : écouter n’est pas résoudre. La plupart des personnes qui se confient cherchent d’abord à être entendues, pas à recevoir une solution. Reformuler (« si je comprends bien, ce qui te pèse le plus, c’est… ») et valider l’émotion suffit dans la grande majorité des cas — et préserve votre énergie.',
+      'Deuxième principe : les limites sont une forme de respect, pour soi comme pour l’autre. Dire « je t’écoute volontiers, et j’ai besoin qu’on s’arrête à 21 h » n’abîme pas le lien ; au contraire, une écoute choisie et bornée est plus présente qu’une écoute subie et débordée. Le livre propose des formulations concrètes, testées en thérapie familiale.',
+      'Troisième principe : se ressourcer n’est pas un luxe. Les « aidants naturels » ont besoin de leurs propres espaces d’écoute — ami, journal, professionnel — sous peine de voir leur empathie se transformer en irritabilité ou en retrait. La justesse émotionnelle commence par cette honnêteté envers ses propres signaux de fatigue.',
+    ],
   },
   {
     id: 'res_log_1',
@@ -1181,6 +1207,12 @@ export const PERSONALIZED_RESOURCES: PersonalizedResource[] = [
     targetTrait: 'logic',
     duration: 'Lecture 7 min',
     summary: 'Modèles mentaux issus des sciences cognitives pour arbitrer sereinement sous incertitude.',
+    content: [
+      'Face à une décision complexe — changer de poste, lancer un projet, déménager — notre esprit a tendance à tout traiter en même temps, ce qui produit confusion et rumination. La pensée en systèmes propose l’inverse : découper, cartographier, puis décider par étapes réversibles.',
+      'Commencez par distinguer les faits des interprétations. Listez sur deux colonnes ce qui est certain (dates, chiffres, engagements écrits) et ce qui est supposé (intentions prêtées aux autres, scénarios redoutés). La plupart des décisions « impossibles » deviennent traitables quand la colonne des faits est isolée : elle est presque toujours plus courte qu’on ne l’imaginait.',
+      'Ensuite, identifiez les boucles : qu’est-ce qui renforce quoi ? Un exemple classique : plus un projet tarde, plus la pression monte, plus la qualité baisse, plus il tarde. Nommer la boucle permet de trouver le point de levier — souvent une petite action qui casse le cercle, plutôt qu’un effort héroïque partout à la fois.',
+      'Enfin, classez vos options selon leur réversibilité. Une décision réversible (tester un format, essayer un outil) mérite d’être prise vite et corrigée en route ; une décision irréversible (signer, annoncer publiquement) mérite du temps et un avis extérieur. Cette seule grille — faits / boucles / réversibilité — transforme la plupart des arbitrages anxieux en plans d’action sereins.',
+    ],
   },
   {
     id: 'res_lead_1',
@@ -1189,6 +1221,12 @@ export const PERSONALIZED_RESOURCES: PersonalizedResource[] = [
     targetTrait: 'leadership',
     duration: 'Écoute 22 min',
     summary: 'Pourquoi l’exemplarité et la clarté de vision surpassent l’autorité verticale.',
+    content: [
+      'Notes d’épisode — Cet épisode démonte une idée reçue : les groupes ne suivent pas durablement les personnes qui parlent le plus fort, mais celles dont la direction est lisible et le comportement prévisible. Trois dirigeants d’équipes de tailles très différentes décrivent leurs pratiques communes.',
+      'Premier point clé : la clarté avant la motivation. Un objectif formulé en une phrase, répété sans lassitude, vaut mieux que dix discours d’encouragement. Les équipes pardonnent les erreurs de cap ; elles ne pardonnent pas le flou permanent sur ce qui compte vraiment.',
+      'Deuxième point clé : l’exemplarité silencieuse. Arriver préparé, tenir ses délais annoncés, reconnaître ses erreurs devant le groupe : ces signaux faibles construisent une autorité qui n’a pas besoin de s’imposer. À l’inverse, chaque passe-droit personnel détruit en un jour ce que des semaines de discours ont bâti.',
+      'Troisième point clé : distribuer la parole. Les invités décrivent des rituels simples — tour de table chronométré, décision écrite avant discussion, droit explicite de contester le cap une fois par mois — qui transforment des réunions subies en intelligence collective réelle.',
+    ],
   },
   {
     id: 'res_org_1',
@@ -1197,6 +1235,12 @@ export const PERSONALIZED_RESOURCES: PersonalizedResource[] = [
     targetTrait: 'organization',
     duration: 'Guide 10 min',
     summary: 'Concevoir un rythme hebdomadaire qui protège vos heures de haute concentration.',
+    content: [
+      'Guide pratique — Cet atelier propose de concevoir votre semaine comme un architecte conçoit un plan : d’abord les murs porteurs (vos rendez-vous incompressibles et vos temps de concentration), ensuite seulement les cloisons (les tâches flexibles). Temps de réalisation : 10 minutes, chaque dimanche ou lundi matin.',
+      'Étape 1 — Posez vos blocs de concentration. Identifiez vos deux ou trois créneaux naturels de haute énergie (pour beaucoup : le matin). Réservez-y des blocs de 60 à 90 minutes, sans réunion ni messagerie, dédiés à UNE tâche importante. Ces blocs sont sacrés : on ne les déplace qu’en cas d’urgence réelle.',
+      'Étape 2 — Regroupez le « petit administratif ». E-mails, messages, paperasse : deux fenêtres dédiées par jour suffisent dans la plupart des métiers. Hors de ces fenêtres, fermez les onglets concernés. Le gain n’est pas seulement du temps : c’est la disparition des micro-interruptions qui fragmentent l’attention.',
+      'Étape 3 — Prévoyez l’imprévu. Laissez 20 % de votre semaine volontairement vide. Un agenda saturé à 100 % transforme le moindre retard en catastrophe en chaîne ; un agenda avec des marges absorbe les aléas sans stress. Terminez par une revue de 15 minutes en fin de semaine : ce qui a fonctionné, ce qui déborde, un seul ajustement pour la semaine suivante.',
+    ],
   },
   {
     id: 'res_prag_1',
@@ -1205,6 +1249,12 @@ export const PERSONALIZED_RESOURCES: PersonalizedResource[] = [
     targetTrait: 'pragmatism',
     duration: 'Guide 9 min',
     summary: 'Méthode pragmatique pour tester une piste de reconversion ou un projet personnel à petite échelle.',
+    content: [
+      'Guide pratique — Vous avez une idée de projet ou de reconversion qui revient sans cesse, mais l’ampleur de la tâche vous paralyse ? Cette méthode la transforme en un test de 14 jours, petit, daté et réversible — conçu pour produire de l’information réelle plutôt que des plans parfaits.',
+      'Jours 1 à 3 — Définir le test. Formulez votre hypothèse en une phrase : « Je veux vérifier que [public précis] a besoin de [offre précise] et serait prêt à [action mesurable]. » Puis définissez la plus petite version testable : un échantillon, une page de présentation, trois entretiens, un atelier pilote. Si le test demande plus de 14 jours, il est trop gros : réduisez-le.',
+      'Jours 4 à 10 — Exécuter et observer. Parlez à de vraies personnes concernées (cinq conversations valent mieux que cinquante questionnaires abstraits). Notez leurs mots exacts, leurs hésitations, ce qui les fait réagir. Résistez à l’envie de « vendre » votre idée : vous êtes là pour apprendre, pas pour convaincre.',
+      'Jours 11 à 14 — Décider. Trois issues possibles, toutes honorables : continuer (les signaux sont là), pivoter (le besoin existe mais sous une autre forme), ou arrêter (vous avez économisé des mois d’effort dans le vide). Dans les trois cas, vous aurez remplacé des mois de doute par deux semaines de réponses — c’est exactement cela, le pragmatisme.',
+    ],
   },
 ];
 

@@ -11,6 +11,7 @@ import {
   ContactSubmission,
   Friendship,
   PersonalityResult,
+  PostComment,
   PrivacySettings,
   PrivateMessage,
   QuestionnaireDraft,
@@ -28,14 +29,20 @@ import {
   BADGE_CATALOG,
   calculateAge,
   getZodiacSign,
+  SIGN_COMMUNITY_PLURALS,
+  validateBirthDate,
 } from '../utils/engines';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
+  applyPostLikesData,
   blockRemoteMember,
   createRemotePost,
+  createRemotePostComment,
+  deleteRemoteAccount,
   ensureRemoteProfile,
   fetchRemoteBadgeCodes,
   fetchRemoteBlockedIds,
+  fetchRemoteCommentCounts,
   fetchRemoteCommunities,
   fetchRemoteFriendships,
   fetchRemoteHistories,
@@ -44,6 +51,8 @@ import {
   fetchRemoteMessages,
   fetchRemoteNotifications,
   fetchRemoteOwnPosts,
+  fetchRemotePostComments,
+  fetchRemotePostLikes,
   fetchRemotePosts,
   fetchRemotePrivacyExtras,
   fetchRemoteQuestionnaireDraft,
@@ -55,6 +64,7 @@ import {
   isUuid,
   joinRemoteCommunity,
   leaveRemoteCommunity,
+  markRemoteConversationRead,
   markRemoteNotificationsRead,
   markRemoteProfileActivated,
   reportRemoteMember,
@@ -65,6 +75,7 @@ import {
   saveRemoteQuestionnaireDraft,
   sendRemoteFriendRequest,
   sendRemoteMessage,
+  setRemotePostLike,
   syncRemoteGamification,
   unblockRemoteMember,
   updateRemoteProfile,
@@ -311,7 +322,7 @@ function buildInitialState(autostartDemo: boolean): PersistedState {
       ? [
           {
             id: 'notif-astro-welcome',
-            title: `Invitation · Communauté des ${demoUser.zodiacSign}`,
+            title: `Invitation · Communauté des ${SIGN_COMMUNITY_PLURALS[demoUser.zodiacSign]}`,
             body: `Votre date de naissance correspond au signe ${demoUser.zodiacSign}. Échangez avec les membres natifs de votre constellation !`,
             targetPage: 'communautes',
             isRead: false,
@@ -367,6 +378,18 @@ interface AppContextValue extends PersistedState {
   leaveCommunity: (communityId: string) => void;
   createCommunityPost: (communityId: string, content: string, topicTag: string, withImage?: string) => void;
   toggleLikePost: (postId: string) => void;
+  /** Commentaires chargés, par publication (rapport v5, M6). */
+  postComments: Record<string, PostComment[]>;
+  /** Vrai tant que la table des commentaires n’est pas activée côté serveur. */
+  commentsUnavailable: boolean;
+  /** Charge (ou recharge) les commentaires d’une publication. */
+  loadPostComments: (postId: string) => Promise<void>;
+  /** Publie un commentaire sous une publication. */
+  addPostComment: (postId: string, content: string) => Promise<{ ok: boolean; error?: string }>;
+  /** Dernière lecture de chaque conversation (ISO), par membre — suivi des non-lus (M8). */
+  conversationReadAt: Record<string, string>;
+  /** Marque la conversation avec un membre comme lue. */
+  markConversationRead: (memberId: string) => void;
   reportPost: (postId: string, reason: string) => void;
   sendFriendRequest: (memberId: string, intent: 'friendship' | 'romance') => void;
   acceptFriendRequest: (memberId: string) => void;
@@ -381,6 +404,14 @@ interface AppContextValue extends PersistedState {
   unblockMember: (memberId: string) => void;
   markNotificationsRead: () => void;
   submitContactForm: (data: Omit<ContactSubmission, 'id' | 'createdAt'>) => Promise<void>;
+  /** Gestion du compte (rapport v5, M15) : nouveau mot de passe, sans passer par « mot de passe oublié ». */
+  changeAccountPassword: (newPassword: string) => Promise<{ ok: boolean; error?: string }>;
+  /** Gestion du compte (M15) : demande de changement d’e-mail (confirmation envoyée à la nouvelle adresse). */
+  changeAccountEmail: (newEmail: string) => Promise<{ ok: boolean; error?: string; message?: string }>;
+  /** Gestion du compte (M15) : export complet des données du compte (objet JSON téléchargeable). */
+  exportMyData: () => Promise<Record<string, unknown> | null>;
+  /** Gestion du compte (M15) : suppression définitive du compte (confirmation forte côté page Profil). */
+  deleteMyAccount: () => Promise<{ ok: boolean; error?: string }>;
 }
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
@@ -442,6 +473,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Publications soutenues par le compte connecté, relues du serveur à la
   // connexion (persistées dans son profil — voir supabaseData).
   const likedPostIdsRef = useRef<Set<string>>(new Set());
+  // Table post_likes disponible côté serveur (pack v5_suite.sql exécuté) :
+  // les soutiens passent alors par la table dédiée et le compteur devient
+  // global. Sinon, repli sur la liste persistée dans le profil.
+  const postLikesAvailableRef = useRef<boolean>(false);
+  // Commentaires des publications (M6) : état séparé, non persisté dans
+  // le cache local (toujours relus du serveur à l’ouverture d’un fil).
+  const [postComments, setPostComments] = useState<Record<string, PostComment[]>>({});
+  const [commentsUnavailable, setCommentsUnavailable] = useState(false);
+  // Suivi de lecture des conversations (M8) : la base n’a pas de colonne
+  // « lu » sur les messages — on conserve donc, PAR IDENTITÉ et sur cet
+  // appareil, l’horodatage de dernière lecture de chaque conversation.
+  const CONVERSATION_READ_KEY = 'astrolia_conversation_read_v1';
+  const [conversationReadMap, setConversationReadMap] = useState<Record<string, string>>(() => {
+    if (typeof window === 'undefined') return {};
+    try {
+      return JSON.parse(window.localStorage.getItem(CONVERSATION_READ_KEY) || '{}') as Record<
+        string,
+        string
+      >;
+    } catch {
+      return {};
+    }
+  });
   const stateRef = useRef<PersistedState>(state);
   stateRef.current = state;
   const [remoteMembers, setRemoteMembers] = useState<CommunityMemberProfile[] | null>(null);
@@ -454,6 +508,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     identityRef.current = next;
     remoteReadyRef.current = null;
     likedPostIdsRef.current = new Set();
+    postLikesAvailableRef.current = false;
+    setPostComments({});
+    setCommentsUnavailable(false);
     const cached = loadCachedState(next);
     setState(cached ?? buildInitialState(next === 'demo'));
   };
@@ -502,13 +559,56 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       likedPostIdsRef.current = new Set(privacyExtras.likedPostIds);
 
       const useRemoteCommunities = Boolean(remoteCommunities && remoteCommunities.length > 0);
-      const remotePosts = useRemoteCommunities
+      let remotePosts = useRemoteCommunities
         ? await fetchRemotePosts(
             (remoteCommunities || []).map((c) => c.id),
             privacyExtras.likedPostIds
           )
         : null;
       if (cancelled) return;
+
+      // Soutiens « réels » et compteurs de commentaires (rapport v5, M6 +
+      // m3) : si les tables post_likes / post_comments existent (pack
+      // v5_suite.sql), les compteurs deviennent GLOBAUX — identiques pour
+      // tous les comptes — et les soutiens hérités (liste du profil) sont
+      // migrés une fois dans post_likes. Sinon, comportement P0 conservé.
+      if (remotePosts && remotePosts.length > 0) {
+        const postIds = remotePosts.map((p) => p.id).filter(isUuid);
+        if (postIds.length > 0) {
+          const likesData = await fetchRemotePostLikes(postIds, authUser.id);
+          if (cancelled) return;
+          if (likesData && likesData !== 'unavailable') {
+            postLikesAvailableRef.current = true;
+            remotePosts = applyPostLikesData(
+              remotePosts,
+              likesData,
+              new Set(privacyExtras.likedPostIds)
+            );
+            const toMigrate = privacyExtras.likedPostIds.filter(
+              (id) => isUuid(id) && postIds.includes(id) && !likesData.myLikes.has(id)
+            );
+            if (toMigrate.length > 0) {
+              void (async () => {
+                for (const id of toMigrate) {
+                  await setRemotePostLike(authUser.id, id, true);
+                }
+                await saveRemoteLikedPostIds(authUser.id, []);
+                likedPostIdsRef.current = new Set();
+              })();
+            }
+          }
+          const commentCounts = await fetchRemoteCommentCounts(postIds);
+          if (cancelled) return;
+          if (commentCounts && commentCounts !== 'unavailable') {
+            remotePosts = remotePosts.map((p) => ({
+              ...p,
+              commentsCount: commentCounts.get(p.id) || 0,
+            }));
+          } else if (commentCounts === 'unavailable') {
+            setCommentsUnavailable(true);
+          }
+        }
+      }
 
       // Le compte a prouvé son e-mail en se connectant : on le marque
       // « activé » pour qu’il devienne visible des autres membres (B8).
@@ -787,6 +887,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         error: 'Votre date de naissance complète est indispensable au calcul astrologique.',
       };
     }
+    // Bornes réalistes (rapport v5, m1) : le 28/05/0003 était accepté.
+    const birthDateError = validateBirthDate(birthDate);
+    if (birthDateError) {
+      return { ok: false, error: birthDateError };
+    }
 
     if (!isSupabaseConfigured || !supabase) {
       return {
@@ -955,6 +1060,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const updateProfile: AppContextValue['updateProfile'] = (updates) => {
     const current = stateRef.current.user;
+    // Garde-fou date de naissance (rapport v5, m1) : une date hors bornes
+    // (année 0003, âge < 16 ans…) n’est jamais appliquée — ni à l’écran,
+    // ni côté serveur. La page Profil affiche le message d’erreur.
+    if (updates.birthDate && validateBirthDate(updates.birthDate) !== null) {
+      updates = { ...updates, birthDate: undefined };
+    }
     setState((prev) => {
       if (!prev.user) return prev;
       const nextBirth = updates.birthDate || prev.user.birthDate;
@@ -1337,6 +1448,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
       })();
     }
+    // Badge « Connecteur Astral » (rapport v5, NOUVEAU) : la
+    // synchronisation de gamification part dans TOUS les cas pour un
+    // compte réel — avant, elle n’était déclenchée qu’après
+    // l’enregistrement serveur réussi d’une publication dans une
+    // communauté UUID : publier dans un cercle sans ligne serveur
+    // (par exemple les signes manquants du point N7) débloquait le badge
+    // à l’écran… puis le perdait à la reconnexion.
+    if (uid) pushGamificationSoon();
   };
 
   const toggleLikePost = (postId: string) => {
@@ -1352,23 +1471,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         };
       }),
     }));
-    // Persistance du soutien (rapport v5, n°1) : la liste de MES soutiens
-    // est enregistrée dans mon profil serveur et relue à la connexion —
-    // le soutien survit donc à la déconnexion/reconnexion. Seules les
-    // publications distantes (UUID) sont concernées ; les publications de
-    // démonstration restent locales par nature.
+    // Persistance du soutien. Deux régimes :
+    // - table post_likes disponible (pack v5_suite.sql) : le soutien est
+    //   écrit dans la table dédiée — le compteur devient GLOBAL, le même
+    //   pour tous les comptes (c’est le correctif du « 1 chez Diane,
+    //   0 chez Carole », rapport v5 m3/m18) ;
+    // - sinon, repli P0 : la liste de MES soutiens est enregistrée dans
+    //   mon profil serveur et relue à la connexion — le soutien survit
+    //   à la déconnexion pour MOI, sans être visible des autres.
+    // Seules les publications distantes (UUID) sont concernées ; les
+    // publications de démonstration restent locales par nature.
     const uid = authUserIdRef.current;
     if (uid && isUuid(postId)) {
       const currentPost = stateRef.current.posts.find((p) => p.id === postId);
       const nowLiked = currentPost
         ? !currentPost.likedByMe
         : !likedPostIdsRef.current.has(postId);
-      if (nowLiked) {
-        likedPostIdsRef.current.add(postId);
+      if (postLikesAvailableRef.current) {
+        void setRemotePostLike(uid, postId, nowLiked).then((res) => {
+          if (res === 'unavailable') {
+            postLikesAvailableRef.current = false;
+          }
+        });
       } else {
-        likedPostIdsRef.current.delete(postId);
+        if (nowLiked) {
+          likedPostIdsRef.current.add(postId);
+        } else {
+          likedPostIdsRef.current.delete(postId);
+        }
+        void saveRemoteLikedPostIds(uid, Array.from(likedPostIdsRef.current));
       }
-      void saveRemoteLikedPostIds(uid, Array.from(likedPostIdsRef.current));
     }
   };
 
@@ -1594,6 +1726,201 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  /* ── Commentaires des publications (rapport v5, M6) ────────────────── */
+
+  const loadPostComments: AppContextValue['loadPostComments'] = async (postId) => {
+    if (!isUuid(postId)) {
+      // Publication de démonstration : aucun commentaire serveur possible.
+      setPostComments((prev) => (prev[postId] ? prev : { ...prev, [postId]: [] }));
+      return;
+    }
+    const remote = await fetchRemotePostComments(postId);
+    if (remote === 'unavailable') {
+      setCommentsUnavailable(true);
+      setPostComments((prev) => (prev[postId] ? prev : { ...prev, [postId]: [] }));
+      return;
+    }
+    if (remote) {
+      setCommentsUnavailable(false);
+      setPostComments((prev) => ({ ...prev, [postId]: remote }));
+      setState((prev) => ({
+        ...prev,
+        posts: prev.posts.map((p) =>
+          p.id === postId ? { ...p, commentsCount: remote.length } : p
+        ),
+      }));
+    }
+  };
+
+  const addPostComment: AppContextValue['addPostComment'] = async (postId, content) => {
+    const text = content.trim();
+    if (!text) return { ok: false, error: 'Votre commentaire ne peut pas être vide.' };
+    if (!requireRealAccount('commenter une publication')) {
+      return {
+        ok: false,
+        error: 'Créez un compte gratuit (ou connectez-vous) pour commenter.',
+      };
+    }
+    const author = stateRef.current.user;
+    if (!author) return { ok: false, error: 'Compte introuvable.' };
+    if (!isUuid(postId)) {
+      // Mode démonstration : commentaire local, visible sur cet appareil.
+      const local: PostComment = {
+        id: `comment-${Date.now()}`,
+        postId,
+        authorId: author.id,
+        authorName: author.firstName,
+        authorSign: author.zodiacSign,
+        content: text,
+        createdAt: 'À l’instant',
+      };
+      setPostComments((prev) => ({ ...prev, [postId]: [...(prev[postId] || []), local] }));
+      return { ok: true };
+    }
+    const remote = await createRemotePostComment(postId, author, text);
+    if (remote === 'unavailable') {
+      setCommentsUnavailable(true);
+      return {
+        ok: false,
+        error:
+          'Les commentaires sont en cours d’activation sur le serveur : réessayez très bientôt.',
+      };
+    }
+    if (!remote) {
+      return {
+        ok: false,
+        error: 'Le commentaire n’a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.',
+      };
+    }
+    setPostComments((prev) => ({ ...prev, [postId]: [...(prev[postId] || []), remote] }));
+    setState((prev) => ({
+      ...prev,
+      posts: prev.posts.map((p) =>
+        p.id === postId ? { ...p, commentsCount: (p.commentsCount || 0) + 1 } : p
+      ),
+    }));
+    return { ok: true };
+  };
+
+  /* ── Lecture des conversations (rapport v5, M8) ────────────────────── */
+
+  const markConversationRead = (memberId: string) => {
+    const key = `${identityRef.current}:${memberId}`;
+    const nowIso = new Date().toISOString();
+    setConversationReadMap((prev) => {
+      const next = { ...prev, [key]: nowIso };
+      try {
+        window.localStorage.setItem(CONVERSATION_READ_KEY, JSON.stringify(next));
+      } catch {
+        // Stockage indisponible : le suivi reste en mémoire pour la session.
+      }
+      return next;
+    });
+    const uid = authUserIdRef.current;
+    if (uid) void markRemoteConversationRead(uid, memberId);
+  };
+
+  /** Vue de la carte de lecture limitée à l’identité courante. */
+  const conversationReadAt: Record<string, string> = Object.fromEntries(
+    Object.entries(conversationReadMap)
+      .filter(([key]) => key.startsWith(`${identityRef.current}:`))
+      .map(([key, value]) => [key.slice(identityRef.current.length + 1), value])
+  );
+
+  /* ── Gestion du compte (rapport v5, M15) ───────────────────────────── */
+
+  const changeAccountPassword: AppContextValue['changeAccountPassword'] = async (
+    newPassword
+  ) => {
+    if (!authUserIdRef.current) {
+      return { ok: false, error: 'Connectez-vous à votre compte pour changer le mot de passe.' };
+    }
+    return updatePassword(newPassword);
+  };
+
+  const changeAccountEmail: AppContextValue['changeAccountEmail'] = async (newEmail) => {
+    const email = newEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return { ok: false, error: 'Veuillez saisir une adresse e-mail valide.' };
+    }
+    if (!authUserIdRef.current || !supabase) {
+      return { ok: false, error: 'Connectez-vous à votre compte pour changer d’e-mail.' };
+    }
+    if (stateRef.current.user && email.toLowerCase() === stateRef.current.user.email.toLowerCase()) {
+      return { ok: false, error: 'Cette adresse est déjà celle de votre compte.' };
+    }
+    const { error } = await supabase.auth.updateUser({ email });
+    if (error) {
+      return { ok: false, error: translateAuthError(error.message) };
+    }
+    return {
+      ok: true,
+      message:
+        'Demande enregistrée : un e-mail de confirmation vient d’être envoyé à la nouvelle adresse. Le changement sera effectif après votre clic sur le lien reçu.',
+    };
+  };
+
+  const exportMyData: AppContextValue['exportMyData'] = async () => {
+    const current = stateRef.current;
+    const me = current.user;
+    if (!me) return null;
+    const ownPosts = await fetchOwnPosts();
+    return {
+      exporte_le: new Date().toISOString(),
+      application: 'ASTROLIA — Mon Profil Intérieur & Communautés',
+      compte: {
+        prenom: me.firstName,
+        email: me.email,
+        date_de_naissance: me.birthDate,
+        heure_de_naissance: me.birthTime || null,
+        lieu_de_naissance: me.birthPlaceName || null,
+        signe: me.zodiacSign,
+        ville: me.city,
+        presentation: me.bio,
+        objectif_relationnel: me.relationshipGoal,
+        centres_interet: me.interests,
+        xp: me.xp,
+        badges: me.unlockedBadgeCodes,
+        compte_cree_le: me.createdAt || null,
+      },
+      resultats_personnalite: current.personalityHistory,
+      resultats_citations: current.quoteHistory,
+      resultats_orientation: current.academicHistory,
+      resultats_cognitifs: current.cognitiveHistory,
+      compatibilites_astrales: current.astroChecks,
+      communautes_rejointes: me.joinedCommunityIds,
+      mes_publications: ownPosts,
+      amities: current.friendships,
+      messages_prives: current.messages,
+      notifications: current.notifications,
+    };
+  };
+
+  const deleteMyAccount: AppContextValue['deleteMyAccount'] = async () => {
+    if (!authUserIdRef.current) {
+      return {
+        ok: false,
+        error: 'La suppression définitive concerne les comptes réels connectés.',
+      };
+    }
+    const res = await deleteRemoteAccount();
+    if (res === 'ok') {
+      await signOut();
+      return { ok: true };
+    }
+    if (res === 'unavailable') {
+      return {
+        ok: false,
+        error:
+          'La suppression automatique n’est pas encore activée côté serveur. En attendant, écrivez-nous via le formulaire de contact de l’accueil : votre compte et vos données seront supprimés manuellement.',
+      };
+    }
+    return {
+      ok: false,
+      error: 'La suppression a échoué. Vérifiez votre connexion, puis réessayez.',
+    };
+  };
+
   /**
    * Recharge la vie sociale du compte depuis le serveur : amitiés (donc
    * les demandes d’amis REÇUES), messages, membres et notifications.
@@ -1729,6 +2056,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         leaveCommunity,
         createCommunityPost,
         toggleLikePost,
+        postComments,
+        commentsUnavailable,
+        loadPostComments,
+        addPostComment,
+        conversationReadAt,
+        markConversationRead,
         reportPost,
         sendFriendRequest,
         acceptFriendRequest,
@@ -1741,6 +2074,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         unblockMember,
         markNotificationsRead,
         submitContactForm,
+        changeAccountPassword,
+        changeAccountEmail,
+        exportMyData,
+        deleteMyAccount,
       }}
     >
       {children}

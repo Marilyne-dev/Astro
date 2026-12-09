@@ -45,7 +45,9 @@ const QUOTE_DIMENSION_STYLES: Record<
 
 export const QuotesPage: React.FC = () => {
   const { saveQuoteResult, quoteHistory } = useApp();
-  const [selectedIds, setSelectedIds] = useState<string[]>(['q_saint_exupery', 'q_camus']);
+  // Aucune citation PRÉ-SÉLECTIONNÉE (rapport v5, m17) : le choix doit
+  // être entièrement celui de la personne, dès la première visite.
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [result, setResult] = useState<QuoteReflectionResult | null>(quoteHistory[0] || null);
   const [error, setError] = useState('');
 
@@ -202,7 +204,13 @@ export const QuotesPage: React.FC = () => {
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-700">{result.summary}</p>
 
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <p className="mt-4 text-xs leading-relaxed text-slate-500">
+              Comment lire ces pourcentages : chaque valeur représente la part de VOS citations
+              choisies qui la portent — par exemple 50 % d’Idéalisme signifie que la moitié de vos
+              citations sélectionnées relèvent de cette valeur. Les quatre parts totalisent 100 %.
+            </p>
+
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 {
                   label: 'Idéalisme & Rêve',

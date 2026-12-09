@@ -42,6 +42,44 @@ export function getZodiacSign(birthDate: string): ZodiacSignName {
   return 'Poissons';
 }
 
+/**
+ * Validation d’une date de naissance (correctif rapport v5, m1) : le
+ * 28/05/0003 était accepté sans aucun avertissement et produisait un
+ * thème natal absurde. Bornes réalistes désormais appliquées PARTOUT
+ * (inscription, profil) : date réelle, pas dans le futur, âge entre
+ * 16 et 100 ans. Renvoie un message d’erreur en français, ou null si
+ * la date est valide.
+ */
+export function validateBirthDate(birthDate: string): string | null {
+  if (!birthDate || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
+    return 'Veuillez indiquer votre date de naissance complète (jour, mois et année).';
+  }
+  const [year, month, day] = birthDate.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return 'Cette date n’existe pas dans le calendrier. Vérifiez le jour et le mois saisis.';
+  }
+  const now = new Date();
+  if (date.getTime() > now.getTime()) {
+    return 'Votre date de naissance ne peut pas être dans le futur.';
+  }
+  let age = now.getFullYear() - year;
+  const mDiff = now.getMonth() + 1 - month;
+  if (mDiff < 0 || (mDiff === 0 && now.getDate() < day)) age -= 1;
+  if (age < 16) {
+    return 'Astrolia est réservé aux personnes de 16 ans et plus : cette date donne un âge inférieur à 16 ans.';
+  }
+  if (age > 100) {
+    return 'Cette date donne un âge supérieur à 100 ans : vérifiez l’année de naissance saisie.';
+  }
+  return null;
+}
+
 export function calculateAge(birthDate: string, referenceDate: Date = new Date()): number {
   const parts = birthDate.split('-').map(Number);
   if (parts.length !== 3 || parts.some(Number.isNaN)) return 25;
@@ -261,15 +299,23 @@ export function evaluatePersonalityAssessment(
     },
   ].sort((a, b) => b.score - a.score);
 
-  // Forces : libellé honnête selon le niveau réel du trait.
-  const strengths = sortedTraits.slice(0, 3).map(([key, score]) => {
+  // Forces : libellé honnête selon le niveau réel du trait ET son rang.
+  // Correctif rapport v5 (NOUVEAU) : la branche « modéré » ajoutait
+  // « c’est votre trait le plus marqué » aux TROIS premiers traits —
+  // Leadership (50 %) et Spontanéité (36 %) étaient donc présentés comme
+  // « le plus marqué » alors que l’Empathie culminait à 90 %. Seul le
+  // premier trait peut recevoir cette mention.
+  const strengths = sortedTraits.slice(0, 3).map(([key, score], rank) => {
     if (score >= 70) {
       return `${traitNamesFr[key]} affirmé (${score} %) — un vrai point fort sur lequel vous pouvez vous appuyer.`;
     }
     if (score >= 55) {
       return `${traitNamesFr[key]} bien présent (${score} %) — une ressource régulière dans vos choix quotidiens.`;
     }
-    return `${traitNamesFr[key]} modéré (${score} %) — c’est votre trait le plus marqué, sans être dominant : votre profil est plutôt équilibré.`;
+    if (rank === 0) {
+      return `${traitNamesFr[key]} modéré (${score} %) — c’est votre trait le plus marqué, sans être dominant : votre profil est plutôt équilibré.`;
+    }
+    return `${traitNamesFr[key]} modéré (${score} %) — présent mais sans dominer : votre profil est plutôt équilibré.`;
   });
 
   // Axes de progression : on dit aussi ce qui demandera PLUS d’efforts,
@@ -326,25 +372,28 @@ export function evaluatePersonalityAssessment(
 }
 
 export function evaluateQuoteChoices(selectedIds: string[]): QuoteReflectionResult {
-  const counts = {
-    idealism: 25,
-    pragmatism: 25,
-    humanism: 25,
-    introspection: 25,
-  };
-
+  // Pourcentages EXPLIQUÉS (correctif rapport v5, m5) : avant, chaque
+  // dimension partait d’une base arbitraire de 25 et gagnait 28 points
+  // par citation — d’où des 53 % / 53 % / 25 % / 25 % incompréhensibles.
+  // Désormais, chaque pourcentage est la PART RÉELLE de vos citations
+  // choisies qui portent cette valeur : les quatre parts totalisent
+  // 100 %, et l’écran le dit explicitement.
+  const counts = { idealism: 0, pragmatism: 0, humanism: 0, introspection: 0 };
+  let total = 0;
   for (const id of selectedIds) {
     const found = PHILOSOPHICAL_QUOTES.find((q) => q.id === id);
     if (found) {
-      counts[found.dimension] += 28;
+      counts[found.dimension] += 1;
+      total += 1;
     }
   }
-
+  const share = (n: number): number =>
+    total === 0 ? 25 : Math.round((n / total) * 100);
   const normalized = {
-    idealism: Math.min(96, counts.idealism),
-    pragmatism: Math.min(96, counts.pragmatism),
-    humanism: Math.min(96, counts.humanism),
-    introspection: Math.min(96, counts.introspection),
+    idealism: share(counts.idealism),
+    pragmatism: share(counts.pragmatism),
+    humanism: share(counts.humanism),
+    introspection: share(counts.introspection),
   };
 
   const topDim = (Object.entries(normalized) as [keyof typeof normalized, number][]).sort(
@@ -525,7 +574,6 @@ export function computeAstroCompatibility(
 }
 
 const GRADE_NUMERIC: Record<string, number> = {
-  'Non suivi': 50,
   'Entre 8 et 10': 48,
   'Entre 10 et 12': 62,
   'Entre 12 et 15': 78,
@@ -534,55 +582,123 @@ const GRADE_NUMERIC: Record<string, number> = {
 };
 
 export function evaluateAcademicGrades(grades: Record<string, string>): AcademicResult {
-  const num = (key: string) => GRADE_NUMERIC[grades[key] || 'Entre 10 et 12'] ?? 62;
+  // Correctif rapport v5, N6 : une matière déclarée « Non suivi »
+  // recevait quand même la note neutre de 50 et continuait d’alimenter
+  // les pistes d’orientation — d’où une piste « Chimiste / Santé »
+  // « s’appuyant sur vos résultats en SVT » proposée à quelqu’un qui
+  // n’a JAMAIS suivi la SVT. Désormais, « Non suivi » EXCLUT la matière
+  // du calcul : les scores sont des moyennes pondérées renormalisées
+  // sur les seules matières suivies, et une piste dont AUCUNE matière
+  // d’appui n’est suivie n’est plus proposée.
+  const numOrNull = (key: string): number | null => {
+    const raw = grades[key];
+    if (raw === 'Non suivi') return null;
+    return GRADE_NUMERIC[raw || 'Entre 10 et 12'] ?? 62;
+  };
 
-  const sciScore = Math.round(num('mathematiques') * 0.4 + num('svt') * 0.3 + num('physique_chimie') * 0.3);
-  const litScore = Math.round(num('francais') * 0.45 + num('histoire_philo') * 0.35 + num('langues') * 0.2);
-  const artScore = Math.round(num('arts_design') * 0.6 + num('francais') * 0.2 + num('histoire_philo') * 0.2);
-  const bioChemScore = Math.round(num('svt') * 0.5 + num('physique_chimie') * 0.35 + num('mathematiques') * 0.15);
+  /** Moyenne pondérée sur les matières SUIVIES uniquement (null si aucune). */
+  const weighted = (parts: [string, number][]): number | null => {
+    let totalWeight = 0;
+    let total = 0;
+    for (const [key, weight] of parts) {
+      const value = numOrNull(key);
+      if (value === null) continue;
+      totalWeight += weight;
+      total += value * weight;
+    }
+    if (totalWeight === 0) return null;
+    return Math.round(total / totalWeight);
+  };
+
+  const sciScore = weighted([
+    ['mathematiques', 0.4],
+    ['svt', 0.3],
+    ['physique_chimie', 0.3],
+  ]);
+  const litScore = weighted([
+    ['francais', 0.45],
+    ['histoire_philo', 0.35],
+    ['langues', 0.2],
+  ]);
+  const artScore = weighted([
+    ['arts_design', 0.6],
+    ['francais', 0.2],
+    ['histoire_philo', 0.2],
+  ]);
+  const bioChemScore = weighted([
+    ['svt', 0.5],
+    ['physique_chimie', 0.35],
+    ['mathematiques', 0.15],
+  ]);
 
   const aptitudes: string[] = [];
-  if (sciScore >= 75) aptitudes.push('Très bonnes aptitudes scientifiques, quantitatives et logiques');
-  if (bioChemScore >= 78) aptitudes.push('Forte sensibilité expérimentale aux sciences du vivant et de la matière');
-  if (litScore >= 74) aptitudes.push('Solide maîtrise rédactionnelle, esprit critique et synthèse humaniste');
-  if (artScore >= 74) aptitudes.push('Sensibilité esthétique, conception visuelle et expression singulière');
-  if (num('langues') >= 78) aptitudes.push('Aisance interculturelle et communication multilingue');
+  if (sciScore !== null && sciScore >= 75) aptitudes.push('Très bonnes aptitudes scientifiques, quantitatives et logiques');
+  if (bioChemScore !== null && bioChemScore >= 78) aptitudes.push('Forte sensibilité expérimentale aux sciences du vivant et de la matière');
+  if (litScore !== null && litScore >= 74) aptitudes.push('Solide maîtrise rédactionnelle, esprit critique et synthèse humaniste');
+  if (artScore !== null && artScore >= 74) aptitudes.push('Sensibilité esthétique, conception visuelle et expression singulière');
+  const languesScore = numOrNull('langues');
+  if (languesScore !== null && languesScore >= 78) aptitudes.push('Aisance interculturelle et communication multilingue');
   if (aptitudes.length === 0) {
     aptitudes.push('Profil polyvalent équilibré permettant de conjuguer pratique terrain et formation évolutive');
   }
 
-  const orientations = [
-    {
-      career: 'Chimiste, Chercheur en Biotechnologies ou Santé',
-      field: 'Sciences du Vivant & Laboratoire',
-      relevance: Math.min(96, bioChemScore),
-      explanation: 'S’appuie directement sur vos résultats en SVT et Physique-Chimie.',
-    },
-    {
-      career: 'Ingénieur Systèmes, Data Science ou Architecture Technique',
-      field: 'Mathématiques Appliquées & Ingénierie',
-      relevance: Math.min(96, Math.round(num('mathematiques') * 0.55 + num('physique_chimie') * 0.45)),
-      explanation: 'Valorise votre rigueur mathématique et votre structuration analytique.',
-    },
-    {
-      career: 'Écrivain, Journaliste, Éditeur ou Juriste Sciences Humaines',
-      field: 'Lettres, Philosophie & Médias',
-      relevance: Math.min(96, litScore),
-      explanation: 'Met à profit vos performances en Français, Philosophie et argumentation.',
-    },
-    {
-      career: 'Architecte d’Intérieur, Designer Produit ou Directeur Artistique',
-      field: 'Arts Appliqués & Conception',
-      relevance: Math.min(96, artScore),
-      explanation: 'Combine sensibilité plastique, culture générale et projection spatiale.',
-    },
-    {
-      career: 'Diplomatie, Relations Internationales ou Conseil Interculturel',
-      field: 'Langues & Sciences Sociales',
-      relevance: Math.min(96, Math.round(num('langues') * 0.55 + num('histoire_philo') * 0.45)),
-      explanation: 'Exploite votre ouverture linguistique et votre compréhension géopolitique.',
-    },
-  ].sort((a, b) => b.relevance - a.relevance);
+  interface OrientationCandidate {
+    career: string;
+    field: string;
+    relevance: number;
+    explanation: string;
+  }
+  const orientations: OrientationCandidate[] = [];
+  const addOrientation = (
+    candidate: Omit<OrientationCandidate, 'relevance'> & { score: number | null }
+  ) => {
+    if (candidate.score === null) return;
+    orientations.push({
+      career: candidate.career,
+      field: candidate.field,
+      relevance: Math.min(96, candidate.score),
+      explanation: candidate.explanation,
+    });
+  };
+
+  addOrientation({
+    career: 'Chimiste, Chercheur en Biotechnologies ou Santé',
+    field: 'Sciences du Vivant & Laboratoire',
+    score: bioChemScore,
+    explanation:
+      'S’appuie directement sur vos résultats dans les matières scientifiques que vous avez suivies (SVT, Physique-Chimie, Mathématiques).',
+  });
+  addOrientation({
+    career: 'Ingénieur Systèmes, Data Science ou Architecture Technique',
+    field: 'Mathématiques Appliquées & Ingénierie',
+    score: weighted([
+      ['mathematiques', 0.55],
+      ['physique_chimie', 0.45],
+    ]),
+    explanation: 'Valorise votre rigueur mathématique et votre structuration analytique.',
+  });
+  addOrientation({
+    career: 'Écrivain, Journaliste, Éditeur ou Juriste Sciences Humaines',
+    field: 'Lettres, Philosophie & Médias',
+    score: litScore,
+    explanation: 'Met à profit vos performances en Français, Philosophie et argumentation.',
+  });
+  addOrientation({
+    career: 'Architecte d’Intérieur, Designer Produit ou Directeur Artistique',
+    field: 'Arts Appliqués & Conception',
+    score: artScore,
+    explanation: 'Combine sensibilité plastique, culture générale et projection spatiale.',
+  });
+  addOrientation({
+    career: 'Diplomatie, Relations Internationales ou Conseil Interculturel',
+    field: 'Langues & Sciences Sociales',
+    score: weighted([
+      ['langues', 0.55],
+      ['histoire_philo', 0.45],
+    ]),
+    explanation: 'Exploite votre ouverture linguistique et votre compréhension géopolitique.',
+  });
+  orientations.sort((a, b) => b.relevance - a.relevance);
 
   // Ensure all known subjects are normalized in saved snapshot
   const normalizedGrades: Record<string, string> = {};
@@ -626,12 +742,18 @@ export function evaluateCognitiveQuiz(
   const spatialScore = domainPercent('spatial');
   const overallScore = Math.round((logicScore + verbalScore + spatialScore) / 3);
 
+  // Libellé DYNAMIQUE (correctif rapport v5, m4) : avant, « Dominante
+  // Logico-Déductive » s’affichait dès que la logique égalait les autres
+  // domaines — donc aussi à 0/100 partout. Désormais : aucune bonne
+  // réponse ou égalité entre domaines = pas de dominante revendiquée.
   let profileLabel = 'Agilité Cognitive Polyvalente';
-  if (logicScore >= verbalScore && logicScore >= spatialScore) {
+  if (overallScore === 0) {
+    profileLabel = 'Profil à découvrir — aucune dominante pour le moment';
+  } else if (logicScore > verbalScore && logicScore > spatialScore) {
     profileLabel = 'Dominante Logico-Déductive';
-  } else if (verbalScore >= logicScore && verbalScore >= spatialScore) {
+  } else if (verbalScore > logicScore && verbalScore > spatialScore) {
     profileLabel = 'Dominante Verbale & Conceptuelle';
-  } else {
+  } else if (spatialScore > logicScore && spatialScore > verbalScore) {
     profileLabel = 'Dominante Visuo-Spatiale & Intuitive';
   }
 
@@ -780,6 +902,112 @@ export function getPersonalizedResourcesForTraits(traits: TraitScores) {
   return [...PERSONALIZED_RESOURCES].sort(
     (a, b) => rankedTraits.indexOf(a.targetTrait) - rankedTraits.indexOf(b.targetTrait)
   );
+}
+
+/* ── Horoscope du jour (correctif rapport v5, M9) ───────────────────────
+ * L’horoscope était annoncé mais introuvable. Il est désormais généré
+ * CHAQUE JOUR, pour chaque signe, de façon DÉTERMINISTE : même signe +
+ * même date = même texte (stable toute la journée, différent le
+ * lendemain), construit à partir des caractéristiques RÉELLES du signe
+ * (élément, forces, défis de sa fiche). C’est un contenu d’inspiration
+ * ludique — l’interface le présente comme tel, sans prétention
+ * prédictive. Aucune donnée externe, aucun hasard non reproductible. */
+
+export interface DailyHoroscope {
+  sign: ZodiacSignName;
+  /** Date du jour au format YYYY-MM-DD. */
+  dateKey: string;
+  /** Titre court de la journée. */
+  headline: string;
+  /** Texte d’inspiration du jour (2 phrases). */
+  text: string;
+  /** Conseil pratique du jour. */
+  advice: string;
+  /** Énergie du jour, de 1 à 5. */
+  energy: number;
+  luckyNumber: number;
+  luckyColor: string;
+}
+
+const HOROSCOPE_HEADLINES = [
+  'Une journée pour avancer à votre rythme',
+  'L’élan juste, au bon moment',
+  'Clarifier avant d’agir',
+  'Un jour pour relier et apaiser',
+  'L’audace mesurée porte ses fruits',
+  'Écouter, puis décider',
+  'Le détail qui change tout',
+  'Semer aujourd’hui, récolter bientôt',
+];
+
+const HOROSCOPE_OPENINGS = [
+  'Votre élément {element} colore cette journée d’une énergie particulière',
+  'La journée met en lumière ce qui fait votre force',
+  'Un vent de {element} souffle sur vos projets aujourd’hui',
+  'Votre signe trouve aujourd’hui un terrain d’expression favorable',
+  'Les échanges du jour résonnent avec votre nature profonde',
+  'Cette journée invite à conjuguer intuition et méthode',
+];
+
+const HOROSCOPE_ADVICES = [
+  'Gardez 20 minutes pour vous recentrer avant vos rendez-vous importants.',
+  'Notez vos idées par écrit : l’une d’elles mérite d’être creusée cette semaine.',
+  'Dites non à une sollicitation secondaire pour protéger l’essentiel.',
+  'Reprenez contact avec une personne dont le regard vous aide à avancer.',
+  'Terminez une petite tâche en attente : l’élan suivra pour les grandes.',
+  'Observez avant de répondre : une information utile arrive en fin de journée.',
+  'Accordez-vous une vraie pause loin des écrans en milieu de journée.',
+  'Formulez votre demande clairement : elle a de bonnes chances d’être entendue.',
+];
+
+const HOROSCOPE_COLORS = [
+  'Doré doux',
+  'Terracotta',
+  'Bleu nuit',
+  'Vert sauge',
+  'Ivoire',
+  'Bordeaux profond',
+  'Turquoise pâle',
+  'Lavande',
+];
+
+function hashString(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
+export function getDailyHoroscope(
+  sign: ZodiacSignName,
+  date: Date = new Date()
+): DailyHoroscope {
+  const detail = ZODIAC_DETAILS[sign];
+  const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
+    date.getDate()
+  ).padStart(2, '0')}`;
+  const seed = hashString(`${sign}|${dateKey}`);
+  const pick = <T,>(arr: T[], salt: number): T => arr[(seed + salt * 7) % arr.length];
+
+  const strength = detail.strengths[seed % detail.strengths.length];
+  const challenge = detail.challenges[(seed >> 3) % detail.challenges.length];
+  const opening = pick(HOROSCOPE_OPENINGS, 1).replace('{element}', detail.element);
+  const text =
+    `${opening}. Votre atout du jour : ${strength.toLowerCase()}. ` +
+    `Restez attentive à ce point de vigilance : ${challenge.toLowerCase()} — le traverser avec calme fait partie de votre chemin du jour.`;
+
+  return {
+    sign,
+    dateKey,
+    headline: pick(HOROSCOPE_HEADLINES, 2),
+    text,
+    advice: pick(HOROSCOPE_ADVICES, 3),
+    energy: 2 + (seed % 4), // 2 à 5 — jamais d’extrême artificiel
+    luckyNumber: 1 + (seed % 31),
+    luckyColor: pick(HOROSCOPE_COLORS, 4),
+  };
 }
 
 export { BADGE_CATALOG };

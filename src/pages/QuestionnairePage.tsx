@@ -617,6 +617,11 @@ export const QuestionnairePage: React.FC = () => {
           {answeredCount} réponses enregistrées · progression
           sauvegardée automatiquement, vous pouvez faire une pause à la fin de chaque bloc.
         </p>
+        <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+          Questionnaire adaptatif : certaines questions s’ajoutent selon vos réponses — le
+          nombre total varie donc légèrement d’un parcours à l’autre (environ 24 à 28
+          questions), et la barre de progression suit vos réponses réelles.
+        </p>
         <AnimatePresence>
           {currentQ.condition && (
             <motion.p

@@ -57,13 +57,17 @@ export const ZodiacWheel: React.FC<{ chart: NatalChart; className?: string }> = 
 
   return (
     <motion.svg
-      viewBox="-10 -10 440 440"
+      // viewBox élargie à gauche et en haut (rapport v5, m10) : le
+      // marqueur « ASC », ancré à x≈6 avec un texte aligné à droite,
+      // débordait du cadre et s’affichait coupé en « SC ». La marge
+      // ajoutée le rend entièrement visible, de même que « MC » en haut.
+      viewBox="-44 -14 474 444"
       role="img"
       aria-label={`Roue du zodiaque du thème natal : ascendant ${chart.ascendantSign}, Soleil en ${chart.sunSign}, Lune en ${chart.moonSign}`}
       className={className}
-      initial={{ opacity: 0, rotate: -6, scale: 0.96 }}
+      initial={{ opacity: 0, rotate: -3, scale: 0.98 }}
       animate={{ opacity: 1, rotate: 0, scale: 1 }}
-      transition={{ duration: 0.9, ease: EDITORIAL_EASE }}
+      transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
     >
       <defs>
         <radialGradient id="wheel-core" cx="50%" cy="50%" r="50%">

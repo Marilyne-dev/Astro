@@ -206,6 +206,19 @@ export interface CommunityPost {
   likedByMe?: boolean;
   isReported?: boolean;
   createdAt: string;
+  /** Nombre de commentaires connus (chargés ou comptés côté serveur). */
+  commentsCount?: number;
+}
+
+/** Commentaire sous une publication de communauté (rapport v5, M6). */
+export interface PostComment {
+  id: string;
+  postId: string;
+  authorId: string;
+  authorName: string;
+  authorSign: ZodiacSignName;
+  content: string;
+  createdAt: string;
 }
 
 export interface CommunityMemberProfile {
@@ -237,6 +250,10 @@ export interface PrivateMessage {
   sender: 'me' | 'them';
   content: string;
   createdAt: string;
+  /** Horodatage ISO brut (tri et calcul des non-lus, M8). */
+  createdAtIso?: string;
+  /** Pour les messages reçus : lu ou non (centre de notifications, M8). */
+  isRead?: boolean;
 }
 
 export interface ContactSubmission {
@@ -252,6 +269,7 @@ export type AppRoute =
   | 'accueil'
   | 'auth'
   | 'dashboard'
+  | 'resultats'
   | 'questionnaire'
   | 'citations'
   | 'astrologie'
@@ -263,7 +281,8 @@ export type AppRoute =
   | 'profil'
   | 'mentions-legales'
   | 'cgu'
-  | 'confidentialite';
+  | 'confidentialite'
+  | 'introuvable';
 
 /* ── Thème natal complet (Phase 2) ─────────────────────────────────────── */
 

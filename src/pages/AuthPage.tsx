@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, Calendar, Sparkles } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { IMAGES, ZODIAC_DETAILS } from '../data/catalog';
-import { calculateAge, getZodiacSign } from '../utils/engines';
+import { calculateAge, getZodiacSign, SIGN_COMMUNITY_PLURALS, validateBirthDate } from '../utils/engines';
 import { AnimatedBackdrop } from '../components/AnimatedBackdrop';
 import {
   ConstellationArcIllustration,
@@ -38,16 +38,33 @@ export const AuthPage: React.FC = () => {
   const [firstName, setFirstName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [birthDate, setBirthDate] = useState('1996-05-28');
+  // Champ date VIERGE au départ (rapport v5, P4-4) : il était pré-rempli
+  // avec la date d’une inscription précédente (28/05/1996) et la saisie
+  // au clavier « s’accumulait » de façon incohérente. Chaque inscription
+  // part désormais d’un champ vide, avec des bornes réalistes.
+  const [birthDate, setBirthDate] = useState('');
   const [city, setCity] = useState('');
   const [relationshipGoal, setRelationshipGoal] = useState<'friendship' | 'romance' | 'both'>('both');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const previewSign = birthDate ? getZodiacSign(birthDate) : null;
-  const previewAge = birthDate ? calculateAge(birthDate) : null;
+  const birthDateError = birthDate ? validateBirthDate(birthDate) : null;
+  const birthDateValid = Boolean(birthDate) && birthDateError === null;
+  const previewSign = birthDateValid ? getZodiacSign(birthDate) : null;
+  const previewAge = birthDateValid ? calculateAge(birthDate) : null;
   const signInfo = previewSign ? ZODIAC_DETAILS[previewSign] : null;
+  // Bornes du sélecteur : 16 ans minimum, 100 ans maximum.
+  const maxBirthIso = (() => {
+    const d = new Date();
+    d.setFullYear(d.getFullYear() - 16);
+    return d.toISOString().slice(0, 10);
+  })();
+  const minBirthIso = (() => {
+    const d = new Date();
+    d.setFullYear(d.getFullYear() - 100);
+    return d.toISOString().slice(0, 10);
+  })();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -503,11 +520,23 @@ export const AuthPage: React.FC = () => {
                             id="auth-birthdate"
                             type="date"
                             required
+                            min={minBirthIso}
+                            max={maxBirthIso}
                             value={birthDate}
                             onChange={(e) => setBirthDate(e.target.value)}
+                            aria-invalid={birthDateError ? true : undefined}
                             className="field-amber w-full px-3.5 py-2.5 text-base sm:text-sm tabular-nums"
                           />
                         </div>
+                        {birthDateError ? (
+                          <p role="alert" className="mt-1.5 text-xs font-medium text-red-700">
+                            {birthDateError}
+                          </p>
+                        ) : (
+                          <p className="mt-1.5 text-[11px] text-slate-500">
+                            Astrolia est réservé aux 16 ans et plus.
+                          </p>
+                        )}
                       </div>
 
                       <div>
@@ -555,7 +584,8 @@ export const AuthPage: React.FC = () => {
                           </div>
                           <p className="mt-1 text-xs leading-relaxed text-slate-700">
                             Invitation automatique à la{' '}
-                            <strong>Communauté des {signInfo.name}</strong> dès validation.
+                            <strong>Communauté des {SIGN_COMMUNITY_PLURALS[signInfo.name]}</strong>{' '}
+                            dès validation.
                           </p>
                         </div>
                       </motion.div>

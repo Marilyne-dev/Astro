@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   PolarAngleAxis,
@@ -26,6 +26,7 @@ import { IMAGES, ZODIAC_DETAILS } from '../data/catalog';
 import {
   BADGE_CATALOG,
   computeGamificationLevel,
+  getDailyHoroscope,
   getPersonalizedResourcesForTraits,
   getSuggestedCommunities,
 } from '../utils/engines';
@@ -82,6 +83,172 @@ const BADGE_THEMES = [
   },
 ];
 
+/* ── Météo du jour (rapport v5, M9) ────────────────────────────────────
+ * Données RÉELLES et gratuites, sans clé API : Open-Meteo (géocodage de
+ * la ville du profil, puis prévisions). Aucune valeur n’est inventée :
+ * si la ville est absente ou le service injoignable, la carte l’explique
+ * au lieu d’afficher une météo fictive. */
+const WEATHER_CODE_LABELS: Record<number, string> = {
+  0: 'Ciel dégagé',
+  1: 'Plutôt dégagé',
+  2: 'Partiellement nuageux',
+  3: 'Couvert',
+  45: 'Brouillard',
+  48: 'Brouillard givrant',
+  51: 'Bruine légère',
+  53: 'Bruine',
+  55: 'Bruine dense',
+  56: 'Bruine verglaçante',
+  57: 'Bruine verglaçante dense',
+  61: 'Pluie faible',
+  63: 'Pluie modérée',
+  65: 'Pluie forte',
+  66: 'Pluie verglaçante',
+  67: 'Pluie verglaçante forte',
+  71: 'Neige faible',
+  73: 'Neige modérée',
+  75: 'Neige forte',
+  77: 'Grains de neige',
+  80: 'Averses faibles',
+  81: 'Averses modérées',
+  82: 'Averses violentes',
+  85: 'Averses de neige',
+  86: 'Averses de neige fortes',
+  95: 'Orage',
+  96: 'Orage avec grêle faible',
+  99: 'Orage avec grêle forte',
+};
+
+interface WeatherNow {
+  label: string;
+  temperature: number;
+  humidity: number;
+  wind: number;
+  tempMin: number;
+  tempMax: number;
+  placeName: string;
+}
+
+const WeatherCard: React.FC<{ city: string; onGoProfile: () => void }> = ({ city, onGoProfile }) => {
+  const [weather, setWeather] = useState<WeatherNow | null>(null);
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error' | 'done'>('idle');
+
+  useEffect(() => {
+    const place = city.trim();
+    if (!place) {
+      setStatus('idle');
+      return;
+    }
+    let cancelled = false;
+    const cacheKey = `astrolia_weather_${place.toLowerCase()}`;
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null') as {
+        at: number;
+        data: WeatherNow;
+      } | null;
+      if (cached && Date.now() - cached.at < 30 * 60 * 1000) {
+        setWeather(cached.data);
+        setStatus('done');
+        return;
+      }
+    } catch {
+      // Cache illisible : on repart sur un appel réseau.
+    }
+    setStatus('loading');
+    void (async () => {
+      try {
+        const geoRes = await fetch(
+          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(place)}&count=1&language=fr&format=json`
+        );
+        const geo = (await geoRes.json()) as {
+          results?: { latitude: number; longitude: number; name: string; country?: string }[];
+        };
+        const spot = geo.results?.[0];
+        if (!spot) throw new Error('ville introuvable');
+        const fcRes = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${spot.latitude}&longitude=${spot.longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto`
+        );
+        const fc = (await fcRes.json()) as {
+          current?: {
+            temperature_2m: number;
+            relative_humidity_2m: number;
+            weather_code: number;
+            wind_speed_10m: number;
+          };
+          daily?: { temperature_2m_max: number[]; temperature_2m_min: number[] };
+        };
+        if (!fc.current) throw new Error('prévisions indisponibles');
+        const data: WeatherNow = {
+          label: WEATHER_CODE_LABELS[fc.current.weather_code] || 'Conditions variables',
+          temperature: Math.round(fc.current.temperature_2m),
+          humidity: Math.round(fc.current.relative_humidity_2m),
+          wind: Math.round(fc.current.wind_speed_10m),
+          tempMin: Math.round(fc.daily?.temperature_2m_min?.[0] ?? fc.current.temperature_2m),
+          tempMax: Math.round(fc.daily?.temperature_2m_max?.[0] ?? fc.current.temperature_2m),
+          placeName: spot.country ? `${spot.name} (${spot.country})` : spot.name,
+        };
+        if (cancelled) return;
+        setWeather(data);
+        setStatus('done');
+        try {
+          sessionStorage.setItem(cacheKey, JSON.stringify({ at: Date.now(), data }));
+        } catch {
+          // Cache facultatif.
+        }
+      } catch {
+        if (!cancelled) setStatus('error');
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [city]);
+
+  return (
+    <div className="rounded-2xl border border-sky-200/80 bg-gradient-to-b from-white/95 to-sky-400/10 p-5 backdrop-blur-xs sm:p-6">
+      <p className="text-xs font-semibold text-sky-700">Météo du jour · {city || 'votre ville'}</p>
+      {!city.trim() ? (
+        <div className="mt-3">
+          <p className="text-sm leading-relaxed text-slate-700">
+            Indiquez votre ville dans votre profil pour afficher ici la météo réelle de chez
+            vous, mise à jour chaque jour.
+          </p>
+          <button
+            type="button"
+            onClick={onGoProfile}
+            className="mt-3 rounded-lg border border-sky-300 bg-sky-400/10 px-3.5 py-2 text-xs font-semibold text-sky-800 hover:bg-sky-400/15"
+          >
+            Compléter mon profil
+          </button>
+        </div>
+      ) : status === 'loading' || status === 'idle' ? (
+        <p className="mt-3 text-sm text-slate-500">Chargement de la météo…</p>
+      ) : status === 'error' || !weather ? (
+        <p className="mt-3 text-sm leading-relaxed text-slate-600">
+          Météo momentanément indisponible pour « {city} » (ville non reconnue ou service
+          injoignable). Aucune valeur n’est affichée plutôt qu’une météo inventée.
+        </p>
+      ) : (
+        <div className="mt-3">
+          <div className="flex items-baseline gap-3">
+            <span className="font-editorial text-4xl font-semibold text-slate-900 tabular-nums">
+              {weather.temperature}°C
+            </span>
+            <span className="text-sm font-medium text-slate-700">{weather.label}</span>
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-slate-600">
+            {weather.placeName} · Min {weather.tempMin}°C / Max {weather.tempMax}°C · Humidité{' '}
+            {weather.humidity} % · Vent {weather.wind} km/h
+          </p>
+          <p className="mt-2 text-[11px] text-slate-400">
+            Données réelles fournies par Open-Meteo (service gratuit, sans clé).
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const DashboardPage: React.FC = () => {
   const {
     user,
@@ -100,6 +267,8 @@ export const DashboardPage: React.FC = () => {
   } = useApp();
 
   const [shareCopied, setShareCopied] = useState(false);
+  // Bibliothèque (M10) : ressource ouverte dans le lecteur intégré.
+  const [openResourceId, setOpenResourceId] = useState<string | null>(null);
 
   if (!user) {
     return (
@@ -463,6 +632,59 @@ export const DashboardPage: React.FC = () => {
         </div>
       </motion.section>
 
+      {/* Horoscope du jour + Météo réelle (rapport v5, M9) */}
+      <motion.section variants={fadeUpItemVariants} className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-b from-white/95 to-amber-400/10 p-5 backdrop-blur-xs sm:p-6 lg:col-span-7">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold text-amber-700">
+                Horoscope du jour · {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+              </p>
+              <h2 className="mt-1 font-editorial text-xl font-semibold text-slate-900">
+                {user.zodiacSign} — {getDailyHoroscope(user.zodiacSign).headline}
+              </h2>
+            </div>
+            <ZodiacElementCrest element={signDetail.element} className="h-11 w-11 shrink-0" />
+          </div>
+          {(() => {
+            const horo = getDailyHoroscope(user.zodiacSign);
+            return (
+              <>
+                <p className="mt-3 text-sm leading-relaxed text-slate-700">{horo.text}</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-700">
+                  <span className="font-semibold text-slate-900">Conseil du jour :</span>{' '}
+                  {horo.advice}
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600">
+                  <span>
+                    Énergie :{' '}
+                    <span aria-label={`${horo.energy} sur 5`} className="font-semibold text-amber-700">
+                      {'●'.repeat(horo.energy)}
+                      <span className="text-slate-300">{'●'.repeat(5 - horo.energy)}</span>
+                    </span>
+                  </span>
+                  <span>
+                    Nombre porte-bonheur :{' '}
+                    <strong className="tabular-nums">{horo.luckyNumber}</strong>
+                  </span>
+                  <span>
+                    Couleur du jour : <strong>{horo.luckyColor}</strong>
+                  </span>
+                </div>
+                <p className="mt-3 text-[11px] leading-relaxed text-slate-400">
+                  Inspiration quotidienne générée à partir des caractéristiques de votre signe —
+                  un contenu ludique et bienveillant, sans prétention prédictive. Le texte change
+                  chaque jour et reste identique toute la journée.
+                </p>
+              </>
+            );
+          })()}
+        </div>
+        <div className="lg:col-span-5">
+          <WeatherCard city={user.city || ''} onGoProfile={() => navigate('profil')} />
+        </div>
+      </motion.section>
+
       {/* Graphique Radar Psychométrique + Compatibilités Carrière */}
       <motion.section variants={fadeUpItemVariants} className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
         <motion.div
@@ -741,13 +963,22 @@ export const DashboardPage: React.FC = () => {
                 'text-amber-700',
               ];
               return (
-                <div key={res.id} className="py-3.5 first:pt-0 last:pb-0">
+                <button
+                  key={res.id}
+                  type="button"
+                  onClick={() => setOpenResourceId(res.id)}
+                  className="block w-full py-3.5 text-left first:pt-0 last:pb-0 hover:bg-amber-400/5"
+                  aria-haspopup="dialog"
+                >
                   <p className={`text-xs font-semibold ${typeColors[idx % typeColors.length]}`}>
                     {res.type} · {res.duration}
                   </p>
                   <p className="mt-0.5 text-sm font-semibold text-slate-900">{res.title}</p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-600">{res.summary}</p>
-                </div>
+                  <p className="mt-1.5 text-xs font-semibold text-indigo-700">
+                    {res.type === 'Podcast' ? 'Lire les notes d’épisode →' : 'Ouvrir et lire →'}
+                  </p>
+                </button>
               );
             })}
           </div>
@@ -975,6 +1206,72 @@ export const DashboardPage: React.FC = () => {
           </div>
         )}
       </motion.section>
+
+      {/* Lecteur de la Bibliothèque Personnalisée (M10) : le contenu
+          complet de la ressource choisie, lisible dans l’application. */}
+      <AnimatePresence>
+        {openResourceId &&
+          (() => {
+            const res = resources.find((r) => r.id === openResourceId);
+            if (!res) return null;
+            return (
+              <motion.div
+                key="resource-reader"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 sm:items-center sm:p-6"
+                role="dialog"
+                aria-modal="true"
+                aria-label={res.title}
+                onClick={() => setOpenResourceId(null)}
+              >
+                <motion.div
+                  initial={{ y: 24, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: 16, opacity: 0 }}
+                  transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
+                  className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl sm:p-8"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-semibold text-indigo-700">
+                        {res.type} · {res.duration}
+                        {res.type === 'Podcast' ? ' · notes d’épisode (version texte)' : ''}
+                      </p>
+                      <h2 className="mt-1 font-editorial text-xl font-semibold text-slate-900 sm:text-2xl">
+                        {res.title}
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setOpenResourceId(null)}
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+                      aria-label="Fermer la lecture"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  <div className="mt-4 space-y-4">
+                    {res.content.map((paragraph, i) => (
+                      <p key={i} className="text-sm leading-relaxed text-slate-700">
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setOpenResourceId(null)}
+                    className="mt-6 inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-gradient-to-r from-indigo-900 to-rose-800 px-4 py-2.5 text-xs font-semibold text-white hover:opacity-95 sm:w-auto"
+                  >
+                    Terminer la lecture
+                  </button>
+                </motion.div>
+              </motion.div>
+            );
+          })()}
+      </AnimatePresence>
     </motion.div>
   );
 };

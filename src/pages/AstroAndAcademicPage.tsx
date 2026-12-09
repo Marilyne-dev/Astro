@@ -13,6 +13,7 @@ import { AcademicResult, AstroCompatibilityCheck, NatalChart } from '../types';
 import {
   computeAstroCompatibility,
   evaluateAcademicGrades,
+  getDailyHoroscope,
   getZodiacSign,
 } from '../utils/engines';
 import { computeNatalChart, effectiveUtcOffsetMinutes, formatDegree } from '../utils/natalChart';
@@ -480,6 +481,54 @@ export const AstrologyPage: React.FC = () => {
         </div>
       </motion.div>
 
+      {/* Horoscope du jour du signe actif (rapport v5, M9) */}
+      {(() => {
+        const horo = getDailyHoroscope(activeSign);
+        return (
+          <motion.section
+            variants={fadeUpItemVariants}
+            className="rounded-2xl border border-violet-300/40 bg-gradient-to-br from-night-800/85 via-indigo-400/10 to-night-900/90 p-5 sm:p-7"
+            aria-label={`Horoscope du jour pour le signe ${activeSign}`}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold text-violet-700">
+                  Horoscope du jour · {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+                </p>
+                <h2 className="mt-1 font-editorial text-xl font-semibold text-slate-900 sm:text-2xl">
+                  {activeSign} {signDetail.symbol} — {horo.headline}
+                </h2>
+              </div>
+              <Sparkles className="h-6 w-6 shrink-0 text-violet-700" aria-hidden="true" />
+            </div>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-700">{horo.text}</p>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-700">
+              <span className="font-semibold text-slate-900">Conseil du jour :</span> {horo.advice}
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600">
+              <span>
+                Énergie :{' '}
+                <span aria-label={`${horo.energy} sur 5`} className="font-semibold text-violet-700">
+                  {'●'.repeat(horo.energy)}
+                  <span className="text-slate-300">{'●'.repeat(5 - horo.energy)}</span>
+                </span>
+              </span>
+              <span>
+                Nombre porte-bonheur : <strong className="tabular-nums">{horo.luckyNumber}</strong>
+              </span>
+              <span>
+                Couleur du jour : <strong>{horo.luckyColor}</strong>
+              </span>
+            </div>
+            <p className="mt-3 text-[11px] leading-relaxed text-slate-400">
+              Inspiration quotidienne générée à partir des caractéristiques du signe {activeSign} —
+              contenu ludique, sans prétention prédictive. Même texte toute la journée, nouveau
+              texte demain.
+            </p>
+          </motion.section>
+        );
+      })()}
+
       {/* Thème Natal Automatique */}
       <motion.section
         variants={fadeUpItemVariants}
@@ -807,7 +856,8 @@ export const AcademicOrientationPage: React.FC = () => {
                 <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
                   Indiquez vos tranches de notes habituelles dans chaque discipline : notre moteur
                   identifie vos pôles d’excellence et calcule le pourcentage de pertinence par
-                  filière.
+                  filière. Une matière déclarée « Non suivi » est exclue du calcul : elle ne peut
+                  ni gonfler ni alimenter une piste.
                 </p>
               </div>
               <GraduationCap className="hidden h-10 w-10 shrink-0 text-emerald-700 sm:block" aria-hidden="true" />
@@ -910,6 +960,11 @@ export const AcademicOrientationPage: React.FC = () => {
               <h2 className="font-editorial text-xl font-semibold text-slate-900">
                 Pistes d’Orientation Professionnelle &amp; Académique
               </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+                La « pertinence » d’une piste est la moyenne de vos tranches de notes dans les
+                matières qui la portent — uniquement celles que vous avez suivies. Une piste dont
+                aucune matière d’appui n’a été suivie n’est pas proposée.
+              </p>
               <div className="mt-5 space-y-4">
                 {result.orientations.map((o, idx) => {
                   const barGrads = [

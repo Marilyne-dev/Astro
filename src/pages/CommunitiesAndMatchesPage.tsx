@@ -5,6 +5,7 @@ import {
   Flag,
   Heart,
   Image as ImageIcon,
+  Lock,
   MessageSquare,
   Send,
   ShieldAlert,
@@ -15,6 +16,7 @@ import {
 import { IMAGES } from '../data/catalog';
 import type { Community } from '../types';
 import { useApp } from '../context/AppContext';
+import { isUuid } from '../lib/supabaseData';
 import {
   computeMemberCompatibility,
   getSuggestedCommunities,
@@ -38,6 +40,10 @@ export const CommunitiesPage: React.FC = () => {
     createCommunityPost,
     toggleLikePost,
     reportPost,
+    postComments,
+    commentsUnavailable,
+    loadPostComments,
+    addPostComment,
   } = useApp();
 
   const userSign = user?.zodiacSign || 'Gémeaux';
@@ -104,8 +110,75 @@ export const CommunitiesPage: React.FC = () => {
   };
   const [postContent, setPostContent] = useState('');
   const [topicTag, setTopicTag] = useState('Expérience personnelle');
-  const [attachPhoto, setAttachPhoto] = useState(false);
+  // Photo RÉELLE jointe à la publication (rapport v5, M7) : avant, le
+  // bouton basculait un booléen et joignait toujours la même image
+  // d’illustration. Désormais, il ouvre le sélecteur de fichiers de
+  // l’appareil ; la photo choisie est redimensionnée (max 1280 px) et
+  // compressée en JPEG dans le navigateur, puis jointe pour de vrai à
+  // la publication (visible par tous les membres).
+  const [photoDataUrl, setPhotoDataUrl] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState('');
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [moderationNotice, setModerationNotice] = useState('');
+  // Commentaires (M6) : fils ouverts, brouillons et erreurs par publication.
+  const [openCommentThreads, setOpenCommentThreads] = useState<Record<string, boolean>>({});
+  const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
+  const [commentErrors, setCommentErrors] = useState<Record<string, string>>({});
+
+  const handlePhotoFile = (file: File | undefined) => {
+    setPhotoError('');
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setPhotoError('Le fichier choisi n’est pas une image.');
+      return;
+    }
+    if (file.size > 12 * 1024 * 1024) {
+      setPhotoError('Cette image est trop lourde (12 Mo maximum).');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1280;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          setPhotoError('Impossible de préparer cette image sur cet appareil.');
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        setPhotoDataUrl(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = () => setPhotoError('Cette image n’a pas pu être lue.');
+      img.src = String(reader.result);
+    };
+    reader.onerror = () => setPhotoError('Cette image n’a pas pu être lue.');
+    reader.readAsDataURL(file);
+  };
+
+  const toggleCommentThread = (postId: string) => {
+    setOpenCommentThreads((prev) => {
+      const next = { ...prev, [postId]: !prev[postId] };
+      if (next[postId]) void loadPostComments(postId);
+      return next;
+    });
+  };
+
+  const handlePublishComment = async (postId: string) => {
+    const draft = (commentDrafts[postId] || '').trim();
+    if (!draft) return;
+    setCommentErrors((prev) => ({ ...prev, [postId]: '' }));
+    const res = await addPostComment(postId, draft);
+    if (res.ok) {
+      setCommentDrafts((prev) => ({ ...prev, [postId]: '' }));
+    } else if (res.error) {
+      setCommentErrors((prev) => ({ ...prev, [postId]: res.error || '' }));
+    }
+  };
   // Panneau de signalement : publication visée + motif choisi (rien n'est
   // envoyé tant que l'utilisatrice n'a pas confirmé).
   const [reportTargetId, setReportTargetId] = useState<string | null>(null);
@@ -121,6 +194,13 @@ export const CommunitiesPage: React.FC = () => {
     allDisplayCommunities.find((c) => c.id === selectedCommunityId) || allDisplayCommunities[0];
 
   const isMember = user ? user.joinedCommunityIds.includes(activeCommunity.id) : false;
+
+  // Murs réservés aux membres (rapport v5, m9) : un compte CONNECTÉ qui
+  // n’a pas rejoint la communauté ne voit plus son mur — il doit
+  // d’abord adhérer (gratuit, un clic). Les visiteurs en mode découverte
+  // gardent la lecture libre, en lecture seule, comme annoncé sur la
+  // page de publication.
+  const wallLocked = Boolean(isAuthenticated && user && !isMember);
 
   // Signalement (correctif rapport v5, n°3) : un signalement NE supprime
   // PLUS la publication et ne la masque plus — il est enregistré pour
@@ -146,10 +226,11 @@ export const CommunitiesPage: React.FC = () => {
       activeCommunity.id,
       postContent,
       topicTag,
-      attachPhoto ? IMAGES.courtyardFriends : undefined
+      photoDataUrl || undefined
     );
     setPostContent('');
-    setAttachPhoto(false);
+    setPhotoDataUrl(null);
+    setPhotoError('');
   };
 
   const handleReportPost = (postId: string) => {
@@ -473,6 +554,28 @@ export const CommunitiesPage: React.FC = () => {
             )}
           </AnimatePresence>
 
+          {wallLocked ? (
+            <div className="rounded-2xl border border-dashed border-amber-300/60 bg-amber-400/10 p-8 text-center">
+              <Lock className="mx-auto h-7 w-7 text-amber-600" aria-hidden="true" />
+              <p className="mt-2 text-sm font-semibold text-slate-900">
+                Ce mur est réservé aux membres de {activeCommunity.name}
+              </p>
+              <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-600">
+                Rejoignez la communauté (gratuit) pour lire les publications, commenter et
+                partager les vôtres avec ses membres.
+              </p>
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => joinCommunity(activeCommunity)}
+                className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-gradient-to-r from-indigo-900 to-rose-800 px-5 py-2.5 text-xs font-semibold text-white hover:opacity-95"
+              >
+                Rejoindre {activeCommunity.name}
+              </motion.button>
+            </div>
+          ) : (
+            <>
           {/* Formulaire de publication coloré */}
           <form
             onSubmit={handlePublish}
@@ -504,16 +607,27 @@ export const CommunitiesPage: React.FC = () => {
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.97 }}
-                  onClick={() => setAttachPhoto((v) => !v)}
+                  onClick={() => fileInputRef.current?.click()}
                   className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold whitespace-nowrap ${
-                    attachPhoto
+                    photoDataUrl
                       ? 'border-rose-500 bg-rose-400/10 text-rose-800'
                       : 'border-rose-300/40 bg-rose-400/10 text-rose-800 hover:bg-rose-400/15'
                   }`}
                 >
                   <ImageIcon className="h-3.5 w-3.5 text-rose-600" aria-hidden="true" />
-                  <span>{attachPhoto ? 'Photo jointe ✓' : 'Joindre une photo illustrée'}</span>
+                  <span>{photoDataUrl ? 'Photo jointe ✓ (changer)' : 'Joindre une photo'}</span>
                 </motion.button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  aria-label="Choisir une photo à joindre à la publication"
+                  onChange={(e) => {
+                    handlePhotoFile(e.target.files?.[0]);
+                    e.target.value = '';
+                  }}
+                />
               </div>
 
               <motion.button
@@ -527,6 +641,31 @@ export const CommunitiesPage: React.FC = () => {
                 <span>Publier sur le mur</span>
               </motion.button>
             </div>
+            {photoError && (
+              <p role="alert" className="mt-2 text-xs font-medium text-red-700">
+                {photoError}
+              </p>
+            )}
+            {photoDataUrl && (
+              <div className="mt-3 flex items-start gap-3">
+                <img
+                  src={photoDataUrl}
+                  alt="Photo qui sera jointe à la publication"
+                  className="h-20 w-20 rounded-xl border border-rose-300/50 object-cover"
+                />
+                <div className="text-xs text-slate-600">
+                  <p className="font-semibold text-slate-800">Votre photo est prête à être publiée.</p>
+                  <p className="mt-0.5">Elle sera visible par les membres de la communauté.</p>
+                  <button
+                    type="button"
+                    onClick={() => setPhotoDataUrl(null)}
+                    className="mt-1.5 font-semibold text-rose-700 hover:underline"
+                  >
+                    Retirer la photo
+                  </button>
+                </div>
+              </div>
+            )}
           </form>
 
           {/* Liste des publications */}
@@ -612,12 +751,97 @@ export const CommunitiesPage: React.FC = () => {
                         <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
                         <span className="tabular-nums">{post.likesCount} Soutien(s)</span>
                       </motion.button>
+                      <button
+                        type="button"
+                        onClick={() => toggleCommentThread(post.id)}
+                        aria-expanded={Boolean(openCommentThreads[post.id])}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900"
+                      >
+                        <MessageSquare className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+                        <span className="tabular-nums">
+                          Commentaires ({postComments[post.id]?.length ?? post.commentsCount ?? 0})
+                        </span>
+                      </button>
                     </div>
+
+                    {/* Fil de commentaires (M6) */}
+                    {openCommentThreads[post.id] && (
+                      <div className="mt-4 space-y-3 border-t border-slate-900/10 pt-4">
+                        {commentsUnavailable && isUuid(post.id) && (
+                          <p className="rounded-lg border border-amber-300/50 bg-amber-400/10 px-3 py-2 text-xs text-amber-800">
+                            Les commentaires sont en cours d’activation sur le serveur :
+                            ils seront visibles par tous les membres très bientôt.
+                          </p>
+                        )}
+                        {(postComments[post.id] || []).length === 0 && !commentsUnavailable ? (
+                          <p className="text-xs text-slate-500">
+                            Aucun commentaire pour le moment. Lancez la discussion !
+                          </p>
+                        ) : (
+                          (postComments[post.id] || []).map((comment) => (
+                            <div key={comment.id} className="flex items-start gap-2.5">
+                              <MemberAvatar
+                                name={comment.authorName}
+                                sign={comment.authorSign}
+                                size="sm"
+                              />
+                              <div className="min-w-0 flex-1 rounded-xl border border-slate-900/10 bg-night-700/40 px-3 py-2">
+                                <p className="text-xs">
+                                  <span className="font-semibold text-slate-900">
+                                    {comment.authorName}
+                                  </span>{' '}
+                                  <span className="text-slate-500">
+                                    · {comment.authorSign} · {comment.createdAt}
+                                  </span>
+                                </p>
+                                <p className="mt-0.5 text-xs leading-relaxed text-slate-700">
+                                  {comment.content}
+                                </p>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                        <div className="flex flex-col gap-2 min-[420px]:flex-row">
+                          <input
+                            type="text"
+                            aria-label={`Commenter la publication de ${post.authorName}`}
+                            value={commentDrafts[post.id] || ''}
+                            onChange={(e) =>
+                              setCommentDrafts((prev) => ({ ...prev, [post.id]: e.target.value }))
+                            }
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                void handlePublishComment(post.id);
+                              }
+                            }}
+                            placeholder="Écrire un commentaire bienveillant…"
+                            className="field-indigo flex-1 px-3.5 py-2.5 text-base font-medium sm:text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => void handlePublishComment(post.id)}
+                            disabled={!(commentDrafts[post.id] || '').trim()}
+                            className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-900 to-rose-800 px-4 py-2 text-xs font-semibold text-white hover:opacity-95 disabled:opacity-40 whitespace-nowrap"
+                          >
+                            <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Commenter</span>
+                          </button>
+                        </div>
+                        {commentErrors[post.id] && (
+                          <p role="alert" className="text-xs font-medium text-red-700">
+                            {commentErrors[post.id]}
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </motion.article>
                 ))}
               </AnimatePresence>
             )}
           </div>
+            </>
+          )}
         </section>
       </motion.div>
     </motion.div>
@@ -638,6 +862,8 @@ export const MatchesAndMessagesPage: React.FC = () => {
     sendPrivateMessage,
     blockMember,
     refreshSocialData,
+    conversationReadAt,
+    markConversationRead,
   } = useApp();
 
   // À chaque ouverture de la page, on recharge amitiés et messages
@@ -649,13 +875,42 @@ export const MatchesAndMessagesPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const [modeFilter, setModeFilter] = useState<'all' | 'friendship' | 'romance'>('all');
-  const [cityFilter, setCityFilter] = useState('');
-  const [interestSearch, setInterestSearch] = useState('');
-  const [maxAge, setMaxAge] = useState<number>(45);
-  const [activeChatMemberId, setActiveChatMemberId] = useState<string>(
-    members[0]?.id || 'member-claire'
+  // Filtres CONSERVÉS entre les navigations (rapport v5, m6) : avant,
+  // ville « Lyon » + onglet « Amour » étaient perdus à chaque
+  // aller-retour. Ils vivent désormais dans le stockage de l’appareil.
+  const FILTERS_KEY = 'astrolia_matches_filters_v1';
+  const savedFilters = (() => {
+    try {
+      return JSON.parse(window.localStorage.getItem(FILTERS_KEY) || '{}') as {
+        modeFilter?: 'all' | 'friendship' | 'romance';
+        cityFilter?: string;
+        interestSearch?: string;
+        maxAge?: number;
+        activeChatMemberId?: string;
+      };
+    } catch {
+      return {};
+    }
+  })();
+  const [modeFilter, setModeFilter] = useState<'all' | 'friendship' | 'romance'>(
+    savedFilters.modeFilter || 'all'
   );
+  const [cityFilter, setCityFilter] = useState(savedFilters.cityFilter || '');
+  const [interestSearch, setInterestSearch] = useState(savedFilters.interestSearch || '');
+  const [maxAge, setMaxAge] = useState<number>(savedFilters.maxAge || 45);
+  const [activeChatMemberId, setActiveChatMemberId] = useState<string>(
+    savedFilters.activeChatMemberId || members[0]?.id || 'member-claire'
+  );
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        FILTERS_KEY,
+        JSON.stringify({ modeFilter, cityFilter, interestSearch, maxAge, activeChatMemberId })
+      );
+    } catch {
+      // Stockage indisponible : les filtres restent en mémoire.
+    }
+  }, [modeFilter, cityFilter, interestSearch, maxAge, activeChatMemberId]);
   const [draftMessage, setDraftMessage] = useState('');
   const [chatError, setChatError] = useState('');
   const [safetyToast, setSafetyToast] = useState('');
@@ -704,6 +959,43 @@ export const MatchesAndMessagesPage: React.FC = () => {
   const threadMessages = messages.filter(
     (msg) => msg.memberId === selectedChatMember?.id
   );
+
+  /* ── Liste des conversations (rapport v5, M8) ────────────────────────
+     Avant, seule la conversation courante existait : impossible de voir
+     d’un coup d’œil toutes les discussions et leurs messages non lus.
+     La liste ci-dessous regroupe chaque membre avec qui un échange a
+     commencé, triée par dernier message, avec pastille de non-lus. */
+  const conversations = (() => {
+    const byMember = new Map<
+      string,
+      { memberId: string; lastContent: string; lastAt: string; lastIso: string; unread: number }
+    >();
+    for (const m of messages) {
+      const prev = byMember.get(m.memberId);
+      const iso = m.createdAtIso || '';
+      const readAt = conversationReadAt[m.memberId];
+      const isUnread =
+        m.sender === 'them' && m.isRead !== true && (!readAt || !iso || readAt < iso);
+      if (!prev || iso >= prev.lastIso) {
+        byMember.set(m.memberId, {
+          memberId: m.memberId,
+          lastContent: m.content,
+          lastAt: m.createdAt,
+          lastIso: iso,
+          unread: (prev?.unread || 0) + (isUnread ? 1 : 0),
+        });
+      } else if (isUnread) {
+        prev.unread += 1;
+      }
+    }
+    return Array.from(byMember.values()).sort((a, b) => (a.lastIso < b.lastIso ? 1 : -1));
+  })();
+
+  // La conversation affichée est, par définition, en train d’être lue.
+  useEffect(() => {
+    if (selectedChatMember) markConversationRead(selectedChatMember.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedChatMember?.id, threadMessages.length]);
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1090,6 +1382,59 @@ export const MatchesAndMessagesPage: React.FC = () => {
 
         {/* Panneau Messagerie Privée Texte (Section 7 : texte exclusivement, sans appel audio/vidéo) */}
         <aside className="lg:col-span-5">
+          {/* Liste des conversations (M8) */}
+          {conversations.length > 0 && (
+            <div className="mb-4 overflow-hidden rounded-2xl border border-indigo-300/40 bg-night-800/85">
+              <p className="border-b border-slate-900/10 px-4 py-3 text-xs font-semibold text-indigo-700">
+                Vos conversations ({conversations.length})
+              </p>
+              <ul className="max-h-64 divide-y divide-slate-900/5 overflow-y-auto">
+                {conversations.map((conv) => {
+                  const member = members.find((m) => m.id === conv.memberId);
+                  const active = selectedChatMember?.id === conv.memberId;
+                  return (
+                    <li key={conv.memberId}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveChatMemberId(conv.memberId);
+                          setChatError('');
+                        }}
+                        className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors ${
+                          active ? 'bg-indigo-400/10' : 'hover:bg-amber-400/10'
+                        }`}
+                      >
+                        <MemberAvatar
+                          name={member?.firstName || 'Membre'}
+                          sign={member?.zodiacSign || 'Gémeaux'}
+                          size="sm"
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center justify-between gap-2">
+                            <span className="truncate text-sm font-semibold text-slate-900">
+                              {member?.firstName || 'Membre ASTROLIA'}
+                            </span>
+                            <span className="shrink-0 text-[11px] text-slate-400">{conv.lastAt}</span>
+                          </span>
+                          <span className="mt-0.5 block truncate text-xs text-slate-500">
+                            {conv.lastContent}
+                          </span>
+                        </span>
+                        {conv.unread > 0 && (
+                          <span
+                            className="inline-flex min-w-[22px] shrink-0 items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[11px] font-bold text-white tabular-nums"
+                            aria-label={`${conv.unread} message(s) non lu(s)`}
+                          >
+                            {conv.unread}
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
           <div className="sticky top-20 flex flex-col overflow-hidden rounded-2xl border border-indigo-300/40 bg-night-800/85 shadow-xs">
             <div className="border-b border-slate-900/10 bg-gradient-to-r from-night-800/85 via-rose-50/60 to-night-900/90 p-5">
               <p className="text-xs font-semibold text-indigo-700">Messagerie Privée Textuelle</p>

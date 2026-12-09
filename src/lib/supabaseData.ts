@@ -11,6 +11,7 @@ import {
   CommunityPost,
   Friendship,
   PersonalityResult,
+  PostComment,
   PrivacySettings,
   PrivateMessage,
   QuestionnaireDraft,
@@ -782,6 +783,15 @@ const COVER_BY_SLUG: Record<string, string> = {
   'communaute-balance': IMAGES.harmonyDuo,
   'communaute-scorpion': IMAGES.astro,
   'communaute-poissons': IMAGES.prismArt,
+  // Cercles créés par le pack SQL v5-suite (N7) : couvertures alignées
+  // sur le catalogue local pour un affichage cohérent dès leur arrivée.
+  'communaute-belier': IMAGES.hero,
+  'communaute-taureau': IMAGES.bgFresco,
+  'communaute-cancer': IMAGES.community,
+  'communaute-vierge': IMAGES.compass,
+  'communaute-sagittaire': IMAGES.crossroads,
+  'communaute-capricorne': IMAGES.academicStudio,
+  'communaute-verseau': IMAGES.bgMobileTapestry,
   'ecrivains-en-herbe': IMAGES.literaryAtelier,
   'esprits-innovateurs': IMAGES.academicStudio,
   'cercle-ecoute-empathie': IMAGES.courtyardFriends,
@@ -1013,6 +1023,273 @@ export async function createRemotePost(
   } catch (e) {
     warn('createRemotePost', e);
     return null;
+  }
+}
+
+/* ── Commentaires & soutiens « réels » (rapport v5, M6 + compteur m3) ────
+ * Ces fonctions utilisent deux tables dédiées — post_comments et
+ * post_likes — créées par le pack SQL `supabase/v5_suite.sql` (à exécuter
+ * une fois dans l’éditeur SQL du projet Supabase). Tant que le pack n’a
+ * pas été exécuté, les appels échouent avec « table absente » : les
+ * fonctions renvoient alors 'unavailable' et l’interface se replie
+ * proprement (commentaires annoncés en cours d’activation ; soutiens
+ * conservés dans le profil, comme depuis le correctif P0). Dès le pack
+ * exécuté, tout s’active SANS nouveau déploiement :
+ * - les commentaires deviennent visibles par tous les comptes ;
+ * - le compteur de soutiens devient GLOBAL (le même pour tout le
+ *   monde) : compteur historique du post + lignes post_likes. */
+
+export type RemoteAvailability = 'unavailable';
+
+function isMissingTableError(error: unknown): boolean {
+  const e = error as { code?: string; message?: string } | null;
+  if (!e) return false;
+  return (
+    e.code === 'PGRST205' ||
+    e.code === '42P01' ||
+    /could not find the table|relation .* does not exist/i.test(e.message || '')
+  );
+}
+
+interface CommentRow {
+  id: string;
+  post_id: string;
+  author_id: string;
+  content: string;
+  created_at: string;
+}
+
+async function mapCommentRows(rows: CommentRow[]): Promise<PostComment[]> {
+  const authorIds = Array.from(new Set(rows.map((r) => r.author_id)));
+  const authors = new Map<string, { name: string; sign: ZodiacSignName }>();
+  if (authorIds.length > 0 && supabase) {
+    const { data: profiles } = await supabase
+      .from('profiles')
+      .select('id, first_name, birth_date')
+      .in('id', authorIds);
+    (profiles || []).forEach((p) =>
+      authors.set(p.id, {
+        name: p.first_name,
+        sign: p.birth_date ? getZodiacSign(p.birth_date as string) : 'Gémeaux',
+      })
+    );
+  }
+  return rows.map((r) => ({
+    id: r.id,
+    postId: r.post_id,
+    authorId: r.author_id,
+    authorName: authors.get(r.author_id)?.name || 'Membre ASTROLIA',
+    authorSign: authors.get(r.author_id)?.sign || 'Gémeaux',
+    content: r.content,
+    createdAt: formatPostDate(r.created_at),
+  }));
+}
+
+/** Commentaires d’une publication, du plus ancien au plus récent. */
+export async function fetchRemotePostComments(
+  postId: string
+): Promise<PostComment[] | RemoteAvailability | null> {
+  if (!supabase || !isUuid(postId)) return null;
+  try {
+    const { data, error } = await supabase
+      .from('post_comments')
+      .select('*')
+      .eq('post_id', postId)
+      .order('created_at', { ascending: true })
+      .limit(200);
+    if (error) throw error;
+    return mapCommentRows((data || []) as CommentRow[]);
+  } catch (e) {
+    if (isMissingTableError(e)) return 'unavailable';
+    warn('fetchRemotePostComments', e);
+    return null;
+  }
+}
+
+/** Nombre de commentaires par publication (pour les pastilles des murs). */
+export async function fetchRemoteCommentCounts(
+  postIds: string[]
+): Promise<Map<string, number> | RemoteAvailability | null> {
+  if (!supabase || postIds.length === 0) return new Map();
+  try {
+    const { data, error } = await supabase
+      .from('post_comments')
+      .select('post_id')
+      .in('post_id', postIds)
+      .limit(2000);
+    if (error) throw error;
+    const counts = new Map<string, number>();
+    (data || []).forEach((r) => {
+      const id = (r as { post_id: string }).post_id;
+      counts.set(id, (counts.get(id) || 0) + 1);
+    });
+    return counts;
+  } catch (e) {
+    if (isMissingTableError(e)) return 'unavailable';
+    warn('fetchRemoteCommentCounts', e);
+    return null;
+  }
+}
+
+export async function createRemotePostComment(
+  postId: string,
+  author: UserProfile,
+  content: string
+): Promise<PostComment | RemoteAvailability | null> {
+  if (!supabase || !isUuid(postId) || !isUuid(author.id)) return null;
+  try {
+    const { data, error } = await supabase
+      .from('post_comments')
+      .insert({ post_id: postId, author_id: author.id, content })
+      .select('*')
+      .single();
+    if (error) throw error;
+    return {
+      id: data.id,
+      postId: data.post_id,
+      authorId: data.author_id,
+      authorName: author.firstName,
+      authorSign: author.zodiacSign,
+      content: data.content,
+      createdAt: formatPostDate(data.created_at),
+    };
+  } catch (e) {
+    if (isMissingTableError(e)) return 'unavailable';
+    warn('createRemotePostComment', e);
+    return null;
+  }
+}
+
+export interface RemotePostLikesData {
+  /** Nombre de soutiens enregistrés dans post_likes, par publication. */
+  counts: Map<string, number>;
+  /** Publications soutenues par le compte courant (dans post_likes). */
+  myLikes: Set<string>;
+}
+
+export async function fetchRemotePostLikes(
+  postIds: string[],
+  userId: string
+): Promise<RemotePostLikesData | RemoteAvailability | null> {
+  if (!supabase || postIds.length === 0) return { counts: new Map(), myLikes: new Set() };
+  try {
+    const { data, error } = await supabase
+      .from('post_likes')
+      .select('post_id, user_id')
+      .in('post_id', postIds)
+      .limit(5000);
+    if (error) throw error;
+    const counts = new Map<string, number>();
+    const myLikes = new Set<string>();
+    (data || []).forEach((r) => {
+      const row = r as { post_id: string; user_id: string };
+      counts.set(row.post_id, (counts.get(row.post_id) || 0) + 1);
+      if (row.user_id === userId) myLikes.add(row.post_id);
+    });
+    return { counts, myLikes };
+  } catch (e) {
+    if (isMissingTableError(e)) return 'unavailable';
+    warn('fetchRemotePostLikes', e);
+    return null;
+  }
+}
+
+export async function setRemotePostLike(
+  userId: string,
+  postId: string,
+  liked: boolean
+): Promise<boolean | RemoteAvailability> {
+  if (!supabase || !isUuid(userId) || !isUuid(postId)) return false;
+  try {
+    if (liked) {
+      const { error } = await supabase
+        .from('post_likes')
+        .upsert({ user_id: userId, post_id: postId }, { onConflict: 'user_id,post_id', ignoreDuplicates: true });
+      if (error) throw error;
+    } else {
+      const { error } = await supabase
+        .from('post_likes')
+        .delete()
+        .eq('user_id', userId)
+        .eq('post_id', postId);
+      if (error) throw error;
+    }
+    return true;
+  } catch (e) {
+    if (isMissingTableError(e)) return 'unavailable';
+    warn('setRemotePostLike', e);
+    return false;
+  }
+}
+
+/**
+ * Fusionne les soutiens post_likes dans des publications déjà mappées
+ * (dont le compteur affiché vaut « base serveur + mon soutien hérité »).
+ * Après fusion, le compteur devient le total GLOBAL : base serveur +
+ * soutiens post_likes (+ mon soutien hérité pas encore migré).
+ */
+export function applyPostLikesData(
+  posts: CommunityPost[],
+  data: RemotePostLikesData,
+  legacyLikedIds: Set<string>
+): CommunityPost[] {
+  return posts.map((p) => {
+    const legacy = legacyLikedIds.has(p.id);
+    const base = p.likesCount - (p.likedByMe && legacy ? 1 : 0);
+    const inTable = data.myLikes.has(p.id);
+    return {
+      ...p,
+      likesCount: base + (data.counts.get(p.id) || 0) + (legacy && !inTable ? 1 : 0),
+      likedByMe: inTable || legacy,
+    };
+  });
+}
+
+/**
+ * Suppression du compte par l’utilisatrice elle-même (rapport v5, M15) :
+ * appelle la fonction SQL `delete_my_account()` (SECURITY DEFINER, créée
+ * par le pack v5_suite.sql) qui supprime le compte d’authentification —
+ * les données liées partent en cascade. Sans le pack, renvoie
+ * 'unavailable' et l’interface l’explique honnêtement.
+ */
+export async function deleteRemoteAccount(): Promise<'ok' | 'unavailable' | 'error'> {
+  if (!supabase) return 'error';
+  try {
+    const { error } = await supabase.rpc('delete_my_account');
+    if (!error) return 'ok';
+    if (
+      (error as { code?: string }).code === 'PGRST202' ||
+      /could not find the function|function .* does not exist/i.test(error.message || '')
+    ) {
+      return 'unavailable';
+    }
+    warn('deleteRemoteAccount', error);
+    return 'error';
+  } catch (e) {
+    warn('deleteRemoteAccount', e);
+    return 'error';
+  }
+}
+
+/**
+ * Marque comme lus les messages reçus d’un membre : renseigne la
+ * colonne read_at de private_messages (best effort — en cas d’échec,
+ * le suivi de lecture côté appareil prend le relais).
+ */
+export async function markRemoteConversationRead(
+  userId: string,
+  memberId: string
+): Promise<void> {
+  if (!supabase || !isUuid(userId) || !isUuid(memberId)) return;
+  try {
+    await supabase
+      .from('private_messages')
+      .update({ read_at: new Date().toISOString() })
+      .eq('sender_id', memberId)
+      .eq('receiver_id', userId)
+      .is('read_at', null);
+  } catch {
+    // Réseau ou policy : le repli local prend le relais.
   }
 }
 
@@ -1273,6 +1550,10 @@ export async function fetchRemoteMessages(userId: string): Promise<PrivateMessag
         sender: mine ? ('me' as const) : ('them' as const),
         content: r.content,
         createdAt: formatPostDate(r.created_at),
+        createdAtIso: r.created_at as string,
+        // Suivi de lecture serveur : la table utilise la colonne
+        // read_at (horodatage de lecture), pas un booléen.
+        isRead: mine ? true : r.read_at != null,
       };
     });
   } catch (e) {
@@ -1300,6 +1581,8 @@ export async function sendRemoteMessage(
       sender: 'me',
       content: data.content,
       createdAt: formatPostDate(data.created_at),
+      createdAtIso: data.created_at as string,
+      isRead: true,
     };
   } catch (e) {
     warn('sendRemoteMessage', e);

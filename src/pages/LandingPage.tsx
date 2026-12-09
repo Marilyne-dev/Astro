@@ -642,8 +642,11 @@ export const LandingPage: React.FC = () => {
                   tone: 'border-teal-200 bg-teal-400/10',
                 },
                 {
-                  title: 'Voyage Visuel & Sonore',
-                  subtitle: 'Scénarios immersifs',
+                  // Libellé corrigé (rapport v5, m15) : cette carte ouvre le
+                  // questionnaire de personnalité — elle ne promet plus un
+                  // « voyage visuel et sonore » qui n’existe pas.
+                  title: 'Exploration de Soi',
+                  subtitle: 'Questionnaire de personnalité illustré',
                   image: IMAGES.crossroads,
                   route: 'questionnaire' as const,
                   tone: 'border-indigo-200 bg-indigo-400/10',

@@ -6,7 +6,22 @@
  * affiché tel quel aux utilisatrices.
  */
 
-const AUTH_ERROR_TRANSLATIONS: Array<{ match: RegExp; french: string }> = [
+const AUTH_ERROR_TRANSLATIONS: Array<{
+  match: RegExp;
+  french: string | ((m: RegExpMatchArray) => string);
+}> = [
+  {
+    // « For security purposes, you can only request this after 9 seconds »
+    // (rapport v5, B4) : le délai exact est repris dans le message français.
+    match: /for security purposes, you can only request this after (\d+) seconds?/i,
+    french: (m) =>
+      `Pour des raisons de sécurité, patientez encore ${m[1]} secondes avant de demander un nouvel envoi, puis réessayez.`,
+  },
+  {
+    match: /you can only request this after/i,
+    french:
+      'Pour des raisons de sécurité, patientez quelques secondes avant de demander un nouvel envoi, puis réessayez.',
+  },
   {
     match: /invalid login credentials/i,
     french: 'E-mail ou mot de passe incorrect. Vérifiez vos identifiants, puis réessayez.',
@@ -51,11 +66,15 @@ const AUTH_ERROR_TRANSLATIONS: Array<{ match: RegExp; french: string }> = [
 export function translateAuthError(raw: string | undefined | null): string {
   if (!raw) return 'Une erreur est survenue. Veuillez réessayer.';
   for (const entry of AUTH_ERROR_TRANSLATIONS) {
-    if (entry.match.test(raw)) return entry.french;
+    const m = raw.match(entry.match);
+    if (m) return typeof entry.french === 'function' ? entry.french(m) : entry.french;
   }
   // Message déjà en français (nos propres validations) : le conserver.
   if (/[éèêàùç]/.test(raw) && !/^[A-Za-z0-9 .,'’!-]+$/.test(raw)) return raw;
-  return `Une erreur est survenue pendant l’authentification. Réessayez dans un instant. (Détail : ${raw})`;
+  // Aucun détail brut en anglais n’est affiché (rapport v5, M3) : message
+  // français générique, le détail technique part dans la console.
+  console.warn('[ASTROLIA · Auth] Erreur non traduite :', raw);
+  return 'Une erreur est survenue pendant l’authentification. Réessayez dans un instant.';
 }
 
 /** Vrai si l’erreur signifie « e-mail pas encore confirmé ». */
